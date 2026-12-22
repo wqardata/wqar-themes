@@ -1,9 +1,9 @@
 {
  "theme": "rewaq-theme",
- "version": "2.1",
- "package": "https://github.com/wqardata/wqar-themes/releases/download/rewaq-theme-v2.1/rewaq-theme-2.1.zip",
- "sha256": "460b5483e6be25e88b922a3a702ca6d519cbbd3616fd281e6e8e17eeac5a2025",
+ "version": "2.2",
+ "package": "https://github.com/wqardata/wqar-themes/releases/download/rewaq-theme-v2.2/rewaq-theme-2.2.zip",
+ "sha256": "9f25e6d9d2456f90fd28515b485f816acae7c18b046e4b37c519ce9c6c66c1b1",
  "requires": "6.0",
  "requires_php": "7.4",
- "notes": "صفحة مستقلة للبريد في لوحة الموقع: حالته، والمرسل، ورسالة التجربة، وتأكيد وصولها."
+ "notes": "الموقع يفحص كل ساعة ويثبّت الإصدار الجديد وحده، ويرجع إلى النسخة السابقة تلقائيًا إن تعطّل بعد التثبيت."
 }
