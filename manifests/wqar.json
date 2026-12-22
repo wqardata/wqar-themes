@@ -1,0 +1,9 @@
+{
+ "theme": "wqar",
+ "version": "2.0",
+ "package": "https://github.com/wqardata/wqar-themes/releases/download/wqar-v2.0/wqar-2.0.zip",
+ "sha256": "35a35a18e2aa6c9b9bf26842ac7c781deb14d3916a116c73236a6264f6cce309",
+ "requires": "6.0",
+ "requires_php": "7.4",
+ "notes": "الإصدار 2.0"
+}
