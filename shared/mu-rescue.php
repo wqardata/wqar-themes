@@ -86,6 +86,8 @@ function wqr_install( $zipPath, $restored_name = '' ) {
 	$have = false;
 	foreach ( wqr_list() as $it ) { if ( $it['ver'] === $curv ) { $have = true; break; } }
 	if ( ! $have && ! wqr_backup_current() ) { wqr_rrmdir( $tmp ); return 'تعذّر حفظ النسخة الحالية احتياطيًا، فلم نغيّر شيئًا.'; }
+	/* التحديث التلقائي لا يعيد الموقع إلى إصدار رجع عنه المدير */
+	if ( version_compare( $curv, (string) get_option( 'wq_top_ver', '0' ), '>' ) ) { update_option( 'wq_top_ver', $curv, true ); }
 	$cur = wqr_theme_dir();
 	$old = $tmp . '/old-' . $slug;
 	if ( is_dir( $cur ) && ! @rename( $cur, $old ) ) { wqr_rrmdir( $tmp ); return 'تعذّر استبدال مجلد القالب (صلاحيات الملفات).'; }
