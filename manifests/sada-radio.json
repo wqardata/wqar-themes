@@ -1,9 +1,9 @@
 {
  "theme": "sada-radio",
- "version": "2.2",
- "package": "https://github.com/wqardata/wqar-themes/releases/download/sada-radio-v2.2/sada-radio-2.2.zip",
- "sha256": "5942f0fd47bf18ee5336d64ad21153cd3c9afe67efc288a4cf377a6f1e59f695",
+ "version": "2.3",
+ "package": "https://github.com/wqardata/wqar-themes/releases/download/sada-radio-v2.3/sada-radio-2.3.zip",
+ "sha256": "07a28b608af10c4ec7aae3d87b29ef8f748b06286b6e26f84f5dd9544fba2465",
  "requires": "5.8",
  "requires_php": "7.4",
- "notes": "صفحة مستقلة للبريد تحت قائمة الإذاعة: حالة البريد، والمرسل، ورسالة التجربة، وتأكيد وصولها."
+ "notes": "الموقع يفحص كل ساعة ويثبّت الإصدار الجديد وحده، ويرجع إلى النسخة السابقة تلقائيًا إن تعطّل بعد التثبيت."
 }
