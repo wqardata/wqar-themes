@@ -37,7 +37,7 @@ function sada_td_scan() {
 
 
 /* ====== النسخ الاحتياطية: آخر 3 نسخ ====== */
-define( 'SADA_TD_KEEP', 5 );
+define( 'SADA_TD_KEEP', 3 ); /* العدد كله، والنسخة العاملة منه */
 
 function sada_td_dir() {
 	$u = wp_upload_dir( null, false );
@@ -87,7 +87,7 @@ function sada_td_prune() {
 	$list = sada_td_backups();
 	$active = (string) get_option( 'sada_td_active_file', '' );
 	$asked = wq_requested_backup();
-	$kept = 0;
+	$kept = sada_td_backup_path( $active ) !== '' ? 1 : 0; /* مكان النسخة العاملة محجوز */
 	foreach ( $list as $b ) {
 		if ( $b['file'] === $active || $b['file'] === $asked ) { continue; }
 		if ( $kept < SADA_TD_KEEP ) { $kept++; continue; }

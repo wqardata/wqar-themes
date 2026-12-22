@@ -133,7 +133,7 @@ add_action('admin_post_wqar_download_theme', function () {
 /* ===== النسخ الاحتياطية: آخر 3 نسخ فقط =====
    تُحفظ نسخة ZIP من القالب الحالي داخل مجلد uploads/wqar-theme-backups-<عشوائي> عند أي تغيّر في ملفاته،
    ويُحذف نهائيًا كل ما زاد على أحدث WQAR_TD_KEEP نسخ. */
-define('WQAR_TD_KEEP', 5);
+define('WQAR_TD_KEEP', 3); /* العدد كله، والنسخة العاملة منه */
 
 /* اسم المجلد يحمل جزءًا عشوائيًا محفوظًا في الإعدادات: ملف .htaccess لا يعمل إلا على Apache،
    وعلى Nginx وغيره قد يُقرأ المجلد مباشرة، فلا يُعرف مكانه إلا من لوحة التحكم.
@@ -185,9 +185,9 @@ function wqar_td_backups() {
 
 /* يبقي أحدث WQAR_TD_KEEP نسخ ويحذف الأقدم نهائيًا، ولا يحذف أبدًا النسخة المفعّلة حاليًا (ومنها المستعادة من صفحة الإنقاذ) */
 function wqar_td_prune() {
-	$kept   = 0;
 	$asked  = wq_requested_backup();
 	$active = (string) get_option('wqar_td_active_file', '');
+	$kept   = wqar_td_backup_path($active) !== '' ? 1 : 0; /* مكان النسخة العاملة محجوز */
 	foreach (wqar_td_backups() as $b) {
 		if ($b['file'] === $active || $b['file'] === $asked) continue;
 		if ($kept < WQAR_TD_KEEP) { $kept++; continue; }
