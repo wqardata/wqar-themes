@@ -202,13 +202,20 @@ function sada_ar_sort_key($s) {
     return trim(preg_replace('/\s+/u', ' ', $s));
 }
 
-/* القرّاء الذين لهم سور، مرتبون هجائيًا دائمًا مهما أُضيف منهم */
+/* القرّاء الذين لهم سور، بالترتيب المحفوظ في «الإذاعة ← الترتيب ← القرّاء» */
 function sada_mushaf_reciters() {
     $t = get_terms(['taxonomy' => 'mushaf_reciter', 'hide_empty' => true]);
-    if (is_wp_error($t)) return [];
+    return is_wp_error($t) ? [] : sada_sort_reciters($t);
+}
+
+/* المرتَّبون يدويًا أولًا، ثم من لم يُرتَّب (المضافون حديثًا) هجائيًا. وإن لم يُحفظ أي ترتيب فالكل هجائي */
+function sada_sort_reciters($t) {
     $t = array_values($t);
+    $ord = [];
+    foreach ($t as $x) $ord[$x->term_id] = (int) get_term_meta($x->term_id, 'sada_order', true) ?: PHP_INT_MAX;
     $col = class_exists('Collator') ? new Collator('ar') : null;
-    usort($t, function ($a, $b) use ($col) {
+    usort($t, function ($a, $b) use ($col, $ord) {
+        if ($ord[$a->term_id] !== $ord[$b->term_id]) return $ord[$a->term_id] <=> $ord[$b->term_id];
         $x = sada_ar_sort_key($a->name); $y = sada_ar_sort_key($b->name);
         $r = $col ? $col->compare($x, $y) : strcmp($x, $y);   /* بدون intl: ترتيب رموز الحروف العربية هجائي أصلًا */
         return $r !== 0 && $r !== false ? $r : strcmp($x, $y);
@@ -737,7 +744,7 @@ add_action('admin_post_sada_save_reciter_order', function () {
 function sada_reciter_order_page() {
     if (!current_user_can('manage_categories')) return;
     $terms = get_terms(['taxonomy' => 'mushaf_reciter', 'hide_empty' => false]);
-    $terms = is_wp_error($terms) ? [] : sada_sort_cats($terms);
+    $terms = is_wp_error($terms) ? [] : sada_sort_reciters($terms);
     if (isset($_GET['saved'])) echo '<div class="notice notice-success is-dismissible"><p>تم حفظ الترتيب.</p></div>';
     ?>
     <div>
