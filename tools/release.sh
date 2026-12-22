@@ -1,7 +1,7 @@
 #!/bin/bash
 # ينشر إصدار قالب واحد: tools/release.sh <theme> <previous-version> "<notes>"
 # ملف التحديث لا يُنشر إلا بعد تنزيل الحزمة من GitHub ومطابقتها، فلا يصل إلى الموقع ملف تالف.
-set -e; cd "$(dirname "$0")/.."; R=wqardata/wqar-themes; t=$1; prev=$2; notes=$3
+set -e; export GIT_TERMINAL_PROMPT=0 GCM_INTERACTIVE=never; cd "$(dirname "$0")/.."; R=wqardata/wqar-themes; t=$1; prev=$2; notes=$3
 [ -n "$t" ] || { echo "اكتب اسم القالب"; exit 1; }
 [ -z "$(git status --porcelain)" ] || { echo "توجد تعديلات غير محفوظة"; exit 1; }
 if [ -n "$prev" ]; then python tools/build.py "$t" --repo $R --notes "$notes" --prev "$prev"; else python tools/build.py "$t" --repo $R --notes "$notes"; fi
