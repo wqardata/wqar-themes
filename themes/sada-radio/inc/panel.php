@@ -365,7 +365,8 @@ function sdp_render( $cur, $secs, $frame = '' ) {
 		if ( $b[0] === 'editor' ) { sdp_editor_enqueue( $b[1] ); }
 	}
 	$user = wp_get_current_user();
-	$logo = has_custom_logo() ? wp_get_attachment_image_url( (int) get_theme_mod( 'custom_logo' ), 'medium' ) : '';
+	/* أيقونة الموقع أولًا: ملوّنة، أما شعار الترويسة فقد يكون أبيض فلا يظهر على شريط اللوحة الأبيض */
+	$logo = get_site_icon_url( 192 ) ?: ( has_custom_logo() ? wp_get_attachment_image_url( (int) get_theme_mod( 'custom_logo' ), 'medium' ) : '' );
 	$flash = sdp_flash();
 	if ( ! $flash && isset( $_GET['sada_lc'], $_GET['sada_lc_id'] ) && current_user_can( 'edit_post', absint( $_GET['sada_lc_id'] ) ) ) { /* نتيجة «فحص الرابط» */
 		$id = absint( $_GET['sada_lc_id'] );
