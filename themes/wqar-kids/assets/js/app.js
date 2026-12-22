@@ -449,6 +449,11 @@
    * الفيديوهات المقترحة: ٨ — أول اثنين عشوائيًا من التصنيف نفسه، والستة الباقية عشوائية من الموقع.
    * يُعاد الاختيار في كل زيارة (الصفحة قد تكون مخزّنة)، ويبقى اختيار الخادم إن تعذّر الجلب.
    */
+  // الترويسة زجاجية عند النزول (الشكل المرح، look.css).
+  var onScroll = function () { document.documentElement.classList.toggle("is-scrolled", window.scrollY > 8); };
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+
   var sugList = $("[data-wk-sug]");
   if (sugList) (function () {
     var parse = function (k) { try { return JSON.parse(sugList.getAttribute(k)) || []; } catch (e) { return []; } };
