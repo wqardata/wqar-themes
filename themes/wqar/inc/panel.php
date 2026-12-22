@@ -12,6 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 
 require_once get_template_directory() . '/inc/panel-fields.php';
 require_once get_template_directory() . '/inc/panel-theme.php';
+require_once get_template_directory() . '/inc/panel-mail.php';
 require_once get_template_directory() . '/inc/panel-inspect.php';
 require_once get_template_directory() . '/inc/pdf-pages.php';
 require_once get_template_directory() . '/inc/panel-editor.php';
@@ -66,6 +67,7 @@ function wqp_sections() {
 		'video'    => array( 'فيديو Google Drive', 'video-alt3', 'manage_options', 'الإعدادات', array(), 'themes.php?page=wqar-settings&tab=video' ),
 		'other'    => array( 'إعدادات أخرى', 'admin-settings', 'edit_theme_options', 'الإعدادات', array( array( 'other' ) ) ),
 		'users'    => array( 'المستخدمون', 'groups', 'list_users', 'الإدارة', array(), 'users.php' ),
+		'mail'     => array( 'البريد', 'email', 'manage_options', 'الإدارة', array( array( 'mail' ) ) ),
 		'theme'    => array( 'القالب والنسخ', 'layout', 'manage_options', 'الإدارة', array( array( 'theme' ) ) ),
 	);
 }
@@ -215,7 +217,7 @@ function wqp_render( $cur, $secs, $frame = '' ) {
 	if ( function_exists( 'wqar_fonts_url' ) && wqar_fonts_url() !== '' ) { wp_enqueue_style( 'wqp-fonts', wqar_fonts_url(), array(), null ); }
 	wp_enqueue_script( 'wqp-panel', get_template_directory_uri() . '/assets/panel.js', array(), $v, true );
 	$blocks = $secs[ $cur ][4];
-	if ( $frame === '' && $cur !== 'overview' && $cur !== 'organize' && $cur !== 'theme' ) { wp_enqueue_media(); }
+	if ( $frame === '' && $cur !== 'overview' && $cur !== 'organize' && $cur !== 'theme' && $cur !== 'mail' ) { wp_enqueue_media(); }
 	foreach ( $frame === '' ? $blocks : array() as $b ) {
 		if ( $b[0] === 'editor' ) { wqp_editor_enqueue( $b[1] ); }
 	}
@@ -303,6 +305,9 @@ function wqp_section( $cur, $blocks ) {
 				break;
 			case 'theme':
 				wqp_theme_page();
+				break;
+			case 'mail':
+				wqp_mail_page();
 				break;
 			case 'links':
 				wqp_links_page( wqp_organize_links() );

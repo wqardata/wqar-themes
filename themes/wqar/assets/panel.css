@@ -254,3 +254,16 @@ body.wqp--frame .wqp-main { max-width: none; padding: 12px 14px 0; }
 .wqp-cover__doc[hidden] { display: none; }
 [data-wqp-lockmsg][hidden] { display: none; }
 @media (max-width: 640px) { .wqp-filter { margin-inline-start: 0; width: 100%; } .wqp-filter input[type=search] { flex: 1; min-width: 0; } }
+
+/* صفحة البريد (inc/panel-mail.php) */
+.wqp-mail { display: flex; align-items: flex-start; gap: 14px; border-inline-start: 4px solid var(--wqp-gold); }
+.wqp-mail .dashicons { flex: none; width: 32px; height: 32px; font-size: 32px; color: var(--wqp-gold); }
+.wqp-mail h2 { margin: 0 0 4px; font-size: 18px; color: var(--wqp-acc2); }
+.wqp-mail p { margin: 0; color: var(--wqp-mute); }
+.wqp-mail--ready { border-inline-start-color: var(--wqp-ok); }
+.wqp-mail--ready .dashicons { color: var(--wqp-ok); }
+.wqp-mail--error { border-inline-start-color: #b32d2e; }
+.wqp-mail--error .dashicons { color: #b32d2e; }
+.wqp-mail p.wqp-mail__err { margin-top: 8px; color: #8a1f1f; overflow-wrap: anywhere; }
+.wqp-mail__do { margin: 16px 0 0; }
+.wqp-mail__help { margin: 8px 0 0; padding-inline-start: 22px; line-height: 2; }

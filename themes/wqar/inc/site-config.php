@@ -18,6 +18,7 @@ return array(
 	'legacy'      => array(),
 	'login_guard' => true,
 	'page_url'    => 'wq_site_page',
+	'mail_page'   => 'wq_site_mail_page', /* للبريد صفحة مستقلة: inc/panel-mail.php */
 	'card'        => 'wqp-card',
 	'btn'         => 'wqp-btn',
 );
