@@ -16,6 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 
 require_once get_template_directory() . '/inc/panel-fields.php';
 require_once get_template_directory() . '/inc/panel-theme.php';
+require_once get_template_directory() . '/inc/panel-mail.php';
 require_once get_template_directory() . '/inc/panel-inspect.php';
 require_once get_template_directory() . '/inc/panel-editor.php';
 
@@ -52,6 +53,7 @@ function rwp_sections() {
 		'overview' => array( 'نظرة عامة', 'dashboard', 'edit_posts', 'الرئيسية', array() ),
 	) + rwp_content_sections() + array(
 		'members'  => array( 'الأعضاء', 'groups', 'manage_options', 'الإدارة', array() ),
+		'mail'     => array( 'البريد', 'email', 'manage_options', 'الإدارة', array() ),
 		'theme'    => array( 'القالب والنسخ', 'layout', 'manage_options', 'الإدارة', array() ),
 		'tools'    => array( 'الاستيراد', 'admin-tools', 'manage_options', 'الإدارة', array() ),
 
@@ -325,6 +327,7 @@ function rwp_render( $cur, $secs, $frame = '' ) {
 function rwp_section( $cur, $blocks ) {
 	if ( $cur === 'overview' ) { rwp_overview(); return; }
 	if ( $cur === 'members' ) { rwp_links_page( rwp_member_links() ); return; }
+	if ( $cur === 'mail' )    { rwp_mail_page(); return; }
 	if ( $cur === 'theme' )   { rwp_theme_page(); return; }
 	if ( $cur === 'tools' )   { rwp_links_page( rwp_tool_links() ); return; }
 	$ret = rwp_url( $cur );

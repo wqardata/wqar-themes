@@ -18,6 +18,7 @@ return array(
 	'legacy'      => array( 'rw-recover' ),
 	'login_guard' => false,
 	'page_url'    => 'wq_site_page',
+	'mail_page'   => 'wq_site_mail_page', /* للبريد صفحة مستقلة: inc/panel-mail.php */
 	'card'        => 'rwp-card',
 	'btn'         => 'rwp-btn',
 );

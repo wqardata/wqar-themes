@@ -268,3 +268,19 @@ a.rwp-chip:hover { border-color: var(--rwp-acc); }
 .rwp-lock { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 [data-rwp-lockmsg][hidden] { display: none; }
 @media (max-width: 640px) { .rwp-filters select { max-width: none; flex: 1 1 45%; } }
+
+/* صفحة البريد (inc/panel-mail.php) */
+.rwp-mail { display: flex; align-items: flex-start; gap: 14px; border-inline-start: 4px solid var(--rwp-gold); }
+.rwp-mail .dashicons { flex: none; width: 32px; height: 32px; font-size: 32px; color: var(--rwp-gold); }
+.rwp-mail h2 { margin: 0 0 4px; font-size: 18px; color: var(--rwp-acc2); }
+.rwp-mail p { margin: 0; color: var(--rwp-mute); }
+.rwp-mail--ready { border-inline-start-color: var(--rwp-ok); }
+.rwp-mail--ready .dashicons { color: var(--rwp-ok); }
+.rwp-mail--error { border-inline-start-color: #b32d2e; }
+.rwp-mail--error .dashicons { color: #b32d2e; }
+.rwp-mail p.rwp-mail__err { margin-top: 8px; color: #8a1f1f; overflow-wrap: anywhere; }
+.rwp-mail__do { margin: 16px 0 0; }
+.rwp-mail__msg { margin: 10px 0; border: 1px solid var(--rwp-line); border-radius: 8px; }
+.rwp-mail__msg summary { padding: 10px 14px; cursor: pointer; font-weight: 600; }
+.rwp-mail__msg div { padding: 4px 14px 14px; color: var(--rwp-mute); }
+.rwp-mail__help { margin: 8px 0 0; padding-inline-start: 22px; line-height: 2; }
