@@ -117,6 +117,7 @@ html[data-side="mini"] .side .navlink { padding: 8px 2px; }
 
 @media (max-width: 1199.98px) { /* المشغّل ثابت تحت الترويسة: ينزل بقدر حافتها المتموّجة */
   .watch-sticky, .mp--full { padding-top: 14px; }
+  .watch-sticky:not(.mp--mini) > .mp-swipe, .mp--full > .mp-swipe { top: 14px; }
 }
 .mp--mini { border: 0; border-radius: 22px; }
 
