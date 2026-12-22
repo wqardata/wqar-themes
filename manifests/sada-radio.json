@@ -1,0 +1,9 @@
+{
+ "theme": "sada-radio",
+ "version": "2.0",
+ "package": "https://github.com/wqardata/wqar-themes/releases/download/sada-radio-v2.0/sada-radio-2.0.zip",
+ "sha256": "3b93e0be4f14fcc50df18b0e45291531a168dd8aa5067250aa2acb9babaf24a5",
+ "requires": "5.8",
+ "requires_php": "7.4",
+ "notes": "الإصدار 2.0"
+}
