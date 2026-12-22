@@ -1,9 +1,9 @@
 {
  "theme": "rewaq-theme",
- "version": "2.3",
- "package": "https://github.com/wqardata/wqar-themes/releases/download/rewaq-theme-v2.3/rewaq-theme-2.3.zip",
- "sha256": "06667b714a82767b999a7bb92f305b25a075ed4daa4578e065d444549af467ed",
+ "version": "2.4",
+ "package": "https://github.com/wqardata/wqar-themes/releases/download/rewaq-theme-v2.4/rewaq-theme-2.4.zip",
+ "sha256": "ccd23fc7a7a98c180cadef70d854b229ad7a5a0a55d03720e32bdfe22387feae",
  "requires": "6.0",
  "requires_php": "7.4",
- "notes": "تُحفظ 3 نسخ من القالب في المجموع، منها النسخة العاملة. ومن 2.2 (الإذاعة 2.3): الموقع يحدّث نفسه تلقائيًا."
+ "notes": "تنظيم موحد للوحة الموقع، وبحث داخلها، وتنبيه التحديث في الشريط العلوي، وزر الرجوع يغلق النوافذ المنبثقة، وتخفيف الصفحات"
 }
