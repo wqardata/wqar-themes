@@ -1,9 +1,9 @@
 {
  "theme": "rewaq-theme",
- "version": "2.4",
- "package": "https://github.com/wqardata/wqar-themes/releases/download/rewaq-theme-v2.4/rewaq-theme-2.4.zip",
- "sha256": "ccd23fc7a7a98c180cadef70d854b229ad7a5a0a55d03720e32bdfe22387feae",
+ "version": "2.5",
+ "package": "https://github.com/wqardata/wqar-themes/releases/download/rewaq-theme-v2.5/rewaq-theme-2.5.zip",
+ "sha256": "54267d88a55d4d21b063af42acb0424ebfc200c062d5201e6db00f3c52b1cd9b",
  "requires": "6.0",
  "requires_php": "7.4",
- "notes": "تنظيم موحد للوحة الموقع، وبحث داخلها، وتنبيه التحديث في الشريط العلوي، وزر الرجوع يغلق النوافذ المنبثقة، وتخفيف الصفحات"
+ "notes": "إظهار صورة الموقع بجانب اسمه في لوحة التحكم"
 }

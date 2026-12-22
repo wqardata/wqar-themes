@@ -1,9 +1,9 @@
 {
  "theme": "sada-radio",
- "version": "2.5",
- "package": "https://github.com/wqardata/wqar-themes/releases/download/sada-radio-v2.5/sada-radio-2.5.zip",
- "sha256": "11b746b7c584afa35237ebf923366a35ee28e07c39dedd611ebf15988bf611ad",
+ "version": "2.6",
+ "package": "https://github.com/wqardata/wqar-themes/releases/download/sada-radio-v2.6/sada-radio-2.6.zip",
+ "sha256": "0c50543f2050bab79378673df08ee17dd1e6e10bc34c17e3a4ef432e24fcc2cb",
  "requires": "5.8",
  "requires_php": "7.4",
- "notes": "لوحة موقع جديدة /lwha بترتيب موحد مع وقار ورواق، وبحث داخل اللوحة، وتنبيه التحديث في الشريط العلوي، وزر الرجوع يغلق النوافذ المنبثقة، وتخفيف الصفحات"
+ "notes": "إظهار صورة الموقع بجانب اسمه في لوحة التحكم"
 }
