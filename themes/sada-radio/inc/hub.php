@@ -31,7 +31,7 @@ add_action('admin_menu', function () {
     $want = [
         'sada-home', 'sada-add',
         'edit.php?post_type=program', 'edit.php?post_type=host', 'edit.php?post_type=platform',
-        'sada-order', 'sada-google-settings', 'sada-theme-download',
+        'sada-order', 'sada-google-settings', 'sada-mail', 'sada-theme-download',
     ];
     usort($submenu['sada-home'], function ($a, $b) use ($want) {
         $x = array_search($a[2], $want, true);

@@ -28,6 +28,7 @@ require_once get_template_directory() . '/inc/footer-design.php'; /* تحكم ك
 require_once get_template_directory() . '/inc/google-settings.php'; /* مفتاح جوجل: صفحة الإعدادات في لوحة التحكم، ومفتاح المتصفح لبث درايف في الموقع */
 require_once get_template_directory() . '/inc/site-core.php'; /* التحديث والبريد وصفحة الإنقاذ وحماية الدخول */
 function wq_site_page() { return admin_url('admin.php?page=sada-theme-download'); }
+function wq_site_mail_page() { return admin_url('admin.php?page=sada-mail'); }
 require_once get_template_directory() . '/inc/theme-download.php'; /* تحميل القالب والنسخ السابقة (يعمل أيضًا قبل التحديث التلقائي) */
 require_once get_template_directory() . '/inc/link-check.php'; /* فحص روابط الصوت المعطّلة تلقائيًا (يعمل في WP-Cron فيُحمَّل خارج لوحة التحكم أيضًا) */
 
@@ -37,6 +38,7 @@ if (is_admin()) {
     require_once get_template_directory() . '/inc/add-audio.php'; /* إضافة صوت برابط درايف */
     require_once get_template_directory() . '/inc/cat-order.php'; /* ترتيب تبويبات التصنيفات */
     require_once get_template_directory() . '/inc/hub.php'; /* قائمة «الإذاعة»: نظرة عامة وصفحة الإضافة الموحّدة */
+    require_once get_template_directory() . '/inc/mail-page.php'; /* الإذاعة ← البريد */
     require_once get_template_directory() . '/inc/stats.php'; /* إحصاء الاستماع وفشل التشغيل (admin-ajax يعمل ضمن لوحة التحكم) */
 }
 

@@ -18,7 +18,9 @@ function wq_theme_version() {
 /** صفحة «القالب والنسخ» في لوحة هذا الموقع */
 function wq_page_url() { return (string) call_user_func( wq_cfg( 'page_url' ) ); }
 function wq_flash( $ok, $msg ) { set_transient( 'wq_flash_' . get_current_user_id(), array( $ok ? 1 : 0, (string) $msg ), 300 ); }
-function wq_back( $ok, $msg ) { wq_flash( $ok, $msg ); wp_safe_redirect( wq_page_url() ); exit; }
+/** صفحة البريد: صفحة مستقلة إن كان للموقع واحدة (mail_page)، وإلا فبطاقة في صفحة «القالب والنسخ» */
+function wq_mail_url() { return wq_cfg( 'mail_page' ) !== '' ? (string) call_user_func( wq_cfg( 'mail_page' ) ) : wq_page_url(); }
+function wq_back( $ok, $msg, $url = '' ) { wq_flash( $ok, $msg ); wp_safe_redirect( $url !== '' ? $url : wq_page_url() ); exit; }
 
 /* ───────── ملفات التنزيل ───────── */
 /** ملف القالب المضغوط سليم ومكتمل؟ يُفحص قبل الإرسال وقبل التثبيت */
@@ -160,28 +162,28 @@ add_action( 'wp_mail_failed', function ( $e ) { update_option( 'wq_mail_error', 
 add_action( 'admin_notices', function () {
 	if ( ! current_user_can( 'manage_options' ) ) { return; }
 	$e = get_option( 'wq_mail_error' );
-	if ( is_array( $e ) && $e[0] > time() - WEEK_IN_SECONDS ) { echo '<div class="notice notice-warning"><p>تعذّر على الموقع إرسال رسالة بريد (' . esc_html( wp_date( 'j F، H:i', (int) $e[0] ) ) . '). <a href="' . esc_url( wq_page_url() ) . '">إعدادات البريد</a></p></div>'; }
+	if ( is_array( $e ) && $e[0] > time() - WEEK_IN_SECONDS ) { echo '<div class="notice notice-warning"><p>تعذّر على الموقع إرسال رسالة بريد (' . esc_html( wp_date( 'j F، H:i', (int) $e[0] ) ) . '). <a href="' . esc_url( wq_mail_url() ) . '">إعدادات البريد</a></p></div>'; }
 } );
 add_action( 'admin_post_wq_mail', function () {
 	if ( ! current_user_can( 'manage_options' ) ) { wp_die( 'غير مصرّح', '', array( 'response' => 403 ) ); }
 	check_admin_referer( 'wq_mail' );
 	$do = isset( $_POST['do'] ) && is_string( $_POST['do'] ) ? sanitize_key( $_POST['do'] ) : '';
-	if ( $do === 'off' ) { delete_option( 'wq_mail_ready' ); wq_back( true, 'أُوقف الاعتماد على البريد.' ); }
+	if ( $do === 'off' ) { delete_option( 'wq_mail_ready' ); wq_back( true, 'أُوقف الاعتماد على البريد.', wq_mail_url() ); }
 	if ( $do === 'ok' ) {
-		if ( get_option( 'wq_mail_tested' ) !== wq_mail_from() ) { wq_back( false, 'أرسل رسالة تجربة أولًا.' ); }
+		if ( get_option( 'wq_mail_tested' ) !== wq_mail_from() ) { wq_back( false, 'أرسل رسالة تجربة أولًا.', wq_mail_url() ); }
 		update_option( 'wq_mail_ready', wq_mail_from() ); delete_option( 'wq_mail_error' );
-		wq_back( true, 'تم. صار البريد معتمدًا في هذا الموقع.' );
+		wq_back( true, 'تم. صار البريد معتمدًا في هذا الموقع.', wq_mail_url() );
 	}
 	$from = isset( $_POST['from'] ) && is_string( $_POST['from'] ) ? sanitize_email( wp_unslash( $_POST['from'] ) ) : '';
 	$to   = isset( $_POST['to'] ) && is_string( $_POST['to'] ) ? sanitize_email( wp_unslash( $_POST['to'] ) ) : '';
-	if ( ! is_email( $from ) || ! is_email( $to ) ) { wq_back( false, 'اكتب عنوانَي بريد صحيحين.' ); }
+	if ( ! is_email( $from ) || ! is_email( $to ) ) { wq_back( false, 'اكتب عنوانَي بريد صحيحين.', wq_mail_url() ); }
 	update_option( 'wq_mail_from', $from );
 	update_option( 'wq_mail_name', isset( $_POST['name'] ) && is_string( $_POST['name'] ) ? sanitize_text_field( wp_unslash( $_POST['name'] ) ) : '' );
 	delete_option( 'wq_mail_error' );
 	$sent = wp_mail( $to, 'رسالة تجربة من ' . wq_mail_name(), "وصلت هذه الرسالة، فالبريد في الموقع يعمل.\n\n" . home_url( '/' ) . "\n" );
-	if ( ! $sent ) { $e = get_option( 'wq_mail_error' ); wq_back( false, 'لم تُرسل الرسالة: ' . ( is_array( $e ) ? $e[1] : 'سبب غير معروف' ) ); }
+	if ( ! $sent ) { $e = get_option( 'wq_mail_error' ); wq_back( false, 'لم تُرسل الرسالة: ' . ( is_array( $e ) ? $e[1] : 'سبب غير معروف' ), wq_mail_url() ); }
 	update_option( 'wq_mail_tested', $from, false );
-	wq_back( true, 'سلّم الموقع الرسالة إلى خادم البريد. افتح بريدك (والرسائل غير المرغوبة)، فإن وصلت فاضغط «وصلتني الرسالة».' );
+	wq_back( true, 'سلّم الموقع الرسالة إلى خادم البريد. افتح بريدك (والرسائل غير المرغوبة)، فإن وصلت فاضغط «وصلتني الرسالة».', wq_mail_url() );
 } );
 
 /* ───────── بطاقات صفحة «القالب والنسخ» ───────── */
@@ -201,6 +203,7 @@ function wq_cards() {
 		echo '</section>';
 	}
 	if ( current_user_can( 'manage_options' ) ) {
+		if ( wq_cfg( 'mail_page' ) === '' ) {
 		$u = wp_get_current_user(); $in = 'style="display:block;width:100%;max-width:360px;margin:4px 0 12px;padding:8px"';
 		echo '<section class="' . esc_attr( $sec ) . '"><h2>بريد الموقع</h2><p>' . esc_html( wq_cfg( 'mail_note' ) ) . '</p><p><b>الحالة:</b> ' . ( wq_mail_ready() ? 'معتمد، وأكدتَ وصول رسالة التجربة.' : 'لم تُؤكَّد التجربة بعد.' ) . '</p>';
 		echo '<form method="post" action="' . $act . '"><input type="hidden" name="action" value="wq_mail">' . wp_nonce_field( 'wq_mail', '_wpnonce', false, false ); // phpcs:ignore
@@ -211,6 +214,7 @@ function wq_cards() {
 		if ( wq_mail_ready() ) { echo '<button class="' . esc_attr( $btn ) . '" name="do" value="off">إيقاف الاعتماد على البريد</button>'; }
 		elseif ( get_option( 'wq_mail_tested' ) === wq_mail_from() ) { echo '<button class="' . esc_attr( $btn ) . '" name="do" value="ok">وصلتني الرسالة</button>'; }
 		echo '</form></section>';
+		}
 		$ok = defined( 'WPMU_PLUGIN_DIR' ) && is_file( WPMU_PLUGIN_DIR . '/' . wq_cfg( 'rescue_file' ) );
 		echo '<section class="' . esc_attr( $sec ) . '"><h2>إن تعطّل الموقع</h2>';
 		if ( $ok ) { echo '<p>عند العطل ترى أنت شاشة فيها السبب وزر الرجوع إلى نسخة سابقة. وإن لم تكن داخلًا بحسابك فافتح هذا الرابط، واحفظه الآن في مكان آمن:</p><p><code dir="ltr" style="user-select:all">' . esc_html( add_query_arg( 'wqar-recover', 1, home_url( '/' ) ) ) . '</code></p>'; }
