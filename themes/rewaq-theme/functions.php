@@ -75,6 +75,19 @@ add_action( 'after_setup_theme', function () {
 	register_nav_menus( array( 'primary' => 'القائمة الرئيسية', 'footer' => 'قائمة الفوتر' ) );
 } );
 
+/** ملفات مشغّلات Drive (فيديو وصوت): ملفات ثابتة بلا أي عمل على الخادم. آمنة إن استُدعيت أكثر من مرة */
+function rw_players_enqueue() {
+	$u = get_template_directory_uri() . '/assets/';
+	$v = wp_get_theme()->get( 'Version' );
+	wp_enqueue_script( 'rewaq-drive-video', $u . 'drive-video.js', array(), $v, true );
+	/* مشغّل Drive الخاص (أزرار مخصصة فوق وسم video) */
+	wp_enqueue_style( 'rewaq-drive-player', $u . 'drive-player.css', array( 'rewaq-style' ), $v );
+	wp_enqueue_script( 'rewaq-drive-player', $u . 'drive-player.js', array(), $v, true );
+	/* مشغّل صوت Drive (منقول من وقار): يعمل في صفحة الصوتي وفي دروس المساقات الصوتية */
+	wp_enqueue_style( 'rewaq-drive-audio', $u . 'drive-audio.css', array( 'rewaq-style' ), $v );
+	wp_enqueue_script( 'rewaq-drive-audio', $u . 'drive-audio.js', array(), $v, true );
+}
+
 add_action( 'wp_enqueue_scripts', function () {
 	rw_fonts_enqueue();
 	wp_enqueue_style( 'rewaq-style', get_stylesheet_uri(), array(), wp_get_theme()->get( 'Version' ) );
@@ -82,13 +95,8 @@ add_action( 'wp_enqueue_scripts', function () {
 	wp_register_script( 'rewaq-backclose', get_template_directory_uri() . '/assets/backclose.js', array(), wp_get_theme()->get( 'Version' ), true );
 	wp_enqueue_script( 'rewaq-chrome', get_template_directory_uri() . '/assets/chrome.js', array( 'rewaq-backclose' ), wp_get_theme()->get( 'Version' ), true );
 	if ( is_singular( 'rw_book' ) ) { wp_enqueue_script( 'rewaq-materials', get_template_directory_uri() . '/assets/materials.js', array( 'rewaq-backclose' ), wp_get_theme()->get( 'Version' ), true ); } /* نافذة معاينة ملفات الكتاب */
-	wp_enqueue_script( 'rewaq-drive-video', get_template_directory_uri() . '/assets/drive-video.js', array(), wp_get_theme()->get( 'Version' ), true );
-	/* مشغّل Drive الخاص (أزرار مخصصة فوق وسم video): ملفان ثابتان بلا أي عمل على الخادم */
-	wp_enqueue_style( 'rewaq-drive-player', get_template_directory_uri() . '/assets/drive-player.css', array( 'rewaq-style' ), wp_get_theme()->get( 'Version' ) );
-	wp_enqueue_script( 'rewaq-drive-player', get_template_directory_uri() . '/assets/drive-player.js', array(), wp_get_theme()->get( 'Version' ), true );
-	/* مشغّل صوت Drive (منقول من وقار): يعمل في صفحة الصوتي وفي دروس المساقات الصوتية */
-	wp_enqueue_style( 'rewaq-drive-audio', get_template_directory_uri() . '/assets/drive-audio.css', array( 'rewaq-style' ), wp_get_theme()->get( 'Version' ) );
-	wp_enqueue_script( 'rewaq-drive-audio', get_template_directory_uri() . '/assets/drive-audio.js', array(), wp_get_theme()->get( 'Version' ), true );
+	/* المشغّلات لا تلزم في الرئيسية والقوائم والبحث وصفحة الخطأ؛ وإن ظهر فيها مشغّل حُمّلت ملفاته معه (rw_players_enqueue) */
+	if ( ! ( is_front_page() || is_home() || is_search() || is_404() || is_post_type_archive() ) ) { rw_players_enqueue(); }
 } );
 
 add_action( 'wp_enqueue_scripts', function () {

@@ -26,7 +26,9 @@
 	if ('serviceWorker' in navigator && SW) { navigator.serviceWorker.register(SW, { scope: SCOPE }).catch(function (err) { if (TEST && window.console) console.warn('SW register failed', err); }); }
 
 	function hidden() { var t = parseInt(store(false), 10); return t && Date.now() < t; }
+	var bk = window.wqBack ? wqBack.handle(function () { close(true); }) : { open: function () {}, release: function () {} };
 	function close(later) {
+		bk.release();
 		box.classList.remove('is-open');
 		setTimeout(function () { box.hidden = true; }, 350);
 		document.documentElement.classList.remove('sada-pwa-lock');
@@ -53,6 +55,7 @@
 		box.querySelector('[data-pwa-install]').hidden = ios;
 		box.hidden = false;
 		document.documentElement.classList.add('sada-pwa-lock');
+		bk.open();
 		requestAnimationFrame(function () { requestAnimationFrame(function () { box.classList.add('is-open'); }); });
 	}
 		/* وصل حدث التثبيت: إن كانت النافذة ظاهرة بالخطوات اليدوية (وصل الحدث متأخرًا) نحوّلها فورًا إلى زر التثبيت المباشر */

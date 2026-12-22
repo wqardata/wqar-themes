@@ -289,7 +289,9 @@ add_action('wp_enqueue_scripts', function () {
 	$fonts_url = wqar_fonts_url();
 	if ($fonts_url) wp_enqueue_style('wqar-fonts', $fonts_url, [], null);
 	wp_enqueue_style('wqar-style', get_stylesheet_uri(), [], $v);
-	wp_enqueue_script('wqar-main', get_template_directory_uri() . '/assets/main.js', [], $v, true);
+	/* زر «رجوع» في الجوال يغلق نافذة البحث أو المعاينة أولًا */
+	wp_register_script('wqar-backclose', get_template_directory_uri() . '/assets/backclose.js', [], $v, true);
+	wp_enqueue_script('wqar-main', get_template_directory_uri() . '/assets/main.js', ['wqar-backclose'], $v, true);
 });
 
 /* مشغّل Drive الخاص: يُحمَّل في صفحة المرئي فقط، وهو ملفان ثابتان بلا أي عمل على الخادم */

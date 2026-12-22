@@ -100,7 +100,9 @@ add_action('wp_head', function () {
 
 add_action('wp_enqueue_scripts', function () {
     if (!sada_pwa_on()) return;
-    wp_enqueue_script('sada-pwa', get_template_directory_uri() . '/assets/pwa.js', [], wp_get_theme()->get('Version'), true);
+    /* زر «رجوع» في الجوال يغلق نافذة التثبيت أولًا */
+    wp_register_script('sada-backclose', get_template_directory_uri() . '/assets/backclose.js', [], wp_get_theme()->get('Version'), true);
+    wp_enqueue_script('sada-pwa', get_template_directory_uri() . '/assets/pwa.js', ['sada-backclose'], wp_get_theme()->get('Version'), true);
     wp_localize_script('sada-pwa', 'SADAPWA', [
         'sw'    => sada_pwa_url('sw'),
         'scope' => sada_pwa_base(),

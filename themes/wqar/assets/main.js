@@ -1,3 +1,6 @@
+/* زر «رجوع» يغلق النافذة المفتوحة (backclose.js)؛ وإن غاب الملف تعمل النوافذ كالمعتاد */
+function wqarBack(fn) { return window.wqBack ? wqBack.handle(fn) : { open: function () {}, release: function () {} }; }
+
 (function () {
 	var btn = document.querySelector('.nav-toggle');
 	var nav = document.getElementById('site-nav');
@@ -43,7 +46,8 @@
 		var $ = function (s) { return pv.querySelector(s); };
 		var frame = $('.pv__frame'), wrap = $('.pv__imgwrap'), img = $('.pv__img'), ttl = $('.pv__title'),
 			tabs = $('.pv__tabs'), dl = $('.pv__dl'), opn = $('.pv__open'), zoom = $('.pv__zoom'),
-			zlab = $('.pv__zlab'), load = $('.pv__loading'), last = null, scale = 1;
+			zlab = $('.pv__zlab'), load = $('.pv__loading'), last = null, scale = 1,
+			bk = wqarBack(function () { close(); });
 
 		/* لا روابط javascript: مكتوبة في محتوى مقالة */
 		var safe = function (u) { try { return /^https?:$/.test(new URL(u, location.href).protocol) ? u : 'about:blank'; } catch (e) { return 'about:blank'; } };
@@ -53,7 +57,14 @@
 			zlab.textContent = Math.round(scale * 100) + '%';
 		};
 		var done = function () { load.hidden = true; };
-		frame.addEventListener('load', done);
+		/* إطار جديد لكل ملف: تغيير رابط إطار موجود يضيف خانة في سجل المتصفح فيفسد زر الرجوع */
+		var setFrame = function (url) {
+			var n = frame.cloneNode(false);
+			n.removeAttribute('src');
+			if (url) { n.addEventListener('load', done); n.src = url; }
+			frame.parentNode.replaceChild(n, frame);
+			frame = n;
+		};
 		img.addEventListener('load', done);
 		img.addEventListener('error', done);
 
@@ -63,8 +74,8 @@
 			frame.hidden = kind === 'image';
 			wrap.hidden = kind !== 'image';
 			zoom.hidden = kind !== 'image';
-			if (kind === 'image') { frame.removeAttribute('src'); setZoom(1); wrap.scrollTop = 0; img.src = url; img.alt = b.getAttribute('data-title') || ''; }
-			else { img.removeAttribute('src'); frame.src = url; }
+			if (kind === 'image') { setFrame(''); setZoom(1); wrap.scrollTop = 0; img.src = url; img.alt = b.getAttribute('data-title') || ''; }
+			else { img.removeAttribute('src'); setFrame(url); }
 			dl.hidden = kind === 'web';
 			$('.pv__hint').hidden = kind !== 'web';
 			dl.href = safe(b.getAttribute('data-download') || url);
@@ -95,11 +106,13 @@
 			show(b);
 			pv.hidden = false;
 			document.body.classList.add('pv-open');
+			bk.open();
 			$('.pv__close').focus();
 		};
 
 		var close = function () {
-			pv.hidden = true; frame.removeAttribute('src'); img.removeAttribute('src');
+			pv.hidden = true; setFrame(''); img.removeAttribute('src');
+			bk.release();
 			document.body.classList.remove('pv-open');
 			if (last) last.focus();
 		};
@@ -134,7 +147,8 @@
 	if (!m || !window.wqarSearch) return;
 	var form = m.querySelector('form'), inp = form.elements['s'], sel = form.elements['wqar_type'] || { value: '', addEventListener: function () {} },
 		list = m.querySelector('.smodal__list'), st = m.querySelector('.smodal__status'),
-		all = m.querySelector('.smodal__all'), opener = null, timer = null, ctrl = null;
+		all = m.querySelector('.smodal__all'), opener = null, timer = null, ctrl = null,
+		bk = wqarBack(function () { close(); });
 
 	var fullUrl = function (q) {
 		return wqarSearch.home + '?s=' + encodeURIComponent(q) + (sel.value ? '&wqar_type=' + encodeURIComponent(sel.value) : '');
@@ -175,12 +189,14 @@
 		opener = from || null;
 		m.hidden = false;
 		document.documentElement.classList.add('smodal-open');
+		bk.open();
 		setTimeout(function () { inp.focus(); inp.select(); }, 30);
 		if (inp.value.trim().length >= 2) run(); else reset('اكتب حرفين على الأقل لتظهر النتائج.');
 	};
 	var close = function () {
 		m.hidden = true;
 		document.documentElement.classList.remove('smodal-open');
+		bk.release();
 		if (opener && opener.focus) opener.focus();
 	};
 
@@ -266,6 +282,7 @@
 	});
 	history.replaceState({ rt: 1 }, '', location.href);
 	window.addEventListener('popstate', function (e) {
+		if (window.wqBack && wqBack.consumed()) return; /* أغلق الرجوعُ نافذةً، فلا نبدّل التبويب */
 		if (e.state && e.state.rt) go(location.href, false);
 	});
 	/* تحميل مسبق عند الطلب فقط: يُجلب التبويب حين يقترب منه المؤشر أو يلمسه الزائر (لا تُجلب كل التبويبات تلقائيًا، حتى لا يتضاعف الحمل على الخادم) */

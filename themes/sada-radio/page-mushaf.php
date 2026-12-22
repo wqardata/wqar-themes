@@ -29,7 +29,8 @@ $first    = $reciters ? $reciters[0] : null;
            النوع خاصية في السورة؛ كل قارئ يحمل أنواعه في data-types، وتُعرض أنواع القارئ المختار فقط. */
         $type_labels = sada_mushaf_type_labels();
         $rtypes = [];
-        foreach ($reciters as $t) $rtypes[$t->term_id] = sada_reciter_types($t->term_id);
+        $all_types = sada_all_reciter_types();
+        foreach ($reciters as $t) $rtypes[$t->term_id] = isset($all_types[$t->term_id]) ? $all_types[$t->term_id] : [];
         $first_types = $rtypes[$first->term_id];
         $first_type  = $first_types ? $first_types[0] : '';
         $show_types  = $first_types && $first_types !== ['none'];

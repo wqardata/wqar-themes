@@ -104,6 +104,7 @@ function rw_drive_api_key() {
 function rw_drive_audio_html( $url, $title = '' ) {
 	$did = rw_drive_id( $url );
 	if ( $did === '' ) return '';
+	if ( did_action( 'wp_enqueue_scripts' ) && ! is_admin() ) { rw_players_enqueue(); }
 	$key = rw_drive_api_key_public();
 	$usr = 'https://drive.usercontent.google.com/download?id=' . rawurlencode( $did ) . '&export=download&confirm=t';
 	/* بمفتاح API: بثّ عبر Drive API (أسرع وأوثق). بدونه: رابط البثّ العام مباشرة */
@@ -117,6 +118,7 @@ function rw_drive_video_html( $url, $title = '', $autoplay = false ) {
 	$did = rw_drive_id( $url );
 	$key = rw_drive_api_key_public();
 	if ( $did === '' || $key === '' ) return '';
+	if ( did_action( 'wp_enqueue_scripts' ) && ! is_admin() ) { rw_players_enqueue(); }
 	$usr = 'https://drive.usercontent.google.com/download?id=' . rawurlencode( $did ) . '&export=download&confirm=t';
 	$src = 'https://www.googleapis.com/drive/v3/files/' . rawurlencode( $did ) . '?alt=media&key=' . rawurlencode( $key );
 	$fb  = array(

@@ -248,6 +248,25 @@ function sada_clean_type_key($v) {
     return ($v === 'none' || isset(sada_mushaf_types()[$v])) ? $v : '';
 }
 
+/* أنواع مصاحف كل القرّاء (المنشورة) بطلب واحد من قاعدة البيانات بدل طلب لكل قارئ: [رقم القارئ => الأنواع] */
+function sada_all_reciter_types() {
+    global $wpdb;
+    $rows = $wpdb->get_results(
+        "SELECT DISTINCT tt.term_id AS t, COALESCE(pm.meta_value, '') AS v FROM {$wpdb->posts} p
+         INNER JOIN {$wpdb->term_relationships} tr ON tr.object_id = p.ID
+         INNER JOIN {$wpdb->term_taxonomy} tt ON tt.term_taxonomy_id = tr.term_taxonomy_id AND tt.taxonomy = 'mushaf_reciter'
+         LEFT JOIN {$wpdb->postmeta} pm ON pm.post_id = p.ID AND pm.meta_key = '_sada_mushaf_type'
+         WHERE p.post_type = 'mushaf_track' AND p.post_status = 'publish'"
+    );
+    $have = [];
+    foreach ((array) $rows as $r) $have[(int) $r->t][isset(sada_mushaf_types()[$r->v]) ? $r->v : 'none'] = true;
+    $out = [];
+    foreach ($have as $id => $h) {
+        foreach (array_keys(sada_mushaf_type_labels()) as $k) if (isset($h[$k])) $out[$id][] = $k;
+    }
+    return $out;
+}
+
 /* أنواع مصاحف القارئ الموجودة فعلًا (مرتبة: مرتل، مجود، معلم، ثم عام). $any = true يشمل المسودات (للوحة التحكم) */
 function sada_reciter_types($term_id, $any = false) {
     global $wpdb;
