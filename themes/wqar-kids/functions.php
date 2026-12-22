@@ -20,6 +20,7 @@ require WK_DIR . '/inc/helpers.php';
 require WK_DIR . '/inc/content.php';
 require WK_DIR . '/inc/home.php';
 require WK_DIR . '/inc/settings.php';
+require WK_DIR . '/inc/look.php'; // شكل الموقع وألوانه
 require WK_DIR . '/inc/setup.php';
 require WK_DIR . '/inc/rest.php';
 require WK_DIR . '/inc/redirects.php';

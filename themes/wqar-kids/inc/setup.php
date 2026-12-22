@@ -85,7 +85,7 @@ add_action('wp_enqueue_scripts', function () {
 
 /** متغيرات الألوان من الإعدادات (تشمل ألوان الموقع القديم بعد الاستيراد). */
 function wk_color_css(): string {
-    $c = wk_setting('site', 'colors', []);
+    $c = wk_colors();
     $vars = function (array $set): string {
         $map = ['bg' => '--bg', 'surface' => '--surface', 'ink' => '--ink', 'mute' => '--mute', 'line' => '--line', 'accent' => '--accent', 'accentInk' => '--accent-ink'];
         $out = '';
@@ -110,8 +110,9 @@ add_action('wp_head', function () {
     echo '<link rel="preload" href="' . esc_url(WK_URI . '/assets/fonts/readex-arabic.woff2') . '" as="font" type="font/woff2" crossorigin>' . "\n";
     // الوضع الداكن/الفاتح المحفوظ قبل الرسم (بلا وميض).
     echo "<script>try{var m=localStorage.getItem('wk-mode');if(m==='light'||m==='dark')document.documentElement.setAttribute('data-theme',m);if(localStorage.getItem('wk-side')==='mini')document.documentElement.setAttribute('data-side','mini')}catch(e){}</script>\n";
-    echo '<meta name="theme-color" content="#f2f6f4" media="(prefers-color-scheme: light)">' . "\n";
-    echo '<meta name="theme-color" content="#0f1a24" media="(prefers-color-scheme: dark)">' . "\n";
+    $bar = wk_look() === 'play' ? [wk_look_head('light'), wk_look_head('dark')] : ['#f2f6f4', '#0f1a24'];
+    echo '<meta name="theme-color" content="' . esc_attr($bar[0]) . '" media="(prefers-color-scheme: light)">' . "\n";
+    echo '<meta name="theme-color" content="' . esc_attr($bar[1]) . '" media="(prefers-color-scheme: dark)">' . "\n";
     if (!has_site_icon()) {
         printf('<link rel="icon" href="%s" sizes="32x32">' . "\n", esc_url(WK_URI . '/assets/images/favicon-32.png'));
     }

@@ -29,7 +29,7 @@ function wk_studio_assets($hook): void {
     wp_enqueue_style('wk-studio', WK_URI . '/assets/studio.css', [], WK_VERSION);
     wp_enqueue_script('wk-studio', WK_URI . '/assets/js/studio.js', [], WK_VERSION, true);
     $names = fn($tax) => array_map(fn($t) => ['id' => $t->term_id, 'name' => $t->name, 'count' => $t->count], get_terms(['taxonomy' => $tax, 'hide_empty' => false, 'orderby' => 'name']) ?: []);
-    $colors = wk_setting('site', 'colors', []);
+    $colors = wk_colors();
     wp_localize_script('wk-studio', 'WKS', [
         'ajax' => admin_url('admin-ajax.php'),
         'nonce' => wp_create_nonce('wk_studio'),

@@ -243,7 +243,7 @@ function wk_readable(string $hex): string {
 }
 /** ألوان اللوحة من اللون المميّز للموقع: هو للأزرار، ودرجة داكنة منه للقائمة، والأصفر للتنبيه. */
 function wk_lwha_css(): string {
-    $a = (string) (wk_setting('site', 'colors', [])['light']['accent'] ?? '');
+    $a = (string) (wk_colors()['light']['accent'] ?? '');
     $a = wk_readable(preg_match('/^#[0-9a-f]{6}$/i', $a) ? $a : '#087a68');
     $d = vsprintf('#%02x%02x%02x', array_map(fn($h) => (int) (hexdec($h) * 0.55), str_split(substr($a, 1), 2)));
     return ':root{--wkl-acc:' . $a . ';--wkl-acc2:' . $d . '}';

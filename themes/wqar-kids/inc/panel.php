@@ -32,7 +32,7 @@ function wk_panel_assets($hook): void {
     wp_enqueue_script('wk-core', WK_URI . '/assets/js/core.js', [], WK_VERSION, true);
     wp_enqueue_script('wk-panel', WK_URI . '/assets/js/panel.js', ['wk-core'], WK_VERSION, true);
     $s = wk_settings();
-    $colors = wk_setting('site', 'colors', []);
+    $colors = wk_colors();
     wp_localize_script('wk-panel', 'WKP', [
         'section' => $section,
         'ajax' => admin_url('admin-ajax.php'),

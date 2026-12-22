@@ -54,6 +54,10 @@ function wk_defaults(): array {
             'episodeThumbsFolder' => '', // 3.8.2: مجلد «صور الحلقات» في درايف
             'privacyEmail' => '', // 3.9: بريد صفحة الخصوصية (inc/privacy.php)
             'supportLinks' => [],
+            'look' => 'play', // شكل الموقع: play أو classic (inc/look.php)
+            'palette' => 'sky',
+            'friends' => true,
+            'friendsTitle' => 'أصدقاؤك',
             'colors' => ['light' => ['accent' => '#087a68'], 'dark' => ['accent' => '#2cc4a8']],
         ],
     ]);
@@ -155,6 +159,8 @@ function wk_clean_settings($raw): array {
     $out['site']['noticeCount'] = max(1, min(20, (int) $out['site']['noticeCount']));
     $out['site']['privacyEmail'] = sanitize_email($out['site']['privacyEmail']);
     $st = &$out['site'];
+    if (!in_array($st['look'], ['play', 'classic'], true)) $st['look'] = 'play';
+    if (!isset(wk_palette_names()[$st['palette']])) $st['palette'] = 'sky';
     $st['logoHeight'] = max(20, min(44, (int) $st['logoHeight']));
     $st['brandSize'] = max(16, min(32, (int) $st['brandSize']));
     foreach (['brandColor', 'brandColorDark'] as $k) $st[$k] = preg_match('/^#[0-9a-fA-F]{6}$/', $st[$k]) ? strtolower($st[$k]) : '';

@@ -377,7 +377,7 @@ function wk_icon(string $name, int $size = 24): string {
 /** روابط القائمة بصيغة NavLinks القديمة: [الأيقونة، النص، الرابط، نشط]. */
 function wk_navlinks(array $items, ?int $size = null): void {
     foreach ($items as [$icon, $label, $url, $active]) {
-        printf('<a href="%s" class="%s"%s%s>%s<span>%s</span></a>', esc_url($url), $active ? 'navlink on' : 'navlink', $active ? ' aria-current="page"' : '',
+        printf('<a href="%s" class="%s" data-ic="' . esc_attr($icon) . '"%s%s>%s<span>%s</span></a>', esc_url($url), $active ? 'navlink on' : 'navlink', $active ? ' aria-current="page"' : '',
             preg_match('#^(https?:)?//#', $url) && !str_starts_with($url, home_url()) ? ' target="_blank" rel="noopener"' : '', wk_icon($icon, $size ?? 24), esc_html($label));
     }
 }

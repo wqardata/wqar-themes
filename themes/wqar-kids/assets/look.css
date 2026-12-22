@@ -1,0 +1,154 @@
+/* الشكل المرح: يُحمّل بعد site.css وplayer.css حين يكون «شكل الموقع» = الشكل المرح (inc/look.php).
+   الألوان --bg/--accent… من النموذج المختار، و--head الترويسة، و--two اللون الثاني، و--c لون العنصر حسب ترتيبه. */
+:root { --top: calc(68px + var(--wkl-bar, 0px)); --c: #1e9be8; }
+.grid > li:nth-child(6n+1), .cont-row > li:nth-child(6n+1), .home-shorts-row > li:nth-child(6n+1), .suggest-list > li:nth-child(6n+1), .chip:nth-child(6n+1), .friends li:nth-child(6n+1), .dl > li:nth-child(6n+1), .prayer__list > li:nth-child(6n+1) { --c: #ff7a59; }
+.grid > li:nth-child(6n+2), .cont-row > li:nth-child(6n+2), .home-shorts-row > li:nth-child(6n+2), .suggest-list > li:nth-child(6n+2), .chip:nth-child(6n+2), .friends li:nth-child(6n+2), .dl > li:nth-child(6n+2), .prayer__list > li:nth-child(6n+2) { --c: #ffb400; }
+.grid > li:nth-child(6n+3), .cont-row > li:nth-child(6n+3), .home-shorts-row > li:nth-child(6n+3), .suggest-list > li:nth-child(6n+3), .chip:nth-child(6n+3), .friends li:nth-child(6n+3), .dl > li:nth-child(6n+3), .prayer__list > li:nth-child(6n+3) { --c: #27b36a; }
+.grid > li:nth-child(6n+4), .cont-row > li:nth-child(6n+4), .home-shorts-row > li:nth-child(6n+4), .suggest-list > li:nth-child(6n+4), .chip:nth-child(6n+4), .friends li:nth-child(6n+4), .dl > li:nth-child(6n+4), .prayer__list > li:nth-child(6n+4) { --c: #1e9be8; }
+.grid > li:nth-child(6n+5), .cont-row > li:nth-child(6n+5), .home-shorts-row > li:nth-child(6n+5), .suggest-list > li:nth-child(6n+5), .chip:nth-child(6n+5), .friends li:nth-child(6n+5), .dl > li:nth-child(6n+5), .prayer__list > li:nth-child(6n+5) { --c: #8a5cf0; }
+.grid > li:nth-child(6n+6), .cont-row > li:nth-child(6n+6), .home-shorts-row > li:nth-child(6n+6), .suggest-list > li:nth-child(6n+6), .chip:nth-child(6n+6), .friends li:nth-child(6n+6), .dl > li:nth-child(6n+6), .prayer__list > li:nth-child(6n+6) { --c: #f0569a; }
+
+.grid > li, .cont-row > li, .home-shorts-row > li, .suggest-list > li, .dl > li, .prayer__list > li, .radio-list > li { --edge: color-mix(in srgb, var(--c) 72%, var(--surface)); }
+/* ---------- الترويسة ---------- */
+.top { background: var(--head); border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.top::after { content: ""; position: absolute; inset-inline: 0; top: calc(100% - 1px); height: 14px; pointer-events: none;
+  background: radial-gradient(circle at 14px -4px, var(--head) 17px, transparent 17.6px) repeat-x; background-size: 28px 14px; }
+.brand, .top .brand-name, .side-toggle { color: #fff; --bc: #fff; }
+:root:not([data-theme]) .top .brand, :root[data-theme] .top .brand { --bc: #fff; }
+.top .brand-logo { background: #fff; border-radius: 14px; padding: 3px; }
+.side-toggle:hover { background: rgba(255, 255, 255, .16); }
+.top .search { border: 0; height: 44px; }
+.bell, .logout { border: 0; width: 40px; height: 40px; }
+.login--icon { background: var(--two); color: var(--two-ink); }
+
+/* ---------- القوائم: لكل قسم لون ثابت ---------- */
+.navlink[data-ic="home"] { --c: #1e9be8; } .navlink[data-ic="bolt"] { --c: #ff7a59; } .navlink[data-ic="stack"] { --c: #27b36a; } .navlink[data-ic="radio"] { --c: #8a5cf0; }
+.navlink[data-ic="history"] { --c: #f0569a; } .navlink[data-ic="spark"] { --c: #f0a000; } .navlink[data-ic="book"] { --c: #14a3a8; } .navlink[data-ic="mosque"] { --c: #3f7fe0; }
+.navlink[data-ic="down"] { --c: #5f8f2e; } .navlink[data-ic="gift"] { --c: #e0527a; } .navlink[data-ic="mail"] { --c: #6b7f93; }
+.navlink svg { box-sizing: content-box; flex: none; padding: 8px; border-radius: 14px; color: #fff; background: var(--c); }
+.side { background: var(--bg); border: 0; padding-top: 26px; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.side .navlink { font-weight: 600; border-radius: 20px; padding: 7px 12px; margin-bottom: 4px; }
+.side .navlink.on, .side .navlink:hover { background: var(--surface); }
+.bottom { inset-inline: 10px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); min-height: var(--nav-h); padding: 0; border: 0; border-radius: 26px;
+  background: var(--surface); box-shadow: 0 6px 24px rgba(4, 28, 56, .28); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.bottom .navlink { font-weight: 600; padding: 7px 2px; }
+.bottom .navlink svg { width: 21px; height: 21px; padding: 6px; border-radius: 12px; }
+.acct-menu { background: var(--bg); border-radius: 0 0 28px 28px; -webkit-backdrop-filter: none; backdrop-filter: none; z-index: 1; }
+@media (max-width: 899.98px) { .main { padding-bottom: calc(var(--nav-h) + 40px + env(safe-area-inset-bottom, 0px)); } }
+@media (min-width: 900px) { .acct-menu { border-radius: 24px; top: calc(var(--top) + 18px); } }
+html[data-side="mini"] .side .navlink { padding: 8px 2px; }
+
+/* ---------- العناوين والأزرار ---------- */
+.main { padding-top: 28px; }
+.page-title { font-size: 1.6rem; font-weight: 700; }
+.row-title, .home-shorts-head h2, .suggest h2 { font-size: 1.3rem; font-weight: 700; }
+.home-blocks { gap: 30px; }
+.btn { background: var(--two); color: var(--two-ink); font-weight: 700; box-shadow: 0 4px 0 color-mix(in srgb, var(--two) 78%, #000); }
+.btn--ghost { background: var(--surface); color: var(--ink); border: 0; font-weight: 600; box-shadow: 0 4px 0 var(--line); }
+.btn:active { transform: translateY(3px); box-shadow: none; }
+
+/* ---------- التصنيفات ---------- */
+.chips { position: static; gap: 10px; padding-block: 6px 16px; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.chip { display: inline-flex; align-items: center; gap: 8px; height: 46px; padding: 0 18px; border: 0; border-radius: 999px; font-weight: 600; color: var(--ink);
+  background: color-mix(in srgb, var(--c) 22%, var(--surface)); }
+.chip i { font-style: normal; font-size: 1.2rem; line-height: 1; }
+.chip:hover { background: color-mix(in srgb, var(--c) 36%, var(--surface)); }
+.chip.on { background: var(--two); color: var(--two-ink); box-shadow: 0 4px 0 color-mix(in srgb, var(--two) 78%, #000); }
+
+/* ---------- صف المجموعات ---------- */
+.friends { margin-bottom: 24px; }
+.friends-all { color: var(--accent); font-size: .9rem; font-weight: 600; white-space: nowrap; }
+.friends ul { scroll-padding-inline: 16px; display: flex; gap: 16px; overflow-x: auto; padding: 2px 16px 6px; scroll-snap-type: x proximity; scrollbar-width: none; -ms-overflow-style: none; }
+@media (min-width: 600px) { .friends ul { padding-inline: 2px; } }
+.friends ul::-webkit-scrollbar { display: none; }
+.friends li { flex: 0 0 92px; scroll-snap-align: start; }
+.friends li a { display: grid; justify-items: center; gap: 8px; text-align: center; font-size: .86rem; font-weight: 600; line-height: 1.35; }
+.friends .s-avatar { border: 3px solid var(--surface); box-shadow: 0 0 0 4px var(--c); margin: 4px; box-sizing: border-box; transition: transform .15s ease; }
+.friends a:hover .s-avatar { transform: scale(1.06); }
+.friend-name { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; max-width: 100%; }
+
+/* ---------- البطاقات ---------- */
+.grid { gap: 24px 20px; }
+.grid .card, .cont-row .card, .home-shorts-row .card { height: 100%; padding: 8px 8px 14px; border-radius: 26px; background: var(--surface); box-shadow: 0 5px 0 var(--edge); }
+.grid .thumb, .cont-row .thumb, .home-shorts-row .thumb { border-radius: 20px; overflow: hidden; }
+.grid > li, .cont-row > li, .home-shorts-row > li { padding-bottom: 5px; }
+.card h3 { font-weight: 700; }
+.card-row, .history-meta { margin-inline: 6px; }
+.grid .card:not(.card--pl) .thumb::after, .cont-row .thumb::after, .home-shorts-row .thumb::after { content: ""; position: absolute; inset: 0; margin: auto; width: 52px; height: 52px; border-radius: 50%; pointer-events: none;
+  background: rgba(255, 255, 255, .94) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 4l14 8-14 8z' fill='%2312304d' stroke='%2312304d' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E") 56% 50% / 21px no-repeat; transition: transform .15s ease; }
+.card:hover .thumb::after { transform: scale(1.12); }
+.dur { border-radius: 999px; padding: 2px 10px; }
+/* المجموعة */
+.card--pl { text-align: center; }
+.card--pl .pl { margin: 0; padding: 0; } .card--pl .pl::before, .card--pl .pl::after { display: none; }
+.card--pl .pl-hover, .card--pl .pl-link { display: none; }
+.pl-count { inset: auto auto 8px 8px; width: auto; flex-direction: row; gap: 6px; padding: 4px 13px; border-radius: 999px; background: var(--two); color: var(--two-ink); }
+.pl-count strong { font-size: 1rem; font-weight: 700; } .pl-count svg { width: 17px; height: 17px; }
+
+/* ---------- المشاهدة ---------- */
+.watch article > h1 { font-size: 1.5rem; }
+.watch article > .watch-se { display: inline-block; margin-top: 18px; padding: 3px 14px; border-radius: 999px; background: var(--two); color: var(--two-ink); }
+.watch-series { width: fit-content; max-width: calc(100% - 32px); padding: 9px 12px; padding-inline-end: 24px; border-radius: 22px; background: var(--surface); }
+.watch .actions { gap: 12px; margin-top: 18px; }
+.watch .actions .ibtn { height: 52px; min-width: 54px; padding-inline: 15px; border: 0; border-radius: 20px; background: var(--c); color: #fff; font-weight: 700; box-shadow: 0 4px 0 color-mix(in srgb, var(--c) 76%, #000); }
+.watch .actions .ibtn:active { transform: translateY(3px); box-shadow: none; }
+.watch .actions .ibtn:nth-child(4n+1) { --c: #d02f76; } .watch .actions .ibtn:nth-child(4n+2) { --c: #157f49; } .watch .actions .ibtn:nth-child(4n+3) { --c: #1573b4; } .watch .actions .ibtn:nth-child(4n) { --c: #5a6f83; }
+.suggest-list { gap: 14px; padding-bottom: 6px; }
+.sug { padding: 7px; border-radius: 20px; background: var(--surface); box-shadow: 0 4px 0 var(--edge); }
+.sug-thumb { border-radius: 15px; overflow: hidden; } .sug-info strong { font-weight: 700; }
+@media (min-width: 1200px) {
+  .watch .player { border-radius: 24px; box-shadow: 0 0 0 7px var(--surface), 0 13px 0 var(--line); }
+  .watch-sticky { padding: 7px 7px 13px; }
+}
+
+@media (max-width: 1199.98px) { /* المشغّل ثابت تحت الترويسة: ينزل بقدر حافتها المتموّجة */
+  .watch-sticky, .mp--full { padding-top: 14px; }
+}
+.mp--mini { border: 0; border-radius: 22px; }
+@media (max-width: 899.98px) { .mp--mini { bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 20px); } }
+
+/* ---------- القصيرة ---------- */
+.is-shorts .main { background: var(--bg); }
+.shorts-none { display: grid; justify-items: center; gap: 16px; padding: 60px 20px; text-align: center; font-size: 1.1rem; font-weight: 600; }
+.shorts-none b { display: grid; place-items: center; width: 140px; height: 140px; border-radius: 44px; background: #ff7a59; color: #fff; box-shadow: 0 8px 0 #d65a3c; transform: rotate(-6deg); }
+.shorts-none .btn { margin-top: 4px; }
+/* الحافة المتموّجة ارتفاعها 14 بكسل، والشريط السفلي عائم 10: يُحسب كلاهما من ارتفاع المقطع. */
+.shorts-wrap { padding-top: 14px; }
+.shorts-feed { background: var(--bg); --feed-h: calc(100dvh - var(--top) - var(--nav-h) - 32px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); }
+.short-frame { width: calc(100% - 28px); height: calc(100% - 20px); border-radius: 28px; box-shadow: 0 0 0 6px var(--surface), 0 11px 0 var(--line); }
+@media (min-width: 900px) { .shorts-feed { --feed-h: calc(100dvh - var(--top) - 14px - env(safe-area-inset-top, 0px)); } .short-frame { width: 100%; height: calc(100% - 32px); max-width: calc((var(--feed-h) - 32px) * 9 / 16); } }
+
+/* ---------- الإذاعة ---------- */
+.radio-player { display: flex; flex-direction: column-reverse; gap: 18px; margin: 0 16px 24px; padding: 24px 20px; border-radius: 30px; color: #fff; background: linear-gradient(135deg, #7a4be0, #1573b4); }
+.radio-title strong { font-size: clamp(1.05rem, 4.6vw, 1.35rem); font-weight: 700; white-space: normal; } .radio-title small { color: #fff; font-size: .92rem; }
+.radio-bar { border: 0; border-radius: 999px; padding-block: 10px; background: var(--surface); color: var(--ink); }
+.radio-play { width: 62px; height: 62px; background: var(--two); color: var(--two-ink); }
+.radio-step { width: 52px; height: 52px; border: 0; background: #fff; color: #1573b4; }
+.radio-glass { margin-inline: 0; padding: 0 16px; border: 0; background: none; box-shadow: none; overflow: visible; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.radio-glass::before, .radio-glass::after { display: none; }
+.radio-glass-h { font-size: 1.3rem; color: var(--ink); }
+.radio-list { display: grid; gap: 14px; padding: 2px 2px 10px; }
+.radio-item { min-height: 66px; border: 0; border-radius: 22px; background: var(--surface); color: var(--ink); font-weight: 600; box-shadow: 0 4px 0 var(--edge); }
+.radio-item.on { background: color-mix(in srgb, var(--c) 24%, var(--surface)); }
+.radio-t { white-space: normal; font-size: 1rem; }
+.radio-n { width: 44px; height: 44px; border-radius: 15px; background: var(--c); color: #12304d; font-weight: 700; }
+@media (min-width: 1000px) { .radio-list { grid-template-columns: 1fr 1fr; } }
+
+/* ---------- الأذكار والمواقيت والتنزيلات ---------- */
+.dhikr, .adhkar__off { border: 0; border-radius: 28px; background: var(--surface); box-shadow: 0 5px 0 var(--line); }
+.adhkar__head { border: 0; border-radius: 999px; background: var(--surface); box-shadow: 0 4px 0 var(--line); top: calc(var(--top) + 18px); }
+.adhkar__bar { height: 10px; } .adhkar__bar i { background: var(--two); }
+.prayer__next { border: 0; border-radius: 30px; color: #fff; background: linear-gradient(135deg, var(--head), #14859a); }
+.prayer__next p { color: #fff; }
+.prayer__list li:not(.prayer__info) { border: 0; border-radius: 20px; background: var(--surface); box-shadow: 0 4px 0 var(--edge); }
+.dl__item { border: 0; border-radius: 22px; background: var(--surface); box-shadow: 0 4px 0 var(--edge); }
+.dl .btn { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 4px; }
+.dl__item img { border-radius: 14px; }
+.empty-state { text-align: center; padding: 60px 20px; }
+@media (prefers-reduced-motion: reduce) { .card:hover .thumb::after, .friends a:hover .s-avatar { transform: none; } }
+@media (max-width: 599.98px) {
+  .grid, .prayer, .dl, .lead, .prose { padding-inline: 14px; }
+  .home-mthumb .grid .thumb, .home-mthumb .cont-row .thumb { border-radius: max(var(--m-radius, 0px), 18px); }
+  .dl__item { grid-template-columns: 96px minmax(0, 1fr) auto; gap: 10px; }
+  .friends li { flex-basis: 84px; } .friends .s-avatar { width: 76px !important; height: 76px !important; }
+}

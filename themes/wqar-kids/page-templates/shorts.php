@@ -17,7 +17,9 @@ if ($start && (get_post_type($start) !== 'wk_video' || get_post_status($start) !
 ?>
 <h1 class="screen-reader-text">مقاطع قصيرة</h1>
 <?php if (!$pool && !$start) : ?>
-    <p class="empty-note shorts-empty">لا توجد مقاطع قصيرة بعد.</p>
+    <?php if (wk_look() === 'play') : ?>
+    <div class="empty-note shorts-empty shorts-none"><b aria-hidden="true"><?php echo wk_icon('bolt', 64); ?></b><p>لا توجد مقاطع قصيرة بعد.</p><a class="btn" href="<?php echo esc_url(home_url('/')); ?>">إلى الرئيسية</a></div>
+    <?php else : ?><p class="empty-note shorts-empty">لا توجد مقاطع قصيرة بعد.</p><?php endif; ?>
 <?php else : ?>
 <div class="shorts-wrap" data-wk-shorts-feed data-pool="<?php echo esc_attr(wp_json_encode($pool)); ?>" data-start="<?php echo (int) $start; ?>">
     <div class="shorts-feed" tabindex="0" aria-label="المقاطع القصيرة، مرّر لأعلى أو لأسفل للتنقل بين المقاطع"><p class="shorts-empty" role="status">جارٍ التحميل…</p></div>

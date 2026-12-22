@@ -39,12 +39,13 @@ $shortsRow = function () use ($shorts, $d) {
 };
 $tabs = wk_home_tabs($d);
 $first = $tabs[0][0] ?? 'all';
+$play = wk_look() === 'play';
 ?>
 <h1 class="screen-reader-text"><?php echo esc_html(get_bloginfo('name')); ?></h1>
 <section aria-label="الفيديوهات">
     <?php if (count($tabs) > 1) : ?>
     <div class="chips" role="tablist" aria-label="التصنيفات" data-wk-tabs>
-        <?php foreach ($tabs as [$tid, $label]) printf('<button type="button" role="tab" data-tab="%s" aria-selected="%s" class="%s">%s</button>', esc_attr($tid), $tid === $first ? 'true' : 'false', $tid === $first ? 'chip on' : 'chip', esc_html($label)); ?>
+        <?php foreach ($tabs as [$tid, $label]) printf('<button type="button" role="tab" data-tab="%s" aria-selected="%s" class="%s">%s</button>', esc_attr($tid), $tid === $first ? 'true' : 'false', $tid === $first ? 'chip on' : 'chip', ($play ? '<i aria-hidden="true">' . wk_tab_icon($tid, $label) . '</i>' : '') . esc_html($label)); ?>
     </div>
     <?php endif; ?>
 
@@ -55,6 +56,7 @@ $first = $tabs[0][0] ?? 'all';
     <div data-panel="cat" hidden><ul class="grid grid--home grid--cols" style="--cols:3" data-cat-grid></ul><p class="empty-note" data-cat-empty hidden>لا توجد فيديوهات في هذا التصنيف حاليًا.</p></div>
 
     <div data-panel="all"<?php echo $first === 'all' || str_starts_with($first, 'cat:') ? '' : ' hidden'; ?>>
+    <?php if ($play && !empty(wk_settings()['site']['friends'])) wk_friends_row(); ?>
     <?php if (!$list) : ?>
         <div class="empty"><h2>لا توجد فيديوهات بعد</h2><?php if (current_user_can('edit_posts')) : ?><a class="btn" href="<?php echo esc_url(wk_lwha_url('studio') . '#new'); ?>">أضف أول فيديو</a><?php endif; ?></div>
     <?php else : ?>
