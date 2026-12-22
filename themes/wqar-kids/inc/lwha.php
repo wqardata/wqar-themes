@@ -268,7 +268,8 @@ function wk_lwha_render(string $sec, array $sections, string $frame = ''): void 
         }
     }
     $user = wp_get_current_user();
-    $logo = has_custom_logo() ? wp_get_attachment_image_url((int) get_theme_mod('custom_logo'), 'medium') : '';
+    // أيقونة الموقع أولًا كبقية المواقع: شعار الترويسة قد يكون أبيض فلا يظهر على الشريط الأبيض.
+    $logo = get_site_icon_url(192) ?: (has_custom_logo() ? wp_get_attachment_image_url((int) get_theme_mod('custom_logo'), 'medium') : '');
     $flash = wkl_flash();
     // رسالة أداة الرفع القديمة بعد تثبيت هذا الإصدار منها (3.8.3 ← 3.9).
     if (!$flash && ($_GET['wkv'] ?? '') === 'ok' && $sec === 'theme') $flash = ['ok', 'ثُبّتت النسخة ' . WK_VERSION . '، وحُفظت السابقة.'];

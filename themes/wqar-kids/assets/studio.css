@@ -35,7 +35,7 @@
 .wks-btn:hover { background: var(--wks-soft); color: var(--wks-ink); }
 .wks-btn:active { transform: scale(.98); }
 .wks-btn:disabled { opacity: .55; cursor: progress; }
-.wks-btn--primary { background: var(--wks-accent); border-color: transparent; color: #fff; }
+.wks-btn--primary { background: var(--wks-accent); border-color: transparent; color: #fff !important; }
 .wks-btn--primary:hover { background: color-mix(in srgb, var(--wks-accent) 88%, #000); color: #fff; }
 .wks-btn--ghost { background: transparent; border-color: transparent; }
 .wks-btn--danger { background: transparent; border-color: transparent; color: #c0392b; }
