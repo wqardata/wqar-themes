@@ -8,6 +8,67 @@
 	var scrim = document.querySelector('[data-rwp-scrim]');
 	if (scrim) scrim.addEventListener('click', function () { menu(false); });
 
+	/* القائمة الجانبية: القسم الحالي ظاهر دائمًا، وEsc يغلقها على الجوال */
+	var side = document.querySelector('.rwp-side'), onLink = side && side.querySelector('a.on');
+	if (onLink) side.scrollTop = Math.max(0, onLink.offsetTop - side.clientHeight / 2);
+	document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && body.classList.contains('rwp-open')) { menu(false); if (btn) btn.focus(); } });
+
+	/* البحث في الأقسام والإعدادات: الفهرس يُطلب مرة واحدة عند أول استعمال */
+	var find = document.querySelector('[data-rwp-find]');
+	if (find) {
+		var inF = find.querySelector('input'), found = document.querySelector('[data-rwp-found]'), index = null, asked = false;
+		var norm = function (t) { return (t || '').toLowerCase().replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/\s+/g, ' ').trim(); };
+		var say = function (t) { found.textContent = ''; var p = document.createElement('p'); p.textContent = t; found.appendChild(p); };
+		var show = function () {
+			var q = norm(inF.value);
+			side.classList.toggle('is-finding', !!q); found.hidden = !q;
+			if (!q) return;
+			if (!index) { say(asked === 'bad' ? 'تعذّر البحث. حدّث الصفحة.' : 'جارٍ التحميل…'); return; }
+			var words = q.split(' ');
+			var hits = index.filter(function (r) { return words.every(function (w) { return r[3].indexOf(w) >= 0; }); });
+			hits.sort(function (a, b) { return (b[4].indexOf(q) >= 0 ? 1 : 0) - (a[4].indexOf(q) >= 0 ? 1 : 0); });
+			if (!hits.length) { say('لا نتيجة. جرّب كلمة أخرى.'); return; }
+			found.textContent = '';
+			hits.slice(0, 25).forEach(function (r) {
+				var a = document.createElement('a'), s = document.createElement('small');
+				a.href = r[2]; a.textContent = r[0]; s.textContent = r[1]; a.appendChild(s); found.appendChild(a);
+			});
+		};
+		var load = function () {
+			if (asked) return; asked = true;
+			fetch(window.ajaxurl + '?action=rwp_index&nonce=' + encodeURIComponent(find.getAttribute('data-nonce')), { credentials: 'same-origin' })
+				.then(function (r) { return r.json(); })
+				.then(function (r) { index = r.data.map(function (x) { return [x[0], x[1], x[2], norm(x[0] + ' ' + x[1]), norm(x[0])]; }); show(); })
+				.catch(function () { asked = 'bad'; show(); });
+		};
+		inF.addEventListener('focus', load);
+		inF.addEventListener('input', function () { load(); show(); });
+		find.addEventListener('submit', function (e) { e.preventDefault(); var a = found.querySelector('a'); if (a && inF.value.trim()) { menu(false); a.click(); } });
+		found.addEventListener('click', function (e) { if (e.target.closest('a')) { menu(false); inF.value = ''; show(); } });
+	}
+
+	/* الانتقال داخل القسم: شريط بعناوين البطاقات حين تكثر */
+	var cards = [].slice.call(document.querySelectorAll('.rwp-main > section[id^="cz-"]'));
+	if (cards.length > 2) {
+		var jump = document.createElement('nav'), links = [];
+		jump.className = 'rwp-jump'; jump.setAttribute('aria-label', 'بطاقات هذا القسم');
+		cards.forEach(function (c) { var a = document.createElement('a'); a.href = '#' + c.id; a.textContent = c.querySelector('h2').textContent; links.push(a); jump.appendChild(a); });
+		cards[0].parentNode.insertBefore(jump, cards[0]);
+		body.classList.add('rwp-has-jump');
+		var mark = function () {
+			var i = 0; cards.forEach(function (c, n) { if (c.getBoundingClientRect().top < 180) i = n; });
+			if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) i = cards.length - 1;
+			links.forEach(function (a, n) {
+				if (a.classList.contains('on') === (n === i)) return;
+				a.classList.toggle('on', n === i);
+				if (n === i) jump.scrollLeft += a.getBoundingClientRect().left - jump.getBoundingClientRect().left - (jump.clientWidth - a.offsetWidth) / 2;
+			});
+		};
+		var tick = false;
+		window.addEventListener('scroll', function () { if (!tick) { tick = true; requestAnimationFrame(function () { tick = false; mark(); }); } }, { passive: true });
+		mark();
+	}
+
 	/* الألوان: منتقي اللون والنص متزامنان، و«الافتراضي» يفرغ القيمة */
 	document.querySelectorAll('[data-rwp-color]').forEach(function (box) {
 		var pick = box.querySelector('input[type=color]'), txt = box.querySelector('input[type=text]'), clr = box.querySelector('[data-rwp-clear]');

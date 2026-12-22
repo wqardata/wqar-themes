@@ -27,10 +27,14 @@ require_once get_template_directory() . '/inc/mushaf.php'; /* المصاحف ا�
 require_once get_template_directory() . '/inc/footer-design.php'; /* تحكم كامل بالتذييل من التخصيص */
 require_once get_template_directory() . '/inc/google-settings.php'; /* مفتاح جوجل: صفحة الإعدادات في لوحة التحكم، ومفتاح المتصفح لبث درايف في الموقع */
 require_once get_template_directory() . '/inc/site-core.php'; /* التحديث والبريد وصفحة الإنقاذ وحماية الدخول */
-function wq_site_page() { return admin_url('admin.php?page=sada-theme-download'); }
-function wq_site_mail_page() { return admin_url('admin.php?page=sada-mail'); }
+/* الرجوع إلى حيث كنت: اللوحة /lwha أو قائمة «الإذاعة» في ووردبريس */
+function sada_from_panel() { return !is_admin() || strpos((string) wp_get_raw_referer(), sdp_url()) === 0; }
+function wq_site_page() { return sada_from_panel() ? sdp_url('theme') : admin_url('admin.php?page=sada-theme-download'); }
+function wq_site_mail_page() { return sada_from_panel() ? sdp_url('mail') : admin_url('admin.php?page=sada-mail'); }
 require_once get_template_directory() . '/inc/theme-download.php'; /* تحميل القالب والنسخ السابقة (يعمل أيضًا قبل التحديث التلقائي) */
 require_once get_template_directory() . '/inc/link-check.php'; /* فحص روابط الصوت المعطّلة تلقائيًا (يعمل في WP-Cron فيُحمَّل خارج لوحة التحكم أيضًا) */
+
+require_once get_template_directory() . '/inc/panel.php'; /* لوحة الموقع /lwha */
 
 /* أدوات لوحة التحكم فقط: استيراد من درايف، وتحميل القالب والنسخ السابقة */
 if (is_admin()) {

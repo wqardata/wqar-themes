@@ -49,8 +49,9 @@ function rwp_cz_section_controls( $section_id, $only = null, $skip = array() ) {
 	foreach ( isset( $map['controls'][ $section_id ] ) ? $map['controls'][ $section_id ] : array() as $c ) {
 		if ( ! $c->check_capabilities() ) { continue; }
 		$sid = ( $c->setting instanceof WP_Customize_Setting ) ? $c->setting->id : '';
-		if ( is_array( $only ) && ! in_array( $sid, $only, true ) ) { continue; }
-		if ( $sid && in_array( $sid, $skip, true ) ) { continue; }
+		/* العناوين الفاصلة بلا إعداد تُختار برقم العنصر نفسه */
+		if ( is_array( $only ) && ! in_array( $sid, $only, true ) && ! in_array( $c->id, $only, true ) ) { continue; }
+		if ( ( $sid && in_array( $sid, $skip, true ) ) || in_array( $c->id, $skip, true ) ) { continue; }
 		$out[] = $c;
 	}
 	return $out;
@@ -66,8 +67,8 @@ function rwp_cz_panel_sections( $panel_id ) {
 	return $secs;
 }
 
-/** عنصر عناصر تحكم عناصر واحد (حقل) بحسب نوعه. $i رقم الحقل في النموذج. */
-function rwp_cz_field( $c, $i ) {
+/** حقل واحد بحسب نوعه. $i رقمه في النموذج، و$form رقم النموذج في الصفحة (معرّف الحقل لا يتكرر بين النماذج). */
+function rwp_cz_field( $c, $i, $form = 0 ) {
 	$s = ( $c->setting instanceof WP_Customize_Setting ) ? $c->setting : null;
 	$label = (string) $c->label;
 	$desc  = (string) $c->description;
@@ -79,7 +80,7 @@ function rwp_cz_field( $c, $i ) {
 	}
 	$val   = $s->value();
 	$name  = 'rwp_f[' . (int) $i . ']';
-	$fid   = 'rwp-f-' . (int) $i;
+	$fid   = 'rwp-f-' . (int) $form . '-' . (int) $i;
 	$attrs = '';
 	foreach ( (array) $c->input_attrs as $k => $v ) { if ( is_scalar( $v ) ) { $attrs .= ' ' . esc_attr( $k ) . '="' . esc_attr( $v ) . '"'; } }
 	$type = $c->type;
@@ -89,7 +90,7 @@ function rwp_cz_field( $c, $i ) {
 	elseif ( $c instanceof WP_Customize_Upload_Control ) { $type = 'image_url'; }
 	elseif ( $c instanceof WP_Customize_Media_Control ) { $type = 'media_id'; }
 
-	echo '<div class="rwp-field rwp-field--' . esc_attr( $type ) . '">';
+	echo '<div class="rwp-field rwp-field--' . esc_attr( $type ) . '" id="f-' . esc_attr( sanitize_html_class( $s->id ) ) . '">';
 	echo '<input type="hidden" name="rwp_id[' . (int) $i . ']" value="' . esc_attr( $s->id ) . '">';
 	$lab = function () use ( $label, $fid ) { if ( $label !== '' ) { echo '<label class="rwp-label" for="' . esc_attr( $fid ) . '">' . esc_html( $label ) . '</label>'; } };
 	$dsc = function () use ( $desc ) { if ( $desc !== '' ) { echo '<p class="rwp-desc">' . wp_kses_post( $desc ) . '</p>'; } };
@@ -166,17 +167,18 @@ function rwp_cz_field( $c, $i ) {
 }
 
 /** نموذج قسم «تخصيص» واحد (بطاقة) يُحفظ وحده. */
-function rwp_cz_section_form( $title, $desc, $controls, $return ) {
+function rwp_cz_section_form( $title, $desc, $controls, $return, $id = '' ) {
 	if ( ! $controls ) { return; }
 	static $form = 0; $form++;
-	echo '<section class="rwp-card" id="rwp-s-' . (int) $form . '">';
+	$id = 'cz-' . sanitize_html_class( $id !== '' ? $id : (string) $form );
+	echo '<section class="rwp-card" id="' . esc_attr( $id ) . '">';
 	echo '<header class="rwp-card__head"><h2>' . esc_html( $title ) . '</h2>' . ( $desc ? '<p>' . wp_kses_post( $desc ) . '</p>' : '' ) . '</header>';
 	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="rwp-form">';
 	echo '<input type="hidden" name="action" value="rwp_cz_save">';
 	wp_nonce_field( 'rwp_cz_save' );
-	echo '<input type="hidden" name="rwp_return" value="' . esc_attr( $return . '#rwp-s-' . (int) $form ) . '">';
+	echo '<input type="hidden" name="rwp_return" value="' . esc_attr( $return . '#' . $id ) . '">';
 	echo '<div class="rwp-fields">';
-	foreach ( $controls as $i => $c ) { rwp_cz_field( $c, $i ); }
+	foreach ( $controls as $i => $c ) { rwp_cz_field( $c, $i, $form ); }
 	echo '</div><div class="rwp-actions"><button type="submit" class="rwp-btn rwp-btn--primary">حفظ</button></div></form></section>';
 }
 

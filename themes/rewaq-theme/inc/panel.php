@@ -44,40 +44,52 @@ function rwp_url( $section = '', $args = array() ) {
 	return $args ? add_query_arg( $args, $u ) : $u;
 }
 
+/** أنواع المحتوى بترتيب ظهورها في اللوحة: المساقات أولًا. */
+function rwp_panel_types() {
+	$out = array();
+	foreach ( rwp_list_types() as $pt ) { $out[ $pt ] = rwp_list_meta( $pt ); }
+	return $out;
+}
+
 /**
  * الأقسام: [العنوان، الأيقونة (dashicons)، الصلاحية، المجموعة، الكتل].
- * الكتل: cz_panel (كل أقسام لوحة في تخصيص)، cz_section (قسم، مع only/skip لاختيار عناصر)، rw (أجزاء الإعدادات العامة)، links.
+ * الترتيب والأسماء موحدة في لوحات المواقع الثلاثة: الرئيسية ← القسم الخاص بالموقع ← المحتوى ← المظهر ← الإعدادات ← الإدارة.
+ * الخاص برواق: «التعليم» (المساقات وصفحة المساق والتعلّم والشهادات)، و«الأعضاء» في الإدارة.
+ * الكتل: cz_panel (كل أقسام لوحة في تخصيص)، cz_section (قسم، مع only/skip/title)، rw (أجزاء الإعدادات العامة)، editor، links، other.
  */
 function rwp_sections() {
-	return array(
-		'overview' => array( 'نظرة عامة', 'dashboard', 'edit_posts', 'الرئيسية', array() ),
-	) + rwp_content_sections() + array(
-		'members'  => array( 'الأعضاء', 'groups', 'manage_options', 'الإدارة', array() ),
-		'mail'     => array( 'البريد', 'email', 'manage_options', 'الإدارة', array() ),
-		'theme'    => array( 'القالب والنسخ', 'layout', 'manage_options', 'الإدارة', array() ),
-		'tools'    => array( 'الاستيراد', 'admin-tools', 'manage_options', 'الإدارة', array() ),
+	$c = array();
+	foreach ( rwp_panel_types() as $pt => $m ) {
+		$o = get_post_type_object( $pt );
+		if ( $o ) { $c[ 'c_' . $pt ] = array( $m['plural'], $m['icon'], $o->cap->edit_posts, $pt === 'rw_course' ? 'التعليم' : 'المحتوى', array( array( 'editor', $pt ) ) ); }
+	}
+	return array( 'overview' => array( 'نظرة عامة', 'dashboard', 'edit_posts', 'الرئيسية', array() ) )
+	+ array_slice( $c, 0, isset( $c['c_rw_course'] ) ? 1 : 0, true ) + array(
+		'course'   => array( 'صفحة المساق', 'welcome-widgets-menus', 'edit_theme_options', 'التعليم', array( array( 'cz_panel', 'rw_course_design' ) ) ),
+		'learning' => array( 'التعلّم والشهادات', 'awards', 'manage_options', 'التعليم', array(
+			array( 'rw', array( 'general', 'curriculum' ), 'التعلّم والمنهاج' ),
+			array( 'rw', array( 'cert' ), 'شهادة الإتمام' ),
+			array( 'links', 'learning' ),
+		) ),
+	) + $c + array(
+		'organize' => array( 'التصنيفات والصفحات', 'category', 'edit_posts', 'المحتوى', array( array( 'links', 'organize' ) ) ),
 
-		'identity' => array( 'الهوية والمشاركة', 'id', 'edit_theme_options', 'الإعدادات', array(
+		'identity' => array( 'الهوية والمشاركة', 'id', 'edit_theme_options', 'المظهر', array(
 			array( 'cz_section', 'title_tagline', array( 'skip' => array( 'rw_fb_app_id' ), 'title' => 'اسم الموقع والشعار والأيقونة وصورة المشاركة' ) ),
 		) ),
-		'design'   => array( 'الألوان والخطوط', 'art', 'edit_theme_options', 'الإعدادات', array( array( 'cz_panel', 'rw_site_colors' ) ) ),
-		'chrome'   => array( 'الترويسة والتذييل', 'align-full-width', 'edit_theme_options', 'الإعدادات', array( array( 'cz_panel', 'rw_p_chrome' ) ) ),
-		'social'   => array( 'وسائل التواصل', 'share', 'edit_theme_options', 'الإعدادات', array( array( 'cz_panel', 'rwh_social_panel' ) ) ),
-		'home'     => array( 'الصفحة الرئيسية', 'admin-home', 'edit_theme_options', 'الإعدادات', array(
+		'design'   => array( 'الألوان والخطوط', 'art', 'edit_theme_options', 'المظهر', array( array( 'cz_panel', 'rw_site_colors' ) ) ),
+		'chrome'   => array( 'الترويسة والتذييل', 'align-full-width', 'edit_theme_options', 'المظهر', array( array( 'cz_panel', 'rw_p_chrome' ) ) ),
+		'home'     => array( 'الصفحة الرئيسية', 'admin-home', 'edit_theme_options', 'المظهر', array(
 			array( 'cz_section', 'static_front_page', array( 'title' => 'ما تعرضه الصفحة الرئيسية' ) ),
 			array( 'cz_panel', 'rw_home' ),
 		) ),
-		'lists'    => array( 'القوائم والبطاقات', 'grid-view', 'edit_theme_options', 'الإعدادات', array(
+		'pages'    => array( 'الصفحات والبطاقات', 'grid-view', 'edit_theme_options', 'المظهر', array(
 			array( 'rw', array( 'archive' ), 'أرشيف المساقات' ),
 			array( 'cz_panel', 'rw_p_lists' ),
+			array( 'cz_section', 'rw_vc_video', array( 'title' => 'صفحة الدقيقة العلمية: الألوان' ) ),
 		) ),
-		'course'   => array( 'صفحة المساق', 'welcome-widgets-menus', 'edit_theme_options', 'الإعدادات', array( array( 'cz_panel', 'rw_course_design' ) ) ),
-		'learning' => array( 'التعلّم والشهادات', 'awards', 'manage_options', 'الإعدادات', array(
-			array( 'rw', array( 'general', 'curriculum' ), 'التعلّم والمنهاج' ),
-			array( 'rw', array( 'cert' ), 'شهادة الإتمام' ),
-			array( 'links', array( array( 'rw-welcome', 'مسار الترحيب (نافذة مساعد التعلم)', 'manage_options' ) ) ),
-		) ),
-		'media'    => array( 'الدقائق العلمية', 'video-alt3', 'edit_theme_options', 'الإعدادات', array( array( 'cz_panel', 'rw_vc_panel' ) ) ),
+		'social'   => array( 'وسائل التواصل', 'share', 'edit_theme_options', 'المظهر', array( array( 'cz_panel', 'rwh_social_panel' ) ) ),
+
 		'features' => array( 'أدوات الموقع', 'admin-generic', 'edit_theme_options', 'الإعدادات', array(
 			array( 'cz_section', 'rw_search' ), array( 'cz_section', 'rw_fab' ), array( 'cz_section', 'rw_pwa' ),
 		) ),
@@ -91,21 +103,100 @@ function rwp_sections() {
 			array( 'cz_section', 'title_tagline', array( 'only' => array( 'rw_fb_app_id' ), 'title' => 'فيسبوك (معاينة المشاركة)' ) ),
 		) ),
 		'other'    => array( 'إعدادات أخرى', 'admin-settings', 'edit_theme_options', 'الإعدادات', array( array( 'other' ) ) ),
+
+		'members'  => array( 'الأعضاء', 'groups', 'manage_options', 'الإدارة', array() ),
+		'mail'     => array( 'البريد', 'email', 'manage_options', 'الإدارة', array() ),
+		'theme'    => array( 'القالب والنسخ', 'layout', 'manage_options', 'الإدارة', array() ),
+		'tools'    => array( 'الاستيراد', 'admin-tools', 'manage_options', 'الإدارة', array() ),
 	);
 }
+/** روابط صفحات ووردبريس داخل قسم. */
+function rwp_section_links( $k ) {
+	if ( $k === 'organize' ) { return rwp_organize_links(); }
+	if ( $k === 'members' )  { return rwp_member_links(); }
+	if ( $k === 'tools' )    { return rwp_tool_links(); }
+	if ( $k === 'learning' ) { return array( array( 'title' => 'صفحات مرتبطة', 'items' => array( array( 'rw-welcome', 'مسار الترحيب (نافذة مساعد التعلم)', 'manage_options' ) ) ) ); }
+	return array();
+}
+/** أسماء الأقسام القديمة (روابط محفوظة في المتصفح) إلى أسمائها الموحدة. */
+function rwp_alias( $s ) {
+	$old = array( 'lists' => 'pages', 'media' => 'pages' );
+	return isset( $old[ $s ] ) ? $old[ $s ] : $s;
+}
 
-/** أقسام المحتوى في القائمة الجانبية: المساقات ثم كل نوع بمحرره، ثم التصنيفات والصفحات. */
-function rwp_content_sections() {
+/** سطر تعريف تحت عنوان كل قسم. */
+function rwp_section_desc( $k ) {
+	$d = array(
+		'overview' => 'ما ينتظرك، وأعداد المحتوى، وآخر ما عُدِّل.',
+		'course'   => 'شكل صفحة المساق وأزرارها وألوانها.',
+		'learning' => 'المنهاج وشهادة الإتمام ومسار الترحيب.',
+		'members'  => 'الأعضاء والأسئلة الأمنية وفريق الموقع.',
+		'tools'    => 'نقل محتوى سابق إلى أقسام الموقع.',
+		'organize' => 'التصنيفات والصفحات والقوائم ومكتبة الوسائط.',
+		'identity' => 'اسم الموقع وشعاره وأيقونته وما يظهر عند مشاركة روابطه.',
+		'design'   => 'ألوان الموقع وخطوطه ومقاساته.',
+		'chrome'   => 'أعلى كل صفحة وأسفلها.',
+		'home'     => 'أقسام الصفحة الرئيسية ونصوصها وترتيبها.',
+		'pages'    => 'شكل الصفحات الداخلية وبطاقات المحتوى.',
+		'social'   => 'حسابات التواصل وأماكن ظهورها.',
+		'features' => 'أدوات تظهر للزائر في كل الصفحات.',
+		'protect'  => 'ما يحمي الموقع ومحتواه.',
+		'keys'     => 'ربط الموقع بخدمات خارجية مثل Google Drive.',
+		'other'    => 'إعدادات لم تُصنَّف بعد.',
+		'mail'     => 'مرسل رسائل الموقع والتأكد من وصولها.',
+		'theme'    => 'النسخة العاملة والنسخ المحفوظة والرجوع إليها.',
+	);
+	return isset( $d[ $k ] ) ? $d[ $k ] : '';
+}
+
+/** الأقسام المتاحة للمستخدم الحالي. */
+function rwp_visible_sections() {
+	$all = rwp_sections();
+	if ( ! rwp_unmapped_cz_sections() ) { unset( $all['other'] ); }
+	return array_filter( $all, function ( $s ) { return current_user_can( $s[2] ); } );
+}
+
+/** بطاقات «تخصيص» في قسم من اللوحة: [القسم، العنوان، الوصف، العناصر]. تُستعمل للعرض وللبحث معًا. */
+function rwp_block_cards( $b ) {
 	$out = array();
-	foreach ( array_merge( array( 'rw_course' ), array_keys( rwp_editor_types() ) ) as $pt ) {
-		$o = get_post_type_object( $pt );
-		if ( ! $o ) { continue; }
-		$m = rwp_list_meta( $pt );
-		$out[ 'c_' . $pt ] = array( $m['plural'], $m['icon'], $o->cap->edit_posts, 'المحتوى', array( array( 'editor', $pt ) ) );
+	if ( $b[0] === 'cz_panel' || $b[0] === 'other' ) {
+		foreach ( $b[0] === 'other' ? rwp_unmapped_cz_sections() : rwp_cz_panel_sections( $b[1] ) as $s ) { $out[] = array( $s->id, $s->title, $s->description, rwp_cz_section_controls( $s->id ) ); }
+	} elseif ( $b[0] === 'cz_section' ) {
+		$o = isset( $b[2] ) ? $b[2] : array();
+		$s = rwp_cz_get_section( $b[1] );
+		if ( $s ) {
+			$named = isset( $o['title'] );
+			$out[] = array( $s->id, $named ? $o['title'] : $s->title, $named ? '' : $s->description, rwp_cz_section_controls( $b[1], isset( $o['only'] ) ? $o['only'] : null, isset( $o['skip'] ) ? $o['skip'] : array() ) );
+		}
 	}
-	$out['organize'] = array( 'التصنيفات والصفحات', 'category', 'edit_posts', 'المحتوى', array( array( 'links', 'organize' ) ) );
 	return $out;
 }
+
+/** فهرس البحث في اللوحة: الأقسام والبطاقات وكل إعداد باسمه. يُطلب عند أول استعمال للبحث فقط. */
+add_action( 'wp_ajax_rwp_index', function () {
+	check_ajax_referer( 'rwp_index', 'nonce' );
+	if ( ! rwp_can() ) { wp_send_json_error( null, 403 ); }
+	$out = array();
+	foreach ( rwp_visible_sections() as $k => $s ) {
+		$url = rwp_url( $k );
+		$out[] = array( $s[0], $s[3], $url );
+		foreach ( rwp_section_links( $k ) as $g ) {
+			foreach ( $g['items'] as $it ) {
+				if ( current_user_can( $it[2] ) ) { $out[] = array( $it[1], $s[0], rwp_url( $k, array( 'go' => rawurlencode( strpos( $it[0], '.php' ) !== false ? $it[0] : 'admin.php?page=' . $it[0] ) ) ) ); }
+			}
+		}
+		foreach ( $s[4] as $b ) {
+			foreach ( rwp_block_cards( $b ) as $c ) {
+				if ( ! $c[3] ) { continue; }
+				$out[] = array( wp_strip_all_tags( $c[1] ), $s[0], $url . '#cz-' . sanitize_html_class( $c[0] ) );
+				foreach ( $c[3] as $ctl ) {
+					if ( $ctl->setting instanceof WP_Customize_Setting && (string) $ctl->label !== '' ) { $out[] = array( wp_strip_all_tags( $ctl->label ), $s[0] . ' ← ' . wp_strip_all_tags( $c[1] ), $url . '#f-' . sanitize_html_class( $ctl->setting->id ) ); }
+				}
+			}
+		}
+	}
+	wp_send_json_success( $out, null, JSON_UNESCAPED_UNICODE );
+} );
 
 /** أقسام «تخصيص» التي تعرضها اللوحة في مكان محدد (لمعرفة ما بقي لـ«إعدادات أخرى»). */
 function rwp_mapped_cz_sections() {
@@ -193,6 +284,38 @@ add_action( 'admin_bar_menu', function ( $bar ) {
 	if ( rwp_can() ) { $bar->add_node( array( 'id' => 'rw-panel', 'title' => 'لوحة الموقع', 'href' => rwp_url() ) ); }
 }, 60 );
 
+/**
+ * التحديثات المتاحة لمن يملك صلاحيتها: [النص القصير، الشرح، الرابط، العدد].
+ * قراءة مما حفظه آخر فحص، بلا اتصال، فلا تبطئ الصفحة.
+ */
+function rwp_updates() {
+	static $out = null;
+	if ( $out !== null ) { return $out; }
+	$out = array();
+	if ( current_user_can( 'update_themes' ) ) {
+		$m = get_site_transient( 'wq_manifest' );
+		if ( is_array( $m ) && isset( $m['version'] ) && version_compare( $m['version'], wq_theme_version(), '>' ) ) {
+			$out[] = array( 'تحديث القالب ' . $m['version'], 'صدر الإصدار ' . $m['version'] . ' من القالب', rwp_url( 'theme' ), 1 );
+		}
+	}
+	$d   = wp_get_update_data();
+	$t   = get_site_transient( 'update_themes' );
+	$own = isset( $t->response ) && is_array( $t->response ) && isset( $t->response[ get_template() ] ) ? 1 : 0; /* قالبنا له تنبيهه أعلاه، فلا يُعدّ مرتين */
+	$n = (int) $d['counts']['plugins'] + max( 0, (int) $d['counts']['themes'] - $own ) + (int) $d['counts']['translations'];
+	if ( current_user_can( 'update_core' ) ) {
+		$c = get_site_transient( 'update_core' );
+		if ( isset( $c->updates[0]->response ) && $c->updates[0]->response === 'upgrade' ) { $n++; }
+	}
+	if ( $n > 0 ) { $out[] = array( 'تحديثات ووردبريس', 'تحديثات ووردبريس والإضافات: ' . number_format_i18n( $n ), rwp_go( 'update-core.php' ), $n ); }
+	return $out;
+}
+/** أزرار التحديث في شريط الموقع ($cls = rwp-bar__upd) وفي رأس اللوحة ($cls = rwp-link). */
+function rwp_updates_links( $cls, $txt = '' ) {
+	foreach ( rwp_updates() as $x ) {
+		echo '<a class="' . esc_attr( $cls ) . ' rwp-upd" href="' . esc_url( $x[2] ) . '" title="' . esc_attr( $x[1] ) . '" aria-label="' . esc_attr( $x[1] ) . '"><span class="dashicons dashicons-update"></span><b class="rwp-upd__n">' . esc_html( number_format_i18n( $x[3] ) ) . '</b><span class="' . esc_attr( $txt ) . '">' . esc_html( $x[0] ) . '</span></a>';
+	}
+}
+
 /* ---------- الصفحة ---------- */
 add_action( 'template_redirect', function () {
 	if ( ! get_query_var( 'rw_panel' ) ) { return; }
@@ -211,10 +334,8 @@ add_action( 'template_redirect', function () {
 	}
 	require_once ABSPATH . 'wp-admin/includes/template.php';
 	require_once ABSPATH . 'wp-admin/includes/misc.php';
-	$all = rwp_sections();
-	if ( ! rwp_unmapped_cz_sections() ) { unset( $all['other'] ); }
-	$secs = array_filter( $all, function ( $s ) { return current_user_can( $s[2] ); } );
-	$cur  = isset( $_GET['s'] ) ? sanitize_key( wp_unslash( $_GET['s'] ) ) : 'overview';
+	$secs = rwp_visible_sections();
+	$cur  = isset( $_GET['s'] ) ? rwp_alias( sanitize_key( wp_unslash( $_GET['s'] ) ) ) : 'overview';
 	if ( ! $secs ) { wp_die( 'لا توجد أقسام متاحة لحسابك في هذه اللوحة.', 'غير مصرّح', array( 'response' => 403 ) ); }
 	if ( ! isset( $secs[ $cur ] ) ) { $cur = (string) array_key_first( $secs ); }
 	$frame = isset( $_GET['go'] ) ? rwp_frame_path( wp_unslash( $_GET['go'] ) ) : ''; /* لا نستعمل p: اسم محجوز في ووردبريس لرقم المنشور */
@@ -253,8 +374,7 @@ function rwp_render( $cur, $secs, $frame = '' ) {
 	if ( function_exists( 'rw_fonts_enqueue' ) ) { rw_fonts_enqueue(); }
 	wp_enqueue_script( 'rw-panel', get_template_directory_uri() . '/assets/panel.js', array(), $v, true );
 	$blocks = $secs[ $cur ][4];
-	$needs_media = $frame === '' && in_array( $cur, array( 'identity', 'design', 'chrome', 'social', 'home', 'lists', 'course', 'media', 'features', 'learning', 'other' ), true );
-	if ( $needs_media ) { wp_enqueue_media(); }
+	if ( $frame === '' && array_intersect( array( 'cz_panel', 'cz_section', 'other', 'rw' ), array_column( $blocks, 0 ) ) ) { wp_enqueue_media(); }
 	foreach ( $frame === '' ? $blocks : array() as $b ) {
 		if ( $b[0] === 'editor' ) { rwp_editor_enqueue( $b[1] ); }
 		if ( $b[0] === 'rw' && in_array( 'cert', $b[1], true ) ) {
@@ -283,12 +403,16 @@ function rwp_render( $cur, $secs, $frame = '' ) {
 		<span><b><?php bloginfo( 'name' ); ?></b><small>لوحة الموقع</small></span>
 	</a>
 	<span class="rwp-gap"></span>
+	<?php rwp_updates_links( 'rwp-link' ); ?>
 	<a class="rwp-link" href="<?php echo esc_url( home_url( '/' ) ); ?>" target="_blank" rel="noopener"><span class="dashicons dashicons-external"></span><span>الموقع</span></a>
-	<?php if ( current_user_can( 'edit_theme_options' ) ) : ?><a class="rwp-link" href="<?php echo esc_url( rwp_url( $cur, array( 'go' => rawurlencode( 'customize.php' ) ) ) ); ?>"><span class="dashicons dashicons-admin-appearance"></span><span>المعاينة الحية</span></a><?php endif; ?>
+	<?php if ( current_user_can( 'edit_theme_options' ) ) : ?><a class="rwp-link rwp-link--pv" href="<?php echo esc_url( rwp_url( $cur, array( 'go' => rawurlencode( 'customize.php' ) ) ) ); ?>"><span class="dashicons dashicons-admin-appearance"></span><span>المعاينة الحية</span></a><?php endif; ?>
 	<a class="rwp-link rwp-link--wp" href="<?php echo esc_url( admin_url( 'index.php?rw-wp=1' ) ); ?>" title="فتح لوحة ووردبريس الأساسية"><span class="dashicons dashicons-wordpress"></span><span>ووردبريس الأساسية</span></a>
 	<span class="rwp-user"><?php echo get_avatar( $user->ID, 28 ); ?><span><?php echo esc_html( $user->display_name ); ?></span></span>
 </header>
 <nav class="rwp-side" aria-label="أقسام اللوحة">
+	<form class="rwp-find" role="search" data-rwp-find data-nonce="<?php echo esc_attr( wp_create_nonce( 'rwp_index' ) ); ?>"><span class="dashicons dashicons-search" aria-hidden="true"></span><input type="search" placeholder="ابحث عن قسم أو إعداد" aria-label="ابحث عن قسم أو إعداد" autocomplete="off"></form>
+	<div class="rwp-found" data-rwp-found aria-live="polite" hidden></div>
+	<div class="rwp-nav">
 <?php
 	$grp = '';
 	foreach ( $secs as $k => $s ) {
@@ -297,6 +421,7 @@ function rwp_render( $cur, $secs, $frame = '' ) {
 	}
 ?>
 	<a class="rwp-out" href="<?php echo esc_url( wp_logout_url( home_url( '/' ) ) ); ?>"><span class="dashicons dashicons-exit"></span><span>تسجيل الخروج</span></a>
+	</div>
 </nav>
 <div class="rwp-scrim" data-rwp-scrim></div>
 <main class="rwp-main">
@@ -309,7 +434,7 @@ function rwp_render( $cur, $secs, $frame = '' ) {
 	</div>
 	<iframe class="rwp-frame" data-rwp-frame data-sec="<?php echo esc_attr( $cur ); ?>" data-base="<?php echo esc_attr( untrailingslashit( admin_url() ) ); ?>" src="<?php echo esc_url( admin_url( $frame ) ); ?>" title="<?php echo esc_attr( $secs[ $cur ][0] ); ?>"></iframe>
 	<?php else : ?>
-	<h1 class="rwp-title"><?php echo esc_html( $secs[ $cur ][0] ); ?></h1>
+	<header class="rwp-head"><span class="dashicons dashicons-<?php echo esc_attr( $secs[ $cur ][1] ); ?>" aria-hidden="true"></span><div><h1><?php echo esc_html( $secs[ $cur ][0] ); ?></h1><?php if ( rwp_section_desc( $cur ) !== '' ) : ?><p><?php echo esc_html( rwp_section_desc( $cur ) ); ?></p><?php endif; ?></div></header>
 	<?php if ( $flash ) : ?><div class="rwp-flash rwp-flash--<?php echo esc_attr( $flash[0] ); ?>" role="status"><?php echo esc_html( $flash[1] ); ?></div><?php endif; ?>
 	<?php rwp_section( $cur, $blocks ); ?>
 	<?php endif; ?>
@@ -334,16 +459,9 @@ function rwp_section( $cur, $blocks ) {
 	foreach ( $blocks as $b ) {
 		switch ( $b[0] ) {
 			case 'cz_panel':
-				foreach ( rwp_cz_panel_sections( $b[1] ) as $s ) {
-					rwp_cz_section_form( $s->title, $s->description, rwp_cz_section_controls( $s->id ), $ret );
-				}
-				break;
 			case 'cz_section':
-				$o = isset( $b[2] ) ? $b[2] : array();
-				$s = rwp_cz_get_section( $b[1] );
-				if ( ! $s ) { break; }
-				rwp_cz_section_form( isset( $o['title'] ) ? $o['title'] : $s->title, isset( $o['title'] ) ? '' : $s->description,
-					rwp_cz_section_controls( $b[1], isset( $o['only'] ) ? $o['only'] : null, isset( $o['skip'] ) ? $o['skip'] : array() ), $ret );
+			case 'other':
+				foreach ( rwp_block_cards( $b ) as $c ) { rwp_cz_section_form( $c[1], $c[2], $c[3], $ret, $c[0] ); }
 				break;
 			case 'rw':
 				if ( ! current_user_can( 'manage_options' ) || ! function_exists( 'rw_settings_page' ) ) { break; }
@@ -362,12 +480,7 @@ function rwp_section( $cur, $blocks ) {
 				rwp_editor_section( $b[1], $cur );
 				break;
 			case 'links':
-				rwp_links_page( $b[1] === 'organize' ? rwp_organize_links() : array( array( 'title' => 'صفحات مرتبطة', 'items' => $b[1] ) ), false );
-				break;
-			case 'other':
-				foreach ( rwp_unmapped_cz_sections() as $s ) {
-					rwp_cz_section_form( $s->title, $s->description, rwp_cz_section_controls( $s->id ), $ret );
-				}
+				rwp_links_page( rwp_section_links( $b[1] ) );
 				break;
 		}
 	}
@@ -439,28 +552,49 @@ function rwp_count( $type ) {
 	$c = wp_count_posts( $type );
 	return (int) ( isset( $c->publish ) ? $c->publish : 0 );
 }
+/** ما ينتظر تصرفًا من المستخدم الحالي: [النص، الرابط، نص الزر]. */
+function rwp_attention() {
+	$out = array();
+	foreach ( rwp_panel_types() as $pt => $t ) {
+		$o = get_post_type_object( $pt );
+		if ( ! $o || ! current_user_can( $o->cap->publish_posts ) || ! current_user_can( $o->cap->edit_others_posts ) ) { continue; }
+		$c = wp_count_posts( $pt, 'readable' );
+		if ( ! empty( $c->pending ) ) { $out[] = array( $t['plural'] . ' بانتظار المراجعة: ' . number_format_i18n( (int) $c->pending ), rwp_url( 'c_' . $pt, array( 'st' => 'pending' ) ), 'مراجعة' ); }
+	}
+	if ( current_user_can( 'manage_options' ) && rwp_mail_state() !== 'ready' ) {
+		$out[] = array( rwp_mail_state() === 'error' ? 'تعذّر إرسال آخر رسالة من بريد الموقع' : 'لم يُؤكَّد بريد الموقع بعد', rwp_url( 'mail' ), 'فتح البريد' );
+	}
+	foreach ( rwp_updates() as $x ) { $out[] = array( $x[1], $x[2], 'عرض' ); }
+	return $out;
+}
 function rwp_overview() {
+	$todo = rwp_attention();
+	if ( $todo || current_user_can( 'manage_options' ) ) {
+		echo '<section class="rwp-card rwp-todo' . ( $todo ? '' : ' is-ok' ) . '"><header class="rwp-card__head"><h2>' . ( $todo ? 'يحتاج انتباهك' : 'لا شيء ينتظرك الآن' ) . '</h2></header>';
+		if ( $todo ) {
+			echo '<ul>';
+			foreach ( $todo as $x ) { echo '<li><span>' . esc_html( $x[0] ) . '</span><a class="rwp-btn" href="' . esc_url( $x[1] ) . '">' . esc_html( $x[2] ) . '</a></li>'; }
+			echo '</ul>';
+		}
+		echo '</section>';
+	}
 	echo '<div class="rwp-tiles">';
-	foreach ( array_merge( array( 'rw_course' ), array_keys( rwp_editor_types() ) ) as $pt ) {
+	foreach ( rwp_panel_types() as $pt => $t ) {
 		$o = get_post_type_object( $pt );
 		if ( ! $o || ! current_user_can( $o->cap->edit_posts ) ) { continue; }
-		$m = rwp_list_meta( $pt );
-		echo '<a class="rwp-tile" href="' . esc_url( rwp_url( 'c_' . $pt ) ) . '"><span class="dashicons dashicons-' . esc_attr( $m['icon'] ) . '"></span><b>' . esc_html( number_format_i18n( (int) rwp_count( $pt ) ) ) . '</b><span>' . esc_html( $m['plural'] ) . '</span></a>';
+		echo '<a class="rwp-tile" href="' . esc_url( rwp_url( 'c_' . $pt ) ) . '"><span class="dashicons dashicons-' . esc_attr( $t['icon'] ) . '"></span><b>' . esc_html( number_format_i18n( (int) rwp_count( $pt ) ) ) . '</b><span>' . esc_html( $t['plural'] ) . '</span></a>';
 	}
 	$ln = rwp_count( 'rw_lesson' );
-	if ( $ln !== null ) { echo '<div class="rwp-tile"><span class="dashicons dashicons-media-default"></span><b>' . esc_html( number_format_i18n( $ln ) ) . '</b><span>الدروس</span></div>'; }
+	if ( $ln !== null && current_user_can( 'edit_posts' ) ) { echo '<a class="rwp-tile" href="' . esc_url( rwp_go( 'edit.php?post_type=rw_lesson', 'organize' ) ) . '"><span class="dashicons dashicons-media-default"></span><b>' . esc_html( number_format_i18n( $ln ) ) . '</b><span>الدروس</span></a>'; }
 	echo '</div>';
 	echo '<section class="rwp-card"><header class="rwp-card__head"><h2>إضافة سريعة</h2></header><div class="rwp-quick">';
-	foreach ( array_merge( array( 'rw_course' ), array_keys( rwp_editor_types() ) ) as $pt ) {
+	foreach ( rwp_panel_types() as $pt => $t ) {
 		$o = get_post_type_object( $pt );
 		if ( ! $o || ! current_user_can( $o->cap->create_posts ) ) { continue; }
-		echo '<a class="rwp-btn" href="' . esc_url( rwp_editor_url( $pt, 'new' ) ) . '"><span class="dashicons dashicons-plus-alt2"></span> ' . esc_html( rwp_list_meta( $pt )['add'] ) . '</a>';
+		echo '<a class="rwp-btn" href="' . esc_url( rwp_editor_url( $pt, 'new' ) ) . '"><span class="dashicons dashicons-plus-alt2"></span> ' . esc_html( $t['add'] ) . '</a>';
 	}
 	echo '</div></section>';
 	rwp_editor_recent();
-	if ( current_user_can( 'edit_theme_options' ) ) {
-		echo '<section class="rwp-card"><header class="rwp-card__head"><h2>تنظيم الإعدادات</h2><p>كل إعدادات القالب مرتبة حسب الموضوع في القائمة الجانبية تحت «الإعدادات». كل قسم يُحفظ وحده، والقيم نفسها التي في «المظهر ← تخصيص»؛ فالتعديل هنا يظهر هناك والعكس. لرؤية التغيير مباشرة قبل حفظه استخدم «المعاينة الحية».</p></header></section>';
-	}
 }
 
 /* ---------- صفحات ووردبريس داخل إطار اللوحة ----------
@@ -523,13 +657,15 @@ html{margin-top:32px!important}
 .rwp-bar__home{font-weight:700}
 .rwp-bar__home .dashicons{color:var(--rwp-gold)}
 .rwp-bar__gap{flex:1}
+.rwp-upd__n{min-width:18px;padding:2px 5px;border-radius:9px;background:var(--rwp-gold);color:#1b1b1b;font-size:11px;line-height:14px;text-align:center}
 .rwp-bar__dd{position:relative}
 .rwp-bar__dd ul{display:none;position:absolute;top:32px;inset-inline-start:0;min-width:180px;margin:0;padding:6px 0;list-style:none;background:var(--rwp-acc2);box-shadow:0 8px 20px rgba(0,0,0,.25);border-radius:0 0 8px 8px}
 .rwp-bar__dd:hover ul,.rwp-bar__dd:focus-within ul{display:block}
 .rwp-bar__dd ul a{display:flex;width:100%;height:34px}
-.rwp-bar img{border-radius:50%}
+.rwp-bar img{width:20px;height:20px;margin:0;border-radius:50%}
 @media (max-width:782px){html{margin-top:46px!important}.rwp-bar{height:46px}.rwp-bar a,.rwp-bar button{height:46px;padding:0 9px}.rwp-bar__dd ul{top:46px}.rwp-bar .rwp-bar__t{display:none}}
 @media (max-width:600px){.rwp-bar{position:absolute}}
+@media (max-width:480px){.rwp-bar{gap:0;padding:0 4px}.rwp-bar a,.rwp-bar button{padding:0 7px}.rwp-upd~.rwp-upd,.rwp-bar__pv{display:none!important}}
 </style>' . "\n";
 }, 99 );
 add_action( 'wp_body_open', 'rwp_bar_render', 0 );
@@ -567,8 +703,9 @@ function rwp_bar_render() {
 	<?php if ( $edit ) : ?><a href="<?php echo esc_url( $edit ); ?>"><span class="dashicons dashicons-edit"></span><span class="rwp-bar__t">تحرير هذه الصفحة</span></a><?php endif; ?>
 	<?php if ( current_user_can( 'edit_theme_options' ) ) : ?>
 	<a href="<?php echo esc_url( rwp_url( 'design' ) ); ?>"><span class="dashicons dashicons-admin-generic"></span><span class="rwp-bar__t">الإعدادات</span></a>
-	<a href="<?php echo esc_url( rwp_go( 'customize.php?url=' . rawurlencode( set_url_scheme( 'http://' . ( isset( $_SERVER['HTTP_HOST'] ) ? $_SERVER['HTTP_HOST'] : '' ) . ( isset( $_SERVER['REQUEST_URI'] ) ? $_SERVER['REQUEST_URI'] : '/' ) ) ), 'design' ) ); ?>"><span class="dashicons dashicons-admin-appearance"></span><span class="rwp-bar__t">المعاينة الحية</span></a>
+	<a class="rwp-bar__pv" href="<?php echo esc_url( rwp_go( 'customize.php?url=' . rawurlencode( set_url_scheme( 'http://' . ( isset( $_SERVER['HTTP_HOST'] ) ? $_SERVER['HTTP_HOST'] : '' ) . ( isset( $_SERVER['REQUEST_URI'] ) ? $_SERVER['REQUEST_URI'] : '/' ) ) ), 'design' ) ); ?>"><span class="dashicons dashicons-admin-appearance"></span><span class="rwp-bar__t">المعاينة الحية</span></a>
 	<?php endif; ?>
+	<?php rwp_updates_links( 'rwp-bar__upd', 'rwp-bar__t' ); ?>
 	<span class="rwp-bar__gap"></span>
 	<div class="rwp-bar__dd"><button type="button" aria-haspopup="true"><?php echo get_avatar( $u->ID, 20 ); ?><span class="rwp-bar__t"><?php echo esc_html( $u->display_name ); ?></span></button>
 		<ul>

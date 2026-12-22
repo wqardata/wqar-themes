@@ -23,7 +23,6 @@ body.rwp { font: 15px/1.6 var(--rwp-font); background: var(--rwp-bg); color: var
 .rwp-side__grp { margin: 14px 12px 4px; font-size: 12px; color: var(--rwp-gold); letter-spacing: .02em; }
 .rwp-side .rwp-out { margin-top: 18px; border-top: 1px solid rgba(255,255,255,.1); padding-top: 12px; border-radius: 0; }
 .rwp-main { margin-right: 240px; padding: 26px clamp(14px, 3vw, 36px) 60px; max-width: 1100px; }
-.rwp-title { margin: 0 0 18px; font-size: 26px; font-family: var(--rwp-font-head); color: var(--rwp-acc2); }
 .rwp-flash { padding: 12px 16px; border-radius: 10px; margin-bottom: 18px; background: var(--rwp-card); color: var(--rwp-ok); border: 1px solid var(--rwp-ok); border-inline-start-width: 4px; }
 .rwp-flash--error { background: #fdecec; color: #8a1f1f; border-color: #f3c1c1; }
 .rwp-card { background: var(--rwp-card); border: 1px solid var(--rwp-line); border-radius: var(--rwp-r); padding: 20px 22px; margin-bottom: 18px; }
@@ -78,7 +77,7 @@ body.rwp { font: 15px/1.6 var(--rwp-font); background: var(--rwp-bg); color: var
 .rwp-linklist a { display: flex; justify-content: space-between; align-items: center; padding: 10px 4px; border-top: 1px solid var(--rwp-line); text-decoration: none; color: var(--rwp-ink) !important; }
 .rwp-linklist li:first-child a { border-top: 0; }
 .rwp-linklist a:hover { color: var(--rwp-acc) !important; }
-.rwp-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 14px; margin-bottom: 18px; }
+.rwp-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 14px; margin-bottom: 18px; }
 .rwp-tile { display: flex; flex-direction: column; padding: 18px; border-radius: var(--rwp-r); background: var(--rwp-card); border: 1px solid var(--rwp-line); border-top: 3px solid var(--rwp-gold); text-decoration: none; color: var(--rwp-ink) !important; }
 .rwp-tile b { font-size: 28px; color: var(--rwp-acc); }
 .rwp-tile span { color: var(--rwp-mute); font-size: 14px; }
@@ -284,3 +283,48 @@ a.rwp-chip:hover { border-color: var(--rwp-acc); }
 .rwp-mail__msg summary { padding: 10px 14px; cursor: pointer; font-weight: 600; }
 .rwp-mail__msg div { padding: 4px 14px 14px; color: var(--rwp-mute); }
 .rwp-mail__help { margin: 8px 0 0; padding-inline-start: 22px; line-height: 2; }
+
+/* ---------- هيكل اللوحة الموحد: البحث، رأس القسم، الانتقال داخل القسم، ما يحتاج انتباهًا ---------- */
+.rwp-head { display: flex; align-items: center; gap: 12px; margin: 0 0 18px; }
+.rwp-head > .dashicons { flex: none; display: flex; align-items: center; justify-content: center; width: 46px; height: 46px; font-size: 24px; border-radius: var(--rwp-r); background: var(--rwp-acc2); color: var(--rwp-gold); }
+.rwp-head h1 { margin: 0; font-size: 24px; line-height: 1.35; font-family: var(--rwp-font-head); color: var(--rwp-acc2); }
+.rwp-head p { margin: 0; color: var(--rwp-mute); font-size: 14px; }
+.rwp-flash { position: sticky; top: 73px; z-index: 15; }
+.rwp-card, .rwp-field { scroll-margin-top: 130px; }
+.rwp-field:target { outline: 2px solid var(--rwp-gold); outline-offset: 8px; border-radius: 6px; }
+.rwp-find { position: relative; margin: 0 0 6px; }
+.rwp-find .dashicons { position: absolute; inset-inline-start: 10px; top: 10px; font-size: 18px; width: 18px; height: 18px; color: var(--rwp-on); opacity: .7; pointer-events: none; }
+.rwp-find input { width: 100%; padding: 8px 34px 8px 10px; border: 1px solid rgba(255,255,255,.22); border-radius: 8px; background: rgba(255,255,255,.08); color: var(--rwp-on); font: inherit; font-size: 14px; }
+.rwp-find input::placeholder { color: var(--rwp-on); opacity: .7; }
+.rwp-find input:focus { outline: 2px solid var(--rwp-gold); outline-offset: 1px; }
+.rwp-found p { margin: 10px 12px; color: var(--rwp-on); font-size: 14px; opacity: .85; }
+.rwp-found a { display: block; }
+.rwp-found a small { display: block; opacity: .75; font-size: 12px; }
+.rwp-side.is-finding .rwp-nav { display: none; }
+.rwp-jump { position: sticky; top: 63px; z-index: 12; display: flex; gap: 6px; margin: 0 0 14px; padding: 8px 0; overflow-x: auto; background: var(--rwp-bg); scrollbar-width: thin; }
+.rwp-jump a { flex: none; padding: 5px 12px; border: 1px solid var(--rwp-line); border-radius: 999px; background: var(--rwp-card); color: var(--rwp-ink); font-size: 13px; text-decoration: none; }
+.rwp-jump a:hover { border-color: var(--rwp-acc); }
+.rwp-jump a.on { background: var(--rwp-acc); border-color: var(--rwp-acc); color: var(--rwp-on); }
+.rwp-has-jump .rwp-flash { top: 121px; }
+.rwp-todo { border-inline-start: 4px solid var(--rwp-gold); }
+.rwp-todo.is-ok { border-inline-start-color: var(--rwp-ok); padding-block: 12px; }
+.rwp-todo.is-ok h2 { margin: 0; font-size: 15px; }
+.rwp-todo ul { list-style: none; margin: 8px 0 0; padding: 0; }
+.rwp-todo li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid var(--rwp-line); }
+.rwp-todo li:first-child { border-top: 0; }
+.rwp-todo .rwp-btn { flex: none; padding: 5px 14px; }
+.rwp-card--legacy .notice { padding: 8px 12px; margin: 0 0 12px; border-radius: 8px; border-inline-start: 4px solid var(--rwp-gold); background: var(--rwp-soft); }
+.rwp-card--legacy .button:not(.button-primary) { padding: 8px 16px; border: 1px solid #c9ced4; border-radius: 8px; background: #fff; color: var(--rwp-ink); font: inherit; font-size: 14px; cursor: pointer; }
+.rwp-card--legacy hr { margin: 22px 0; border: 0; border-top: 1px solid var(--rwp-line); }
+@media (max-width: 640px) { .rwp-head > .dashicons { width: 40px; height: 40px; font-size: 21px; } .rwp-head h1 { font-size: 21px; } .rwp-card { padding: 16px; } .rwp-tiles { grid-template-columns: 1fr 1fr; gap: 10px; } .rwp-tile { padding: 14px; } }
+
+/* ---------- تنبيه التحديث في رأس اللوحة ---------- */
+.rwp-upd__n { min-width: 20px; padding: 1px 6px; border-radius: 10px; background: var(--rwp-gold); color: #1b1b1b; font-size: 12px; line-height: 18px; text-align: center; }
+.rwp-top .rwp-upd { flex: none; background: var(--rwp-soft); }
+@media (max-width: 480px) { /* على الجوال يكفي تنبيه واحد، والباقي في «يحتاج انتباهك» */
+	.rwp-top { gap: 4px; padding: 0 10px; }
+	.rwp-link { padding: 6px 7px; }
+	.rwp-upd ~ .rwp-upd, .rwp-link--pv { display: none; }
+	.rwp-brand, .rwp-brand span { min-width: 0; }
+	.rwp-brand b { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+}

@@ -23,7 +23,6 @@ body.wqp { font: 15px/1.6 var(--wqp-font); background: var(--wqp-bg); color: var
 .wqp-side__grp { margin: 14px 12px 4px; font-size: 12px; color: var(--wqp-gold); letter-spacing: .02em; }
 .wqp-side .wqp-out { margin-top: 18px; border-top: 1px solid rgba(255,255,255,.1); padding-top: 12px; border-radius: 0; }
 .wqp-main { margin-right: 240px; padding: 26px clamp(14px, 3vw, 36px) 60px; max-width: 1100px; }
-.wqp-title { margin: 0 0 18px; font-size: 26px; font-family: var(--wqp-font-head); color: var(--wqp-acc2); }
 .wqp-flash { padding: 12px 16px; border-radius: 10px; margin-bottom: 18px; background: var(--wqp-card); color: var(--wqp-ok); border: 1px solid var(--wqp-ok); border-inline-start-width: 4px; }
 .wqp-flash--error { background: #fdecec; color: #8a1f1f; border-color: #f3c1c1; }
 .wqp-card { background: var(--wqp-card); border: 1px solid var(--wqp-line); border-radius: var(--wqp-r); padding: 20px 22px; margin-bottom: 18px; }
@@ -78,7 +77,7 @@ body.wqp { font: 15px/1.6 var(--wqp-font); background: var(--wqp-bg); color: var
 .wqp-linklist a { display: flex; justify-content: space-between; align-items: center; padding: 10px 4px; border-top: 1px solid var(--wqp-line); text-decoration: none; color: var(--wqp-ink) !important; }
 .wqp-linklist li:first-child a { border-top: 0; }
 .wqp-linklist a:hover { color: var(--wqp-acc) !important; }
-.wqp-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 14px; margin-bottom: 18px; }
+.wqp-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 14px; margin-bottom: 18px; }
 .wqp-tile { display: flex; flex-direction: column; padding: 18px; border-radius: var(--wqp-r); background: var(--wqp-card); border: 1px solid var(--wqp-line); border-top: 3px solid var(--wqp-gold); text-decoration: none; color: var(--wqp-ink) !important; }
 .wqp-tile b { font-size: 28px; color: var(--wqp-acc); }
 .wqp-tile span { color: var(--wqp-mute); font-size: 14px; }
@@ -267,3 +266,48 @@ body.wqp--frame .wqp-main { max-width: none; padding: 12px 14px 0; }
 .wqp-mail p.wqp-mail__err { margin-top: 8px; color: #8a1f1f; overflow-wrap: anywhere; }
 .wqp-mail__do { margin: 16px 0 0; }
 .wqp-mail__help { margin: 8px 0 0; padding-inline-start: 22px; line-height: 2; }
+
+/* ---------- هيكل اللوحة الموحد: البحث، رأس القسم، الانتقال داخل القسم، ما يحتاج انتباهًا ---------- */
+.wqp-head { display: flex; align-items: center; gap: 12px; margin: 0 0 18px; }
+.wqp-head > .dashicons { flex: none; display: flex; align-items: center; justify-content: center; width: 46px; height: 46px; font-size: 24px; border-radius: var(--wqp-r); background: var(--wqp-acc2); color: var(--wqp-gold); }
+.wqp-head h1 { margin: 0; font-size: 24px; line-height: 1.35; font-family: var(--wqp-font-head); color: var(--wqp-acc2); }
+.wqp-head p { margin: 0; color: var(--wqp-mute); font-size: 14px; }
+.wqp-flash { position: sticky; top: 73px; z-index: 15; }
+.wqp-card, .wqp-field { scroll-margin-top: 130px; }
+.wqp-field:target { outline: 2px solid var(--wqp-gold); outline-offset: 8px; border-radius: 6px; }
+.wqp-find { position: relative; margin: 0 0 6px; }
+.wqp-find .dashicons { position: absolute; inset-inline-start: 10px; top: 10px; font-size: 18px; width: 18px; height: 18px; color: var(--wqp-on); opacity: .7; pointer-events: none; }
+.wqp-find input { width: 100%; padding: 8px 34px 8px 10px; border: 1px solid rgba(255,255,255,.22); border-radius: 8px; background: rgba(255,255,255,.08); color: var(--wqp-on); font: inherit; font-size: 14px; }
+.wqp-find input::placeholder { color: var(--wqp-on); opacity: .7; }
+.wqp-find input:focus { outline: 2px solid var(--wqp-gold); outline-offset: 1px; }
+.wqp-found p { margin: 10px 12px; color: var(--wqp-on); font-size: 14px; opacity: .85; }
+.wqp-found a { display: block; }
+.wqp-found a small { display: block; opacity: .75; font-size: 12px; }
+.wqp-side.is-finding .wqp-nav { display: none; }
+.wqp-jump { position: sticky; top: 63px; z-index: 12; display: flex; gap: 6px; margin: 0 0 14px; padding: 8px 0; overflow-x: auto; background: var(--wqp-bg); scrollbar-width: thin; }
+.wqp-jump a { flex: none; padding: 5px 12px; border: 1px solid var(--wqp-line); border-radius: 999px; background: var(--wqp-card); color: var(--wqp-ink); font-size: 13px; text-decoration: none; }
+.wqp-jump a:hover { border-color: var(--wqp-acc); }
+.wqp-jump a.on { background: var(--wqp-acc); border-color: var(--wqp-acc); color: var(--wqp-on); }
+.wqp-has-jump .wqp-flash { top: 121px; }
+.wqp-todo { border-inline-start: 4px solid var(--wqp-gold); }
+.wqp-todo.is-ok { border-inline-start-color: var(--wqp-ok); padding-block: 12px; }
+.wqp-todo.is-ok h2 { margin: 0; font-size: 15px; }
+.wqp-todo ul { list-style: none; margin: 8px 0 0; padding: 0; }
+.wqp-todo li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid var(--wqp-line); }
+.wqp-todo li:first-child { border-top: 0; }
+.wqp-todo .wqp-btn { flex: none; padding: 5px 14px; }
+.wqp-card--legacy .notice { padding: 8px 12px; margin: 0 0 12px; border-radius: 8px; border-inline-start: 4px solid var(--wqp-gold); background: var(--wqp-soft); }
+.wqp-card--legacy .button:not(.button-primary) { padding: 8px 16px; border: 1px solid #c9ced4; border-radius: 8px; background: #fff; color: var(--wqp-ink); font: inherit; font-size: 14px; cursor: pointer; }
+.wqp-card--legacy hr { margin: 22px 0; border: 0; border-top: 1px solid var(--wqp-line); }
+@media (max-width: 640px) { .wqp-head > .dashicons { width: 40px; height: 40px; font-size: 21px; } .wqp-head h1 { font-size: 21px; } .wqp-card { padding: 16px; } .wqp-tiles { grid-template-columns: 1fr 1fr; gap: 10px; } .wqp-tile { padding: 14px; } }
+
+/* ---------- تنبيه التحديث في رأس اللوحة ---------- */
+.wqp-upd__n { min-width: 20px; padding: 1px 6px; border-radius: 10px; background: var(--wqp-gold); color: #1b1b1b; font-size: 12px; line-height: 18px; text-align: center; }
+.wqp-top .wqp-upd { flex: none; background: var(--wqp-soft); }
+@media (max-width: 480px) { /* على الجوال يكفي تنبيه واحد، والباقي في «يحتاج انتباهك» */
+	.wqp-top { gap: 4px; padding: 0 10px; }
+	.wqp-link { padding: 6px 7px; }
+	.wqp-upd ~ .wqp-upd, .wqp-link--pv { display: none; }
+	.wqp-brand, .wqp-brand span { min-width: 0; }
+	.wqp-brand b { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+}

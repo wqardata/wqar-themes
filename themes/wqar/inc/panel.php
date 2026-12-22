@@ -40,37 +40,141 @@ function wqp_url( $section = '', $args = array() ) {
 	return $args ? add_query_arg( $args, $u ) : $u;
 }
 
+/** أنواع المحتوى بترتيب ظهورها في اللوحة. */
+function wqp_panel_types() { return wqp_editor_types(); }
+
 /**
  * الأقسام: [العنوان، الأيقونة (dashicons)، الصلاحية، المجموعة، الكتل، (اختياري) صفحة ووردبريس تُفتح داخل القسم].
- * الكتل: cz_panel (كل أقسام لوحة في تخصيص)، cz_section (قسم، مع only/skip)، editor (محرر نوع محتوى)، links، other.
+ * الترتيب والأسماء موحدة في لوحات المواقع الثلاثة: الرئيسية ← القسم الخاص بالموقع ← المحتوى ← المظهر ← الإعدادات ← الإدارة.
+ * الخاص بوقار: «الإصدارات» (الكتب والكراسات والأوراق وكراسات التعليم).
+ * الكتل: cz_panel (كل أقسام لوحة في تخصيص)، cz_section (قسم، مع only/skip/title)، editor (محرر نوع محتوى)، links، drive، mail، theme، other.
  */
 function wqp_sections() {
 	$s = array( 'overview' => array( 'نظرة عامة', 'dashboard', 'edit_posts', 'الرئيسية', array() ) );
+	$rel = array( 'wqar_book', 'wqar_booklet', 'wqar_papers', 'wqar_learn' );
 	foreach ( wqp_editor_types() as $pt => $t ) {
 		$o = get_post_type_object( $pt );
 		if ( ! $o ) { continue; }
-		$s[ 'c_' . $pt ] = array( $t['plural'], $t['icon'], $o->cap->edit_posts, 'المحتوى', array( array( 'editor', $pt ) ) );
+		$s[ 'c_' . $pt ] = array( $t['plural'], $t['icon'], $o->cap->edit_posts, in_array( $pt, $rel, true ) ? 'الإصدارات' : 'المحتوى', array( array( 'editor', $pt ) ) );
 	}
-	$s['organize'] = array( 'التصنيفات والصفحات', 'category', 'edit_posts', 'المحتوى', array( array( 'links', 'organize' ) ) );
+	$plat = array( 'wqar_h_wqar_links_1', 'wqar_link_releases', 'wqar_link_edu', 'wqar_link_kids', 'wqar_link_anasheed' );
+	$prot = array( 'wqar_h_wqar_1', 'wqar_img_protect', 'wqar_block_longpress' );
 	return $s + array(
-		'identity' => array( 'الهوية', 'id', 'edit_theme_options', 'الإعدادات', array(
-			array( 'cz_section', 'title_tagline', array( 'title' => 'اسم الموقع وأيقونته' ) ),
+		'organize' => array( 'التصنيفات والصفحات', 'category', 'edit_posts', 'المحتوى', array( array( 'links', 'organize' ) ) ),
+
+		'identity' => array( 'الهوية والمشاركة', 'id', 'edit_theme_options', 'المظهر', array(
+			array( 'cz_section', 'title_tagline', array( 'skip' => array( 'wqar_fb_app_id' ), 'title' => 'اسم الموقع والشعار والأيقونة وصورة المشاركة' ) ),
 		) ),
-		'general'  => array( 'عام: الألوان والخطوط والروابط', 'art', 'edit_theme_options', 'الإعدادات', array( array( 'cz_panel', 'wqar_general_panel' ) ) ),
-		'chrome'   => array( 'الهيدر والفوتر', 'align-full-width', 'edit_theme_options', 'الإعدادات', array( array( 'cz_panel', 'wqar_header_panel' ) ) ),
-		'home'     => array( 'الصفحة الرئيسية', 'admin-home', 'edit_theme_options', 'الإعدادات', array(
+		'design'   => array( 'الألوان والخطوط', 'art', 'edit_theme_options', 'المظهر', array( array( 'cz_section', 'wqar_colors_main' ) ) ),
+		'chrome'   => array( 'الترويسة والتذييل', 'align-full-width', 'edit_theme_options', 'المظهر', array( array( 'cz_panel', 'wqar_header_panel' ) ) ),
+		'home'     => array( 'الصفحة الرئيسية', 'admin-home', 'edit_theme_options', 'المظهر', array(
 			array( 'cz_section', 'static_front_page', array( 'title' => 'ما تعرضه الصفحة الرئيسية' ) ),
 			array( 'cz_panel', 'wqar_home_panel' ),
+			array( 'cz_section', 'wqar_links', array( 'only' => $plat, 'title' => 'روابط الإصدارات والمنصات' ) ),
 		) ),
-		'pages'    => array( 'صفحات الموقع والبطاقات', 'welcome-widgets-menus', 'edit_theme_options', 'الإعدادات', array( array( 'cz_panel', 'wqar_pages_panel' ) ) ),
-		'social'   => array( 'وسائل التواصل', 'share', 'edit_theme_options', 'الإعدادات', array( array( 'cz_panel', 'wqar_social_panel' ) ) ),
-		'video'    => array( 'فيديو Google Drive', 'video-alt3', 'manage_options', 'الإعدادات', array(), 'themes.php?page=wqar-settings&tab=video' ),
+		'pages'    => array( 'الصفحات والبطاقات', 'grid-view', 'edit_theme_options', 'المظهر', array(
+			array( 'cz_section', 'wqar', array( 'only' => array( 'wqar_release_cat' ), 'title' => 'تصنيف الإصدارات' ) ),
+			array( 'cz_panel', 'wqar_pages_panel' ),
+		) ),
+		'social'   => array( 'وسائل التواصل', 'share', 'edit_theme_options', 'المظهر', array(
+			array( 'cz_panel', 'wqar_social_panel' ),
+			array( 'cz_section', 'wqar_links', array( 'skip' => $plat, 'title' => 'روابط التواصل المختصرة' ) ),
+		) ),
+
+		'features' => array( 'أدوات الموقع', 'admin-generic', 'edit_theme_options', 'الإعدادات', array(
+			array( 'cz_section', 'wqar_totop' ),
+			array( 'cz_section', 'wqar', array( 'skip' => array_merge( $prot, array( 'wqar_release_cat' ) ), 'title' => 'المعاينة الحية' ) ),
+		) ),
+		'protect'  => array( 'الحماية', 'shield', 'edit_theme_options', 'الإعدادات', array( array( 'cz_section', 'wqar', array( 'only' => $prot, 'title' => 'حماية الصور' ) ) ) ),
+		'keys'     => array( 'التكاملات والمفاتيح', 'admin-network', 'manage_options', 'الإعدادات', array(
+			array( 'drive' ),
+			array( 'cz_section', 'title_tagline', array( 'only' => array( 'wqar_fb_app_id' ), 'title' => 'فيسبوك (معاينة المشاركة)' ) ),
+		) ),
 		'other'    => array( 'إعدادات أخرى', 'admin-settings', 'edit_theme_options', 'الإعدادات', array( array( 'other' ) ) ),
-		'users'    => array( 'المستخدمون', 'groups', 'list_users', 'الإدارة', array(), 'users.php' ),
+
+		'members'  => array( 'المستخدمون', 'groups', 'list_users', 'الإدارة', array(), 'users.php' ),
 		'mail'     => array( 'البريد', 'email', 'manage_options', 'الإدارة', array( array( 'mail' ) ) ),
 		'theme'    => array( 'القالب والنسخ', 'layout', 'manage_options', 'الإدارة', array( array( 'theme' ) ) ),
 	);
 }
+/** روابط صفحات ووردبريس داخل قسم. */
+function wqp_section_links( $k ) { return $k === 'organize' ? wqp_organize_links() : array(); }
+/** أسماء الأقسام القديمة (روابط محفوظة في المتصفح) إلى أسمائها الموحدة. */
+function wqp_alias( $s ) {
+	$old = array( 'general' => 'design', 'video' => 'keys', 'users' => 'members' );
+	return isset( $old[ $s ] ) ? $old[ $s ] : $s;
+}
+
+/** سطر تعريف تحت عنوان كل قسم. */
+function wqp_section_desc( $k ) {
+	$d = array(
+		'overview' => 'ما ينتظرك، وأعداد المحتوى، وآخر ما عُدِّل.',
+		'members'  => 'حسابات فريق الموقع وصلاحياتهم.',
+		'organize' => 'التصنيفات والصفحات والقوائم ومكتبة الوسائط.',
+		'identity' => 'اسم الموقع وشعاره وأيقونته وما يظهر عند مشاركة روابطه.',
+		'design'   => 'ألوان الموقع وخطوطه ومقاساته.',
+		'chrome'   => 'أعلى كل صفحة وأسفلها.',
+		'home'     => 'أقسام الصفحة الرئيسية ونصوصها وترتيبها.',
+		'pages'    => 'شكل الصفحات الداخلية وبطاقات المحتوى.',
+		'social'   => 'حسابات التواصل وأماكن ظهورها.',
+		'features' => 'أدوات تظهر للزائر في كل الصفحات.',
+		'protect'  => 'ما يحمي الموقع ومحتواه.',
+		'keys'     => 'ربط الموقع بخدمات خارجية مثل Google Drive.',
+		'other'    => 'إعدادات لم تُصنَّف بعد.',
+		'mail'     => 'مرسل رسائل الموقع والتأكد من وصولها.',
+		'theme'    => 'النسخة العاملة والنسخ المحفوظة والرجوع إليها.',
+	);
+	return isset( $d[ $k ] ) ? $d[ $k ] : '';
+}
+
+/** الأقسام المتاحة للمستخدم الحالي. */
+function wqp_visible_sections() {
+	$all = wqp_sections();
+	if ( ! wqp_unmapped_cz_sections() ) { unset( $all['other'] ); }
+	return array_filter( $all, function ( $s ) { return current_user_can( $s[2] ); } );
+}
+
+/** بطاقات «تخصيص» في قسم من اللوحة: [القسم، العنوان، الوصف، العناصر]. تُستعمل للعرض وللبحث معًا. */
+function wqp_block_cards( $b ) {
+	$out = array();
+	if ( $b[0] === 'cz_panel' || $b[0] === 'other' ) {
+		foreach ( $b[0] === 'other' ? wqp_unmapped_cz_sections() : wqp_cz_panel_sections( $b[1] ) as $s ) { $out[] = array( $s->id, $s->title, $s->description, wqp_cz_section_controls( $s->id ) ); }
+	} elseif ( $b[0] === 'cz_section' ) {
+		$o = isset( $b[2] ) ? $b[2] : array();
+		$s = wqp_cz_get_section( $b[1] );
+		if ( $s ) {
+			$named = isset( $o['title'] );
+			$out[] = array( $s->id, $named ? $o['title'] : $s->title, $named ? '' : $s->description, wqp_cz_section_controls( $b[1], isset( $o['only'] ) ? $o['only'] : null, isset( $o['skip'] ) ? $o['skip'] : array() ) );
+		}
+	}
+	return $out;
+}
+
+/** فهرس البحث في اللوحة: الأقسام والبطاقات وكل إعداد باسمه. يُطلب عند أول استعمال للبحث فقط. */
+add_action( 'wp_ajax_wqp_index', function () {
+	check_ajax_referer( 'wqp_index', 'nonce' );
+	if ( ! wqp_can() ) { wp_send_json_error( null, 403 ); }
+	$out = array();
+	foreach ( wqp_visible_sections() as $k => $s ) {
+		$url = wqp_url( $k );
+		$out[] = array( $s[0], $s[3], $url );
+		foreach ( wqp_section_links( $k ) as $g ) {
+			foreach ( $g['items'] as $it ) {
+				if ( current_user_can( $it[2] ) ) { $out[] = array( $it[1], $s[0], wqp_url( $k, array( 'go' => rawurlencode( strpos( $it[0], '.php' ) !== false ? $it[0] : 'admin.php?page=' . $it[0] ) ) ) ); }
+			}
+		}
+		foreach ( $s[4] as $b ) {
+			foreach ( wqp_block_cards( $b ) as $c ) {
+				if ( ! $c[3] ) { continue; }
+				$out[] = array( wp_strip_all_tags( $c[1] ), $s[0], $url . '#cz-' . sanitize_html_class( $c[0] ) );
+				foreach ( $c[3] as $ctl ) {
+					if ( $ctl->setting instanceof WP_Customize_Setting && (string) $ctl->label !== '' ) { $out[] = array( wp_strip_all_tags( $ctl->label ), $s[0] . ' ← ' . wp_strip_all_tags( $c[1] ), $url . '#f-' . sanitize_html_class( $ctl->setting->id ) ); }
+				}
+			}
+		}
+	}
+	wp_send_json_success( $out, null, JSON_UNESCAPED_UNICODE );
+} );
 
 /** أقسام «تخصيص» التي تعرضها اللوحة في مكان محدد (لمعرفة ما بقي لـ«إعدادات أخرى»). */
 function wqp_mapped_cz_sections() {
@@ -128,7 +232,7 @@ add_filter( 'wp_redirect', function ( $loc ) {
 	if ( $pagenow !== 'admin-post.php' || empty( $_POST['wqp_return'] ) || ! is_user_logged_in() ) { return $loc; }
 	$r = wqp_return_url( '' );
 	if ( $r === '' ) { return $loc; }
-	if ( strpos( (string) $loc, 'updated=' ) !== false ) { wqp_flash( array( 'ok', 'حُفظت التغييرات.' ) ); }
+	if ( preg_match( '/[?&](updated|saved)=/', (string) $loc ) ) { wqp_flash( array( 'ok', 'حُفظت التغييرات.' ) ); }
 	return $r;
 }, 20 );
 
@@ -158,6 +262,38 @@ add_action( 'admin_bar_menu', function ( $bar ) {
 	if ( wqp_can() ) { $bar->add_node( array( 'id' => 'wqp-panel', 'title' => 'لوحة الموقع', 'href' => wqp_url() ) ); }
 }, 60 );
 
+/**
+ * التحديثات المتاحة لمن يملك صلاحيتها: [النص القصير، الشرح، الرابط، العدد].
+ * قراءة مما حفظه آخر فحص، بلا اتصال، فلا تبطئ الصفحة.
+ */
+function wqp_updates() {
+	static $out = null;
+	if ( $out !== null ) { return $out; }
+	$out = array();
+	if ( current_user_can( 'update_themes' ) ) {
+		$m = get_site_transient( 'wq_manifest' );
+		if ( is_array( $m ) && isset( $m['version'] ) && version_compare( $m['version'], wq_theme_version(), '>' ) ) {
+			$out[] = array( 'تحديث القالب ' . $m['version'], 'صدر الإصدار ' . $m['version'] . ' من القالب', wqp_url( 'theme' ), 1 );
+		}
+	}
+	$d   = wp_get_update_data();
+	$t   = get_site_transient( 'update_themes' );
+	$own = isset( $t->response ) && is_array( $t->response ) && isset( $t->response[ get_template() ] ) ? 1 : 0; /* قالبنا له تنبيهه أعلاه، فلا يُعدّ مرتين */
+	$n = (int) $d['counts']['plugins'] + max( 0, (int) $d['counts']['themes'] - $own ) + (int) $d['counts']['translations'];
+	if ( current_user_can( 'update_core' ) ) {
+		$c = get_site_transient( 'update_core' );
+		if ( isset( $c->updates[0]->response ) && $c->updates[0]->response === 'upgrade' ) { $n++; }
+	}
+	if ( $n > 0 ) { $out[] = array( 'تحديثات ووردبريس', 'تحديثات ووردبريس والإضافات: ' . number_format_i18n( $n ), wqp_go( 'update-core.php' ), $n ); }
+	return $out;
+}
+/** أزرار التحديث في شريط الموقع ($cls = wqp-bar__upd) وفي رأس اللوحة ($cls = wqp-link). */
+function wqp_updates_links( $cls, $txt = '' ) {
+	foreach ( wqp_updates() as $x ) {
+		echo '<a class="' . esc_attr( $cls ) . ' wqp-upd" href="' . esc_url( $x[2] ) . '" title="' . esc_attr( $x[1] ) . '" aria-label="' . esc_attr( $x[1] ) . '"><span class="dashicons dashicons-update"></span><b class="wqp-upd__n">' . esc_html( number_format_i18n( $x[3] ) ) . '</b><span class="' . esc_attr( $txt ) . '">' . esc_html( $x[0] ) . '</span></a>';
+	}
+}
+
 /* ---------- الصفحة ---------- */
 add_action( 'template_redirect', function () {
 	if ( ! get_query_var( 'wqp_panel' ) ) { return; }
@@ -176,10 +312,8 @@ add_action( 'template_redirect', function () {
 	}
 	require_once ABSPATH . 'wp-admin/includes/template.php';
 	require_once ABSPATH . 'wp-admin/includes/misc.php';
-	$all = wqp_sections();
-	if ( ! wqp_unmapped_cz_sections() ) { unset( $all['other'] ); }
-	$secs = array_filter( $all, function ( $s ) { return current_user_can( $s[2] ); } );
-	$cur  = isset( $_GET['s'] ) ? sanitize_key( wp_unslash( $_GET['s'] ) ) : 'overview';
+	$secs = wqp_visible_sections();
+	$cur  = isset( $_GET['s'] ) ? wqp_alias( sanitize_key( wp_unslash( $_GET['s'] ) ) ) : 'overview';
 	if ( ! $secs ) { wp_die( 'لا توجد أقسام متاحة لحسابك في هذه اللوحة.', 'غير مصرّح', array( 'response' => 403 ) ); }
 	if ( ! isset( $secs[ $cur ] ) ) { $cur = (string) array_key_first( $secs ); }
 	$frame = isset( $_GET['go'] ) ? wqp_frame_path( wp_unslash( $_GET['go'] ) ) : ''; /* لا نستعمل p: اسم محجوز في ووردبريس لرقم المنشور */
@@ -217,7 +351,7 @@ function wqp_render( $cur, $secs, $frame = '' ) {
 	if ( function_exists( 'wqar_fonts_url' ) && wqar_fonts_url() !== '' ) { wp_enqueue_style( 'wqp-fonts', wqar_fonts_url(), array(), null ); }
 	wp_enqueue_script( 'wqp-panel', get_template_directory_uri() . '/assets/panel.js', array(), $v, true );
 	$blocks = $secs[ $cur ][4];
-	if ( $frame === '' && $cur !== 'overview' && $cur !== 'organize' && $cur !== 'theme' && $cur !== 'mail' ) { wp_enqueue_media(); }
+	if ( $frame === '' && array_intersect( array( 'cz_panel', 'cz_section', 'other' ), array_column( $blocks, 0 ) ) ) { wp_enqueue_media(); }
 	foreach ( $frame === '' ? $blocks : array() as $b ) {
 		if ( $b[0] === 'editor' ) { wqp_editor_enqueue( $b[1] ); }
 	}
@@ -242,12 +376,16 @@ function wqp_render( $cur, $secs, $frame = '' ) {
 		<span><b><?php bloginfo( 'name' ); ?></b><small>لوحة الموقع</small></span>
 	</a>
 	<span class="wqp-gap"></span>
+	<?php wqp_updates_links( 'wqp-link' ); ?>
 	<a class="wqp-link" href="<?php echo esc_url( home_url( '/' ) ); ?>" target="_blank" rel="noopener"><span class="dashicons dashicons-external"></span><span>الموقع</span></a>
-	<?php if ( current_user_can( 'edit_theme_options' ) ) : ?><a class="wqp-link" href="<?php echo esc_url( wqp_url( $cur, array( 'go' => rawurlencode( 'customize.php' ) ) ) ); ?>"><span class="dashicons dashicons-admin-appearance"></span><span>المعاينة الحية</span></a><?php endif; ?>
+	<?php if ( current_user_can( 'edit_theme_options' ) ) : ?><a class="wqp-link wqp-link--pv" href="<?php echo esc_url( wqp_url( $cur, array( 'go' => rawurlencode( 'customize.php' ) ) ) ); ?>"><span class="dashicons dashicons-admin-appearance"></span><span>المعاينة الحية</span></a><?php endif; ?>
 	<a class="wqp-link wqp-link--wp" href="<?php echo esc_url( admin_url( 'index.php?wqp-wp=1' ) ); ?>" title="فتح لوحة ووردبريس الأساسية"><span class="dashicons dashicons-wordpress"></span><span>ووردبريس الأساسية</span></a>
 	<span class="wqp-user"><?php echo get_avatar( $user->ID, 28 ); ?><span><?php echo esc_html( $user->display_name ); ?></span></span>
 </header>
 <nav class="wqp-side" aria-label="أقسام اللوحة">
+	<form class="wqp-find" role="search" data-wqp-find data-nonce="<?php echo esc_attr( wp_create_nonce( 'wqp_index' ) ); ?>"><span class="dashicons dashicons-search" aria-hidden="true"></span><input type="search" placeholder="ابحث عن قسم أو إعداد" aria-label="ابحث عن قسم أو إعداد" autocomplete="off"></form>
+	<div class="wqp-found" data-wqp-found aria-live="polite" hidden></div>
+	<div class="wqp-nav">
 <?php
 	$grp = '';
 	foreach ( $secs as $k => $s ) {
@@ -256,6 +394,7 @@ function wqp_render( $cur, $secs, $frame = '' ) {
 	}
 ?>
 	<a class="wqp-out" href="<?php echo esc_url( wp_logout_url( home_url( '/' ) ) ); ?>"><span class="dashicons dashicons-exit"></span><span>تسجيل الخروج</span></a>
+	</div>
 </nav>
 <div class="wqp-scrim" data-wqp-scrim></div>
 <main class="wqp-main">
@@ -268,7 +407,7 @@ function wqp_render( $cur, $secs, $frame = '' ) {
 	</div>
 	<iframe class="wqp-frame" data-wqp-frame data-sec="<?php echo esc_attr( $cur ); ?>" data-base="<?php echo esc_attr( untrailingslashit( admin_url() ) ); ?>" src="<?php echo esc_url( admin_url( $frame ) ); ?>" title="<?php echo esc_attr( $secs[ $cur ][0] ); ?>"></iframe>
 	<?php else : ?>
-	<h1 class="wqp-title"><?php echo esc_html( $secs[ $cur ][0] ); ?></h1>
+	<header class="wqp-head"><span class="dashicons dashicons-<?php echo esc_attr( $secs[ $cur ][1] ); ?>" aria-hidden="true"></span><div><h1><?php echo esc_html( $secs[ $cur ][0] ); ?></h1><?php if ( wqp_section_desc( $cur ) !== '' ) : ?><p><?php echo esc_html( wqp_section_desc( $cur ) ); ?></p><?php endif; ?></div></header>
 	<?php if ( $flash ) : ?><div class="wqp-flash wqp-flash--<?php echo esc_attr( $flash[0] ); ?>" role="status"><?php echo esc_html( $flash[1] ); ?></div><?php endif; ?>
 	<?php wqp_section( $cur, $blocks ); ?>
 	<?php endif; ?>
@@ -289,19 +428,20 @@ function wqp_section( $cur, $blocks ) {
 	foreach ( $blocks as $b ) {
 		switch ( $b[0] ) {
 			case 'cz_panel':
-				foreach ( wqp_cz_panel_sections( $b[1] ) as $s ) {
-					wqp_cz_section_form( $s->title, $s->description, wqp_cz_section_controls( $s->id ), $ret );
-				}
-				break;
 			case 'cz_section':
-				$o = isset( $b[2] ) ? $b[2] : array();
-				$s = wqp_cz_get_section( $b[1] );
-				if ( ! $s ) { break; }
-				wqp_cz_section_form( isset( $o['title'] ) ? $o['title'] : $s->title, isset( $o['title'] ) ? '' : $s->description,
-					wqp_cz_section_controls( $b[1], isset( $o['only'] ) ? $o['only'] : null, isset( $o['skip'] ) ? $o['skip'] : array() ), $ret );
+			case 'other':
+				foreach ( wqp_block_cards( $b ) as $c ) { wqp_cz_section_form( $c[1], $c[2], $c[3], $ret, $c[0] ); }
 				break;
 			case 'editor':
 				wqp_editor_section( $b[1], $cur );
+				break;
+			case 'drive': /* مفتاح Drive وأبعاد المشغّل: النموذج نفسه الذي في «المظهر ← إعدادات وقار» */
+				if ( ! current_user_can( 'manage_options' ) || ! function_exists( 'wqar_admin_tab_video' ) ) { break; }
+				echo '<section class="wqp-card wqp-card--legacy" id="cz-drive"><header class="wqp-card__head"><h2>Google Drive</h2></header>';
+				ob_start();
+				wqar_admin_tab_video();
+				echo preg_replace( '#(<form\b[^>]*admin-post\.php[^>]*>)#', '$1<input type="hidden" name="wqp_return" value="' . esc_attr( $ret ) . '">', (string) ob_get_clean(), 1 ); // phpcs:ignore -- مخرجات دالة القالب نفسها مهرَّبة
+				echo '</section>';
 				break;
 			case 'theme':
 				wqp_theme_page();
@@ -310,12 +450,7 @@ function wqp_section( $cur, $blocks ) {
 				wqp_mail_page();
 				break;
 			case 'links':
-				wqp_links_page( wqp_organize_links() );
-				break;
-			case 'other':
-				foreach ( wqp_unmapped_cz_sections() as $s ) {
-					wqp_cz_section_form( $s->title, $s->description, wqp_cz_section_controls( $s->id ), $ret );
-				}
+				wqp_links_page( wqp_section_links( $b[1] ) );
 				break;
 		}
 	}
@@ -340,14 +475,6 @@ function wqp_organize_links() {
 		) ),
 	);
 }
-function wqp_tool_links() {
-	return array(
-		array( 'title' => 'الصيانة', 'items' => array(
-			array( 'themes.php?page=wqar-settings&tab=theme', 'تحميل القالب والنسخ الاحتياطية واستعادتها', 'manage_options' ),
-			array( 'customize.php', 'المعاينة الحية للتصميم (تخصيص)', 'edit_theme_options' ),
-		) ),
-	);
-}
 function wqp_links_page( $groups, $titled = true ) {
 	echo '<div class="wqp-links">';
 	foreach ( $groups as $g ) {
@@ -368,21 +495,44 @@ function wqp_count( $type ) {
 	$c = wp_count_posts( $type );
 	return (int) ( isset( $c->publish ) ? $c->publish : 0 );
 }
+/** ما ينتظر تصرفًا من المستخدم الحالي: [النص، الرابط، نص الزر]. */
+function wqp_attention() {
+	$out = array();
+	foreach ( wqp_panel_types() as $pt => $t ) {
+		$o = get_post_type_object( $pt );
+		if ( ! $o || ! current_user_can( $o->cap->publish_posts ) || ! current_user_can( $o->cap->edit_others_posts ) ) { continue; }
+		$c = wp_count_posts( $pt, 'readable' );
+		if ( ! empty( $c->pending ) ) { $out[] = array( $t['plural'] . ' بانتظار المراجعة: ' . number_format_i18n( (int) $c->pending ), wqp_url( 'c_' . $pt, array( 'st' => 'pending' ) ), 'مراجعة' ); }
+	}
+	if ( current_user_can( 'manage_options' ) && wqp_mail_state() !== 'ready' ) {
+		$out[] = array( wqp_mail_state() === 'error' ? 'تعذّر إرسال آخر رسالة من بريد الموقع' : 'لم يُؤكَّد بريد الموقع بعد', wqp_url( 'mail' ), 'فتح البريد' );
+	}
+	foreach ( wqp_updates() as $x ) { $out[] = array( $x[1], $x[2], 'عرض' ); }
+	return $out;
+}
 function wqp_overview() {
+	$todo = wqp_attention();
+	if ( $todo || current_user_can( 'manage_options' ) ) {
+		echo '<section class="wqp-card wqp-todo' . ( $todo ? '' : ' is-ok' ) . '"><header class="wqp-card__head"><h2>' . ( $todo ? 'يحتاج انتباهك' : 'لا شيء ينتظرك الآن' ) . '</h2></header>';
+		if ( $todo ) {
+			echo '<ul>';
+			foreach ( $todo as $x ) { echo '<li><span>' . esc_html( $x[0] ) . '</span><a class="wqp-btn" href="' . esc_url( $x[1] ) . '">' . esc_html( $x[2] ) . '</a></li>'; }
+			echo '</ul>';
+		}
+		echo '</section>';
+	}
 	echo '<div class="wqp-tiles">';
-	foreach ( wqp_editor_types() as $pt => $t ) {
+	foreach ( wqp_panel_types() as $pt => $t ) {
 		$o = get_post_type_object( $pt );
 		if ( ! $o || ! current_user_can( $o->cap->edit_posts ) ) { continue; }
-		$n = wqp_count( $pt );
-		echo '<a class="wqp-tile" href="' . esc_url( wqp_url( 'c_' . $pt ) ) . '"><span class="dashicons dashicons-' . esc_attr( $t['icon'] ) . '"></span><b>' . esc_html( number_format_i18n( (int) $n ) ) . '</b><span>' . esc_html( $t['plural'] ) . '</span></a>';
+		echo '<a class="wqp-tile" href="' . esc_url( wqp_url( 'c_' . $pt ) ) . '"><span class="dashicons dashicons-' . esc_attr( $t['icon'] ) . '"></span><b>' . esc_html( number_format_i18n( (int) wqp_count( $pt ) ) ) . '</b><span>' . esc_html( $t['plural'] ) . '</span></a>';
 	}
 	echo '</div>';
-	/* إضافة سريعة: محرر كل قسم */
 	echo '<section class="wqp-card"><header class="wqp-card__head"><h2>إضافة سريعة</h2></header><div class="wqp-quick">';
-	foreach ( wqp_editor_types() as $pt => $t ) {
+	foreach ( wqp_panel_types() as $pt => $t ) {
 		$o = get_post_type_object( $pt );
 		if ( ! $o || ! current_user_can( $o->cap->create_posts ) ) { continue; }
-		echo '<a class="wqp-btn" href="' . esc_url( wqp_url( 'c_' . $pt, array( 'edit' => 'new' ) ) ) . '"><span class="dashicons dashicons-plus-alt2"></span> ' . esc_html( $t['add'] ) . '</a>';
+		echo '<a class="wqp-btn" href="' . esc_url( wqp_editor_url( $pt, 'new' ) ) . '"><span class="dashicons dashicons-plus-alt2"></span> ' . esc_html( $t['add'] ) . '</a>';
 	}
 	echo '</div></section>';
 	wqp_editor_recent();
@@ -428,7 +578,7 @@ document.addEventListener('click',function(e){
 /* ---------- شريط اللوحة العلوي في الموقع (بدل شريط ووردبريس) ----------
  * لمن يستخدم اللوحة: يُخفى شريط ووردبريس في صفحات الموقع ويظهر شريط اللوحة بألوان الموقع، وكل روابطه تفتح داخل اللوحة.
  * بنفس ارتفاع شريط ووردبريس وبصنف admin-bar، فتبقى إزاحة الترويسة الثابتة في القالب صحيحة. */
-function wqp_go( $admin, $sec = 'content' ) {
+function wqp_go( $admin, $sec = 'overview' ) {
 	$rel = strpos( (string) $admin, admin_url() ) === 0 ? substr( (string) $admin, strlen( admin_url() ) ) : (string) $admin;
 	$rel = wqp_frame_path( $rel );
 	return $rel !== '' ? wqp_url( $sec, array( 'go' => rawurlencode( $rel ) ) ) : wqp_url( $sec );
@@ -448,13 +598,15 @@ html{margin-top:32px!important}
 .wqp-bar__home{font-weight:700}
 .wqp-bar__home .dashicons{color:var(--wqp-gold)}
 .wqp-bar__gap{flex:1}
+.wqp-upd__n{min-width:18px;padding:2px 5px;border-radius:9px;background:var(--wqp-gold);color:#1b1b1b;font-size:11px;line-height:14px;text-align:center}
 .wqp-bar__dd{position:relative}
 .wqp-bar__dd ul{display:none;position:absolute;top:32px;inset-inline-start:0;min-width:180px;margin:0;padding:6px 0;list-style:none;background:var(--wqp-acc2);box-shadow:0 8px 20px rgba(0,0,0,.25);border-radius:0 0 8px 8px}
 .wqp-bar__dd:hover ul,.wqp-bar__dd:focus-within ul{display:block}
 .wqp-bar__dd ul a{display:flex;width:100%;height:34px}
-.wqp-bar img{border-radius:50%}
+.wqp-bar img{width:20px;height:20px;margin:0;border-radius:50%}
 @media (max-width:782px){html{margin-top:46px!important}.wqp-bar{height:46px}.wqp-bar a,.wqp-bar button{height:46px;padding:0 9px}.wqp-bar__dd ul{top:46px}.wqp-bar .wqp-bar__t{display:none}}
 @media (max-width:600px){.wqp-bar{position:absolute}}
+@media (max-width:480px){.wqp-bar{gap:0;padding:0 4px}.wqp-bar a,.wqp-bar button{padding:0 7px}.wqp-upd~.wqp-upd,.wqp-bar__pv{display:none!important}}
 </style>' . "\n";
 }, 99 );
 add_action( 'wp_body_open', 'wqp_bar_render', 0 );
@@ -466,7 +618,7 @@ function wqp_bar_render() {
 	$edit = '';
 	$obj  = get_queried_object();
 	if ( is_singular() && $obj instanceof WP_Post && current_user_can( 'edit_post', $obj->ID ) ) {
-		$edit = isset( wqp_editor_types()[ $obj->post_type ] ) ? wqp_editor_url( $obj->post_type, $obj->ID ) : wqp_go( (string) get_edit_post_link( $obj->ID, 'raw' ) );
+		$edit = isset( wqp_editor_types()[ $obj->post_type ] ) ? wqp_editor_url( $obj->post_type, $obj->ID ) : wqp_go( (string) get_edit_post_link( $obj->ID, 'raw' ), 'organize' );
 	} elseif ( ( is_category() || is_tag() || is_tax() ) && $obj instanceof WP_Term && current_user_can( 'edit_term', $obj->term_id ) ) {
 		$edit = wqp_go( (string) get_edit_term_link( $obj->term_id, $obj->taxonomy ), 'organize' );
 	}
@@ -475,10 +627,12 @@ function wqp_bar_render() {
 		$o = get_post_type_object( $pt );
 		if ( $o && current_user_can( $o->cap->create_posts ) ) { $new[] = array( wqp_editor_url( $pt, 'new' ), $t['single'] ); }
 	}
+	$po = get_post_type_object( 'page' );
+	if ( $po && current_user_can( $po->cap->create_posts ) ) { $new[] = array( wqp_go( 'post-new.php?post_type=page', 'organize' ), 'صفحة' ); }
 	?>
 <div class="wqp-bar" role="navigation" aria-label="شريط لوحة الموقع">
 	<a class="wqp-bar__home" href="<?php echo esc_url( wqp_url() ); ?>"><span class="dashicons dashicons-layout"></span><span>لوحة الموقع</span></a>
-	<a href="<?php echo esc_url( wqp_url( 'overview' ) ); ?>"><span class="dashicons dashicons-admin-page"></span><span class="wqp-bar__t">المحتوى</span></a>
+	<a href="<?php echo esc_url( wqp_url( 'c_wqar_book' ) ); ?>"><span class="dashicons dashicons-book"></span><span class="wqp-bar__t">الكتب</span></a>
 	<?php if ( $new ) : ?>
 	<div class="wqp-bar__dd"><button type="button" aria-haspopup="true"><span class="dashicons dashicons-plus-alt2"></span><span class="wqp-bar__t">جديد</span></button>
 		<ul><?php foreach ( $new as $n ) { echo '<li><a href="' . esc_url( $n[0] ) . '">' . esc_html( $n[1] ) . '</a></li>'; } ?></ul>
@@ -486,9 +640,10 @@ function wqp_bar_render() {
 	<?php endif; ?>
 	<?php if ( $edit ) : ?><a href="<?php echo esc_url( $edit ); ?>"><span class="dashicons dashicons-edit"></span><span class="wqp-bar__t">تحرير هذه الصفحة</span></a><?php endif; ?>
 	<?php if ( current_user_can( 'edit_theme_options' ) ) : ?>
-	<a href="<?php echo esc_url( wqp_url( 'general' ) ); ?>"><span class="dashicons dashicons-admin-generic"></span><span class="wqp-bar__t">الإعدادات</span></a>
-	<a href="<?php echo esc_url( wqp_go( 'customize.php?url=' . rawurlencode( set_url_scheme( 'http://' . ( isset( $_SERVER['HTTP_HOST'] ) ? $_SERVER['HTTP_HOST'] : '' ) . ( isset( $_SERVER['REQUEST_URI'] ) ? $_SERVER['REQUEST_URI'] : '/' ) ) ), 'general' ) ); ?>"><span class="dashicons dashicons-admin-appearance"></span><span class="wqp-bar__t">المعاينة الحية</span></a>
+	<a href="<?php echo esc_url( wqp_url( 'design' ) ); ?>"><span class="dashicons dashicons-admin-generic"></span><span class="wqp-bar__t">الإعدادات</span></a>
+	<a class="wqp-bar__pv" href="<?php echo esc_url( wqp_go( 'customize.php?url=' . rawurlencode( set_url_scheme( 'http://' . ( isset( $_SERVER['HTTP_HOST'] ) ? $_SERVER['HTTP_HOST'] : '' ) . ( isset( $_SERVER['REQUEST_URI'] ) ? $_SERVER['REQUEST_URI'] : '/' ) ) ), 'design' ) ); ?>"><span class="dashicons dashicons-admin-appearance"></span><span class="wqp-bar__t">المعاينة الحية</span></a>
 	<?php endif; ?>
+	<?php wqp_updates_links( 'wqp-bar__upd', 'wqp-bar__t' ); ?>
 	<span class="wqp-bar__gap"></span>
 	<div class="wqp-bar__dd"><button type="button" aria-haspopup="true"><?php echo get_avatar( $u->ID, 20 ); ?><span class="wqp-bar__t"><?php echo esc_html( $u->display_name ); ?></span></button>
 		<ul>

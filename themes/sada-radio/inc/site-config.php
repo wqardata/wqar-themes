@@ -19,6 +19,6 @@ return array(
 	'login_guard' => true,
 	'page_url'    => 'wq_site_page',
 	'mail_page'   => 'wq_site_mail_page', /* للبريد صفحة مستقلة: inc/mail-page.php */
-	'card'        => 'card',
-	'btn'         => 'button',
+	'card'        => is_admin() ? 'card' : 'sdp-card', /* في ووردبريس، وفي اللوحة /lwha */
+	'btn'         => is_admin() ? 'button' : 'sdp-btn',
 );

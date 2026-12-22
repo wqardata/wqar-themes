@@ -15,11 +15,11 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 
 function wqp_editor_types() {
 	return array(
-		'post'         => array( 'plural' => 'المقالات',      'single' => 'مقالة',       'add' => 'مقالة جديدة',      'icon' => 'media-text',          'kind' => 'article', 'body' => 'نص المقالة' ),
 		'wqar_book'    => array( 'plural' => 'الكتب',          'single' => 'كتاب',        'add' => 'كتاب جديد',        'icon' => 'book',                'kind' => 'book',    'body' => 'وصف الكتاب' ),
 		'wqar_booklet' => array( 'plural' => 'الكراسات',       'single' => 'كراسة',       'add' => 'كراسة جديدة',      'icon' => 'media-document',      'kind' => 'book',    'body' => 'وصف الكراسة' ),
 		'wqar_papers'  => array( 'plural' => 'الأوراق',        'single' => 'أوراق',       'add' => 'أوراق جديدة',      'icon' => 'media-spreadsheet',   'kind' => 'paper',   'body' => 'وصف الأوراق' ),
 		'wqar_learn'   => array( 'plural' => 'كراسات التعليم', 'single' => 'كراسة تعليم', 'add' => 'كراسة تعليم جديدة', 'icon' => 'welcome-learn-more', 'kind' => 'learn',   'body' => 'الوصف' ),
+		'post'         => array( 'plural' => 'المقالات',      'single' => 'مقالة',       'add' => 'مقالة جديدة',      'icon' => 'media-text',          'kind' => 'article', 'body' => 'نص المقالة' ),
 		'wqar_visual'  => array( 'plural' => 'المرئيات',       'single' => 'مرئي',        'add' => 'مرئي جديد',        'icon' => 'format-video',        'kind' => 'video',   'body' => 'الوصف' ),
 		'wqar_audio'   => array( 'plural' => 'الصوتيات',       'single' => 'صوتي',        'add' => 'صوتي جديد',        'icon' => 'format-audio',        'kind' => 'audio',   'body' => 'الوصف' ),
 	);
