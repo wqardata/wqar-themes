@@ -1,9 +1,9 @@
 {
  "theme": "sada-radio",
- "version": "2.4",
- "package": "https://github.com/wqardata/wqar-themes/releases/download/sada-radio-v2.4/sada-radio-2.4.zip",
- "sha256": "d5886b70ec8b8c81355ce281c76b1f74d21afa2c762c38ee38bc8c504dd3ef92",
+ "version": "2.5",
+ "package": "https://github.com/wqardata/wqar-themes/releases/download/sada-radio-v2.5/sada-radio-2.5.zip",
+ "sha256": "11b746b7c584afa35237ebf923366a35ee28e07c39dedd611ebf15988bf611ad",
  "requires": "5.8",
  "requires_php": "7.4",
- "notes": "تُحفظ 3 نسخ من القالب في المجموع، منها النسخة العاملة. ومن 2.2 (الإذاعة 2.3): الموقع يحدّث نفسه تلقائيًا."
+ "notes": "لوحة موقع جديدة /lwha بترتيب موحد مع وقار ورواق، وبحث داخل اللوحة، وتنبيه التحديث في الشريط العلوي، وزر الرجوع يغلق النوافذ المنبثقة، وتخفيف الصفحات"
 }
