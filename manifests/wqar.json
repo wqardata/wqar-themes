@@ -1,9 +1,9 @@
 {
  "theme": "wqar",
- "version": "2.2",
- "package": "https://github.com/wqardata/wqar-themes/releases/download/wqar-v2.2/wqar-2.2.zip",
- "sha256": "2e965d5003ddc915802bc4306d9006baa974164103929e4ca93468cabef9ebe0",
+ "version": "2.3",
+ "package": "https://github.com/wqardata/wqar-themes/releases/download/wqar-v2.3/wqar-2.3.zip",
+ "sha256": "029ec4a24836918971098df09be7565b4ee1feff1459cc9feb6872ec1f1cee7c",
  "requires": "6.0",
  "requires_php": "7.4",
- "notes": "الموقع يفحص كل ساعة ويثبّت الإصدار الجديد وحده، ويرجع إلى النسخة السابقة تلقائيًا إن تعطّل بعد التثبيت."
+ "notes": "تُحفظ 3 نسخ من القالب في المجموع، منها النسخة العاملة. ومن 2.2 (الإذاعة 2.3): الموقع يحدّث نفسه تلقائيًا."
 }
