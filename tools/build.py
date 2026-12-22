@@ -3,7 +3,7 @@
    الاستعمال: python tools/build.py <theme> [--prev X.Y] [--repo owner/name] [--out dist]"""
 import argparse, hashlib, json, os, re, sys, zipfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-THEMES = {'wqar': 'wqar', 'rewaq-theme': 'rewaq', 'sada-radio': 'sada-radio'}
+THEMES = {'wqar': 'wqar', 'rewaq-theme': 'rewaq', 'sada-radio': 'sada-radio', 'wqar-kids': 'wqar-kids'}
 def fail(m): sys.exit('خطأ: ' + m)
 def next_version(v):
     a, b = map(int, v.split('.')); return f'{a}.{b+1}' if b < 9 else f'{a+1}.0'

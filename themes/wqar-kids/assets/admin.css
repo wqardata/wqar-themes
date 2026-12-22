@@ -1,0 +1,25 @@
+.wk-admin .wk-card{background:#fff;border:1px solid #dcdcde;border-radius:8px;padding:16px 20px;margin:16px 0;max-width:960px}
+.wk-admin .wk-card h2{margin-top:0}
+.wk-field{display:block;margin:12px 0}
+.wk-field>span{display:block;font-weight:600;margin-bottom:4px}
+.wk-field input[type=text],.wk-field input[type=url],.wk-field input[type=email],.wk-field textarea,.wk-field select{width:100%;max-width:620px}
+.wk-field input[type=number]{width:110px}
+.wk-field small{display:block;color:#646970;margin-top:2px}
+.wk-check{display:block;margin:8px 0}
+.wk-prayers{max-width:620px;margin:12px 0}
+.wk-prayers input[type=number]{width:80px}
+.wk-prayers .wk-check{margin:0}
+.wk-grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.wk-boundary{border:1px solid #dcdcde;border-radius:6px;padding:8px 12px}
+.wk-boundary legend{font-weight:600;padding:0 6px}
+.wk-rep__list{margin:0 0 12px;padding:0;list-style:none;counter-reset:r}
+.wk-rep__row{border:1px solid #dcdcde;border-radius:6px;padding:8px 14px;margin:8px 0;background:#f6f7f7;position:relative}
+.wk-rep__row::before{counter-increment:r;content:counter(r);position:absolute;inset-inline-end:10px;top:8px;color:#8c8f94;font-size:12px}
+.wk-rep__tools{display:flex;gap:12px}
+.wk-danger{color:#b32d2e!important}
+.wk-form .wk-inline label{display:inline-block;margin-inline-end:16px}
+.wk-form .wk-inline input{width:100px}
+.wk-admin pre{background:#f6f7f7;padding:8px 12px;border-radius:6px;overflow:auto}
+.wk-navplace { display: grid; gap: 6px; margin-top: 10px; max-width: 520px; }
+.wk-navplace__row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 10px; border: 1px solid #e3e8ee; border-radius: 10px; }
+.wk-navplace__row select { min-width: 170px; }
