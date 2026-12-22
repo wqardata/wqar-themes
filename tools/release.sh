@@ -8,8 +8,9 @@ if [ -n "$prev" ]; then python tools/build.py "$t" --repo $R --notes "$notes" --
 f(){ python -c "import json,sys;print(json.load(open('dist/$t.json',encoding='utf-8'))['$1'])" | tr -d '\r'; }
 v=$(f version); sha=$(f sha256); url=$(f package); tag="$t-v$v"
 git push origin HEAD:main
-gh release create "$tag" "dist/$t-$v.zip" -R $R --target "$(git rev-parse HEAD)" --title "$t $v" --notes "$notes"
-ok=; for i in 1 2 3 4 5; do curl -fsSL -m 60 -o "dist/check-$t.zip" "$url" && [ "$(sha256sum "dist/check-$t.zip" | cut -d' ' -f1)" = "$sha" ] && ok=1 && break; sleep 3; done
+# إصدار أُنشئ في محاولة سابقة يُكمَل من حيث توقف، والمطابقة أدناه تكشف أي اختلاف
+gh release view "$tag" -R $R >/dev/null 2>&1 || gh release create "$tag" "dist/$t-$v.zip" -R $R --target "$(git rev-parse HEAD)" --title "$t $v" --notes "$notes"
+ok=; for i in 1 2 3 4 5 6 7 8 9 10; do curl -fsSL -m 60 -o "dist/check-$t.zip" "$url" && [ "$(sha256sum "dist/check-$t.zip" | cut -d' ' -f1)" = "$sha" ] && ok=1 && break; sleep 5; done
 rm -f "dist/check-$t.zip"
 [ -n "$ok" ] || { echo "الملف المرفوع لا يطابق، فلم يُعلَن التحديث"; exit 1; }
 mkdir -p manifests; cp "dist/$t.json" manifests/; git add manifests; git commit -qm "Publish $t $v"; git push origin HEAD:main
