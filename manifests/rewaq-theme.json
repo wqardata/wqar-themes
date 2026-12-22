@@ -1,0 +1,9 @@
+{
+ "theme": "rewaq-theme",
+ "version": "2.0",
+ "package": "https://github.com/wqardata/wqar-themes/releases/download/rewaq-theme-v2.0/rewaq-theme-2.0.zip",
+ "sha256": "3e6b340f504a3d8ef47ab2ae7e2c0401860affe294d8bbffd98b980350455798",
+ "requires": "6.0",
+ "requires_php": "7.4",
+ "notes": "الإصدار 2.0"
+}
