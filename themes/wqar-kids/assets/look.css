@@ -1,14 +1,14 @@
 /* الشكل المرح: يُحمّل بعد site.css وplayer.css حين يكون «شكل الموقع» = الشكل المرح (inc/look.php).
    الألوان --bg/--accent… من النموذج المختار، و--head الترويسة، و--two اللون الثاني، و--c لون العنصر حسب ترتيبه. */
 :root { --top: calc(68px + var(--wkl-bar, 0px)); --c: #1e9be8; }
-.grid > li:nth-child(6n+1), .cont-row > li:nth-child(6n+1), .home-shorts-row > li:nth-child(6n+1), .suggest-list > li:nth-child(6n+1), .chip:nth-child(6n+1), .friends li:nth-child(6n+1), .dl > li:nth-child(6n+1), .prayer__list > li:nth-child(6n+1) { --c: #ff7a59; }
-.grid > li:nth-child(6n+2), .cont-row > li:nth-child(6n+2), .home-shorts-row > li:nth-child(6n+2), .suggest-list > li:nth-child(6n+2), .chip:nth-child(6n+2), .friends li:nth-child(6n+2), .dl > li:nth-child(6n+2), .prayer__list > li:nth-child(6n+2) { --c: #ffb400; }
-.grid > li:nth-child(6n+3), .cont-row > li:nth-child(6n+3), .home-shorts-row > li:nth-child(6n+3), .suggest-list > li:nth-child(6n+3), .chip:nth-child(6n+3), .friends li:nth-child(6n+3), .dl > li:nth-child(6n+3), .prayer__list > li:nth-child(6n+3) { --c: #27b36a; }
-.grid > li:nth-child(6n+4), .cont-row > li:nth-child(6n+4), .home-shorts-row > li:nth-child(6n+4), .suggest-list > li:nth-child(6n+4), .chip:nth-child(6n+4), .friends li:nth-child(6n+4), .dl > li:nth-child(6n+4), .prayer__list > li:nth-child(6n+4) { --c: #1e9be8; }
-.grid > li:nth-child(6n+5), .cont-row > li:nth-child(6n+5), .home-shorts-row > li:nth-child(6n+5), .suggest-list > li:nth-child(6n+5), .chip:nth-child(6n+5), .friends li:nth-child(6n+5), .dl > li:nth-child(6n+5), .prayer__list > li:nth-child(6n+5) { --c: #8a5cf0; }
-.grid > li:nth-child(6n+6), .cont-row > li:nth-child(6n+6), .home-shorts-row > li:nth-child(6n+6), .suggest-list > li:nth-child(6n+6), .chip:nth-child(6n+6), .friends li:nth-child(6n+6), .dl > li:nth-child(6n+6), .prayer__list > li:nth-child(6n+6) { --c: #f0569a; }
+.grid > li:nth-child(6n+1), .cont-row > li:nth-child(6n+1), .home-shorts-row > li:nth-child(6n+1), .chip:nth-child(6n+1), .friends li:nth-child(6n+1), .dl > li:nth-child(6n+1), .prayer__list > li:nth-child(6n+1) { --c: #ff7a59; }
+.grid > li:nth-child(6n+2), .cont-row > li:nth-child(6n+2), .home-shorts-row > li:nth-child(6n+2), .chip:nth-child(6n+2), .friends li:nth-child(6n+2), .dl > li:nth-child(6n+2), .prayer__list > li:nth-child(6n+2) { --c: #ffb400; }
+.grid > li:nth-child(6n+3), .cont-row > li:nth-child(6n+3), .home-shorts-row > li:nth-child(6n+3), .chip:nth-child(6n+3), .friends li:nth-child(6n+3), .dl > li:nth-child(6n+3), .prayer__list > li:nth-child(6n+3) { --c: #27b36a; }
+.grid > li:nth-child(6n+4), .cont-row > li:nth-child(6n+4), .home-shorts-row > li:nth-child(6n+4), .chip:nth-child(6n+4), .friends li:nth-child(6n+4), .dl > li:nth-child(6n+4), .prayer__list > li:nth-child(6n+4) { --c: #1e9be8; }
+.grid > li:nth-child(6n+5), .cont-row > li:nth-child(6n+5), .home-shorts-row > li:nth-child(6n+5), .chip:nth-child(6n+5), .friends li:nth-child(6n+5), .dl > li:nth-child(6n+5), .prayer__list > li:nth-child(6n+5) { --c: #8a5cf0; }
+.grid > li:nth-child(6n+6), .cont-row > li:nth-child(6n+6), .home-shorts-row > li:nth-child(6n+6), .chip:nth-child(6n+6), .friends li:nth-child(6n+6), .dl > li:nth-child(6n+6), .prayer__list > li:nth-child(6n+6) { --c: #f0569a; }
 
-.grid > li, .cont-row > li, .home-shorts-row > li, .suggest-list > li, .dl > li, .prayer__list > li, .radio-list > li { --edge: color-mix(in srgb, var(--c) 72%, var(--surface)); }
+.grid > li, .cont-row > li, .home-shorts-row > li, .dl > li, .prayer__list > li, .radio-list > li { --edge: color-mix(in srgb, var(--c) 72%, var(--surface)); }
 /* ---------- الترويسة ---------- */
 .top { background: var(--head); border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
 .top::after { content: ""; position: absolute; inset-inline: 0; top: calc(100% - 1px); height: 14px; pointer-events: none;
@@ -93,8 +93,9 @@ html[data-side="mini"] .side .navlink { padding: 8px 2px; }
 .watch .actions .ibtn { height: 52px; min-width: 54px; padding-inline: 15px; border: 0; border-radius: 20px; background: var(--c); color: #fff; font-weight: 700; box-shadow: 0 4px 0 color-mix(in srgb, var(--c) 76%, #000); }
 .watch .actions .ibtn:active { transform: translateY(3px); box-shadow: none; }
 .watch .actions .ibtn:nth-child(4n+1) { --c: #d02f76; } .watch .actions .ibtn:nth-child(4n+2) { --c: #157f49; } .watch .actions .ibtn:nth-child(4n+3) { --c: #1573b4; } .watch .actions .ibtn:nth-child(4n) { --c: #5a6f83; }
-.suggest-list { gap: 14px; padding-bottom: 6px; }
-.sug { padding: 7px; border-radius: 20px; background: var(--surface); box-shadow: 0 4px 0 var(--edge); }
+.suggest-list { gap: 16px; padding-bottom: 6px; }
+@media (min-width: 1200px) { .suggest { top: calc(var(--top) + 22px); max-height: calc(100dvh - var(--top) - 46px); } }
+/* المقترحات مباشرة على الخلفية بلا بطاقة، وقائمتها تتمرّر داخل طول الشاشة */
 .sug-thumb { border-radius: 15px; overflow: hidden; } .sug-info strong { font-weight: 700; }
 @media (min-width: 1200px) {
   .watch .player { border-radius: 24px; box-shadow: 0 0 0 7px var(--surface), 0 13px 0 var(--line); }

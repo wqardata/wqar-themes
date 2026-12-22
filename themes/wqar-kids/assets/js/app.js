@@ -452,7 +452,7 @@
   var sugList = $("[data-wk-sug]");
   if (sugList) (function () {
     var parse = function (k) { try { return JSON.parse(sugList.getAttribute(k)) || []; } catch (e) { return []; } };
-    var total = Number(sugList.dataset.total) || 8, catN = Number(sugList.dataset.catN) || 2;
+    var total = Number(sugList.dataset.total) || 6, catN = Number(sugList.dataset.catN) || 2;
     var pick = shuffleArr(parse("data-cat")).slice(0, catN);
     shuffleArr(parse("data-all")).some(function (id) { if (pick.indexOf(id) < 0) pick.push(id); return pick.length >= total; });
     if (!pick.length) return;
