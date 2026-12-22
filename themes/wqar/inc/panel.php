@@ -356,7 +356,8 @@ function wqp_render( $cur, $secs, $frame = '' ) {
 		if ( $b[0] === 'editor' ) { wqp_editor_enqueue( $b[1] ); }
 	}
 	$user = wp_get_current_user();
-	$logo = has_custom_logo() ? wp_get_attachment_image_url( (int) get_theme_mod( 'custom_logo' ), 'medium' ) : '';
+	/* أيقونة الموقع أولًا: ملوّنة، أما شعار الترويسة فقد يكون أبيض فلا يظهر على شريط اللوحة الأبيض */
+	$logo = get_site_icon_url( 192 ) ?: ( has_custom_logo() ? wp_get_attachment_image_url( (int) get_theme_mod( 'custom_logo' ), 'medium' ) : '' );
 	$flash = wqp_flash();
 	?><!doctype html>
 <html lang="ar" dir="rtl">
