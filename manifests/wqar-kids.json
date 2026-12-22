@@ -1,0 +1,9 @@
+{
+ "theme": "wqar-kids",
+ "version": "3.9",
+ "package": "https://github.com/wqardata/wqar-themes/releases/download/wqar-kids-v3.9/wqar-kids-3.9.zip",
+ "sha256": "71f47469423bb99d1b1743c572ec179f725ac9fcdb253e99d8a834f94e9d0707",
+ "requires": "6.0",
+ "requires_php": "7.4",
+ "notes": "لوحة تحكم جديدة، والشكل المرح للموقع، وتحديث تلقائي، وصفحة إنقاذ للمدير"
+}
