@@ -8,7 +8,7 @@
 .grid > li:nth-child(6n+5), .cont-row > li:nth-child(6n+5), .home-shorts-row > li:nth-child(6n+5), .chip:nth-child(6n+5), .friends li:nth-child(6n+5), .dl > li:nth-child(6n+5), .prayer__list > li:nth-child(6n+5) { --c: #8a5cf0; }
 .grid > li:nth-child(6n+6), .cont-row > li:nth-child(6n+6), .home-shorts-row > li:nth-child(6n+6), .chip:nth-child(6n+6), .friends li:nth-child(6n+6), .dl > li:nth-child(6n+6), .prayer__list > li:nth-child(6n+6) { --c: #f0569a; }
 
-.grid > li, .cont-row > li, .home-shorts-row > li, .dl > li, .prayer__list > li, .radio-list > li { --edge: color-mix(in srgb, var(--c) 72%, var(--surface)); }
+.grid > li, .cont-row > li, .home-shorts-row > li, .dl > li, .prayer__list > li { --edge: color-mix(in srgb, var(--c) 72%, var(--surface)); }
 /* ---------- الترويسة ---------- */
 /* السماء طبقة في أعلى الصفحة خلف الترويسة والتبويبات: غيوم في الفاتح، ونجوم وغيوم خافتة في الداكن (--sky و--sky-art من inc/look.php)، وتصعد مع الصفحة. */
 body { background: none; }
@@ -140,10 +140,11 @@ html[data-side="mini"] .side .navlink { padding: 8px 2px; }
 .radio-glass::before, .radio-glass::after { display: none; }
 .radio-glass-h { font-size: 1.3rem; color: var(--ink); }
 .radio-list { display: grid; gap: 14px; padding: 2px 2px 10px; margin-inline-end: -14px; padding-inline-end: 14px; } /* شريط التمرير في الهامش، بعيدًا عن المربعات */
-.radio-item { min-height: 66px; border: 0; border-radius: 22px; background: var(--surface); color: var(--ink); font-weight: 600; box-shadow: 0 4px 0 var(--edge); }
-.radio-item.on { background: color-mix(in srgb, var(--c) 24%, var(--surface)); }
+/* كل نشيد بلونه (ألوان القائمة في الشكل السابق)، بلا ظل */
+.radio-item { min-height: 66px; border: 2px solid transparent; border-radius: 22px; background: color-mix(in srgb, var(--c) 26%, var(--surface)); color: var(--ink); font-weight: 600; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.radio-item.on { border-color: var(--c); background: color-mix(in srgb, var(--c) 42%, var(--surface)); box-shadow: none; }
 .radio-t { white-space: normal; font-size: 1rem; }
-.radio-n { width: 44px; height: 44px; border-radius: 15px; background: var(--c); color: #12304d; font-weight: 700; }
+.radio-n { width: 44px; height: 44px; border-radius: 15px; background: var(--c); color: #12304d; font-weight: 700; box-shadow: none; text-shadow: none; }
 @media (min-width: 1000px) { .radio-list { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 899.98px) { /* الجوال: الزمن فوق شريط التقدم، وعمود الصوت يفتح لأعلى */
   .radio-bar { display: grid; grid-template: "play time vol" auto "play range vol" auto / auto minmax(0, 1fr) auto; column-gap: 12px; row-gap: 0; align-items: center; }
