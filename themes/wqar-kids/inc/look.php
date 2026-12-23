@@ -51,16 +51,17 @@ function wk_look_sky(string $mode): string {
     $rgb = array_map('hexdec', str_split(substr(wk_look_head('light'), 1), 2));
     return vsprintf('#%02x%02x%02x', array_map(fn($v) => (int) round($v * 0.4 + 255 * 0.6), $rgb));
 }
-/** رسمة السماء (SVG داخل التنسيق، بلا ملف إضافي): غيوم أو نجوم تتكرر بعرض الشاشة. */
+/** رسمة السماء (SVG داخل التنسيق، بلا ملف إضافي): غيوم، ومعها نجوم في الداكن، تتكرر بعرض الشاشة. */
 function wk_look_sky_art(string $mode): string {
+    $in = '';
     if ($mode === 'dark') {
-        $in = '';
         foreach ([[40, 20, 1.3], [96, 78, 1.1], [150, 44, 1.7], [214, 88, 1.2], [262, 14, 1.2], [318, 66, 1.6], [376, 34, 1.1], [430, 82, 1.4], [492, 22, 1.7], [548, 60, 1.1], [604, 90, 1.3], [652, 36, 1.2]] as $i => [$x, $y, $r])
             $in .= "<circle cx='$x' cy='$y' r='$r' fill='" . ($i % 3 === 2 ? '#ffe9a8' : '#fff') . "'/>";
-    } else {
-        $in = '';
-        foreach ([[70, 88, 1, .95], [300, 92, .8, .8], [500, 86, 1.15, .95]] as [$x, $y, $k, $o])
-            $in .= "<g transform='translate($x $y) scale($k)' fill='#fff' opacity='$o'><circle r='13'/><circle cx='21' cy='-8' r='20'/><circle cx='44' cy='-1' r='14'/><rect x='-8' y='-1' width='58' height='14' rx='7'/></g>";
+    }
+    // الغيوم في الوضعين: بيضاء نهارًا، وخافتة ليلًا فوق النجوم.
+    foreach ([[70, 88, 1, .95], [300, 92, .8, .8], [500, 86, 1.15, .95]] as [$x, $y, $k, $o]) {
+        $o = $mode === 'dark' ? round($o * .2, 2) : $o;
+        $in .= "<g transform='translate($x $y) scale($k)' fill='#fff' opacity='$o'><circle r='13'/><circle cx='21' cy='-8' r='20'/><circle cx='44' cy='-1' r='14'/><rect x='-8' y='-1' width='58' height='14' rx='7'/></g>";
     }
     return 'url("data:image/svg+xml,' . rawurlencode("<svg xmlns='http://www.w3.org/2000/svg' width='680' height='104'>$in</svg>") . '")';
 }

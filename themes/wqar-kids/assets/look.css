@@ -10,7 +10,7 @@
 
 .grid > li, .cont-row > li, .home-shorts-row > li, .dl > li, .prayer__list > li, .radio-list > li { --edge: color-mix(in srgb, var(--c) 72%, var(--surface)); }
 /* ---------- الترويسة ---------- */
-/* السماء طبقة في أعلى الصفحة خلف الترويسة والتبويبات: غيوم في الفاتح ونجوم في الداكن (--sky و--sky-art من inc/look.php)، وتصعد مع الصفحة. */
+/* السماء طبقة في أعلى الصفحة خلف الترويسة والتبويبات: غيوم في الفاتح، ونجوم وغيوم خافتة في الداكن (--sky و--sky-art من inc/look.php)، وتصعد مع الصفحة. */
 body { background: none; }
 body::before { content: ""; position: absolute; z-index: -1; inset: 0 0 auto; height: calc(var(--top) + var(--sky-h, 78px)); pointer-events: none;
   background: var(--sky-art) 0 var(--wkl-bar, 0px) / 680px 104px repeat-x, linear-gradient(var(--sky), color-mix(in srgb, var(--sky) 55%, var(--bg)) 55%, var(--bg)); }
