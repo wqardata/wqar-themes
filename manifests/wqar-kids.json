@@ -1,9 +1,9 @@
 {
  "theme": "wqar-kids",
- "version": "4.0",
- "package": "https://github.com/wqardata/wqar-themes/releases/download/wqar-kids-v4.0/wqar-kids-4.0.zip",
- "sha256": "a7afbda7ec34176d62a30624b4e5b39992a6255a0054b1e43510e036a2f6a063",
+ "version": "4.1",
+ "package": "https://github.com/wqardata/wqar-themes/releases/download/wqar-kids-v4.1/wqar-kids-4.1.zip",
+ "sha256": "d77fdfd203f38f1c74e36f2d677f070fc6404c198025fa1146371a8ee77f2033",
  "requires": "6.0",
  "requires_php": "7.4",
- "notes": "ترويسة السماء بغيوم ونجوم، وتبويبات زجاجية، وأناشيد ملوّنة تتبدّل بلا إعادة تحميل، وتحسين مشغّل الأناشيد في الجوال، وصف «مجموعاتي»"
+ "notes": "مستطيلات أناشيد زجاجية وزر صوت أوضح"
 }
