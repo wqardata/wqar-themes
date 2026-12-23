@@ -1,9 +1,9 @@
 {
  "theme": "wqar",
- "version": "2.5",
- "package": "https://github.com/wqardata/wqar-themes/releases/download/wqar-v2.5/wqar-2.5.zip",
- "sha256": "fe03a769ea93257b22eca3be50f2743787e1941175e11fed2c8bc7668fcdd0cd",
+ "version": "2.6",
+ "package": "https://github.com/wqardata/wqar-themes/releases/download/wqar-v2.6/wqar-2.6.zip",
+ "sha256": "04eab77d443ab6016ac258dc9839a032806ef07ae3b4ab0491b2c4dbdf76a7c3",
  "requires": "6.0",
  "requires_php": "7.4",
- "notes": "إظهار صورة الموقع بجانب اسمه في لوحة التحكم"
+ "notes": "قسم «إعدادات ووردبريس» في لوحة الموقع: اللغة والوقت والروابط ومحركات البحث والتعليقات"
 }
