@@ -1,9 +1,9 @@
 {
  "theme": "wqar-kids",
- "version": "4.3",
- "package": "https://github.com/wqardata/wqar-themes/releases/download/wqar-kids-v4.3/wqar-kids-4.3.zip",
- "sha256": "63ea77258d7ea895da6b5ee7bdc91577d9a51178d429ea1345701c7b29e1e69d",
+ "version": "4.4",
+ "package": "https://github.com/wqardata/wqar-themes/releases/download/wqar-kids-v4.4/wqar-kids-4.4.zip",
+ "sha256": "b7f3c02b4990e3460ea8d9ed7c545061c6c082da1a5de61cf8f8e76f0684b877",
  "requires": "6.0",
  "requires_php": "7.4",
- "notes": "مجموعاتي كقوائم التشغيل، بلا دوائر في الرئيسية، وزر فحص التحديث في الأعلى"
+ "notes": "ألوان ناعمة متنوعة للمجموعات، وحافة أخف للأغلفة"
 }
