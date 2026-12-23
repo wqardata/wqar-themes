@@ -99,18 +99,5 @@ function wk_tab_icon(string $id, string $label): string {
     return $rest[abs(crc32($label)) % count($rest)];
 }
 
-/** صف «مجموعاتي»: صور أكبر المجموعات، يفتح كلٌّ منها حلقاته. */
-function wk_friends_row(): void {
-    $title = (string) wk_setting('site', 'friendsTitle', 'مجموعاتي');
-    $terms = get_terms(['taxonomy' => 'wk_series', 'hide_empty' => true, 'orderby' => 'count', 'order' => 'DESC', 'number' => 19]);
-    if (!$terms || is_wp_error($terms)) return;
-    $terms = array_slice(array_filter($terms, fn($t) => trim($t->name) !== 'غير محدد'), 0, 18);
-    if (count($terms) < 3) return;
-    echo '<section class="friends" aria-label="' . esc_attr($title ?: 'المجموعات') . '">';
-    echo '<div class="row-head">' . ($title !== '' ? '<h2 class="row-title"><span>' . esc_html($title) . '</span></h2>' : '<span></span>') . '<a class="friends-all" href="' . esc_url(wk_page_url('series')) . '">كل المجموعات</a></div><ul>';
-    foreach ($terms as $t) echo '<li><a href="' . esc_url(get_term_link($t)) . '">' . wk_s_avatar($t, 88) . '<span class="friend-name">' . esc_html($t->name) . '</span></a></li>';
-    echo '</ul></section>';
-}
-
 /** علامة على <html> تدل على الشكل العامل (لتنسيق إضافي أو للتشخيص). */
 add_filter('language_attributes', fn($a) => !is_admin() && wk_look() === 'play' ? $a . ' data-look="play"' : $a);

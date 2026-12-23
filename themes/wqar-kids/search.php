@@ -13,7 +13,7 @@ $catHits = array_values(array_filter($terms, fn($t) => $t->taxonomy === 'wk_cate
         <nav class="search-cats" aria-label="تصنيفات مطابقة"><?php foreach ($catHits as $t) printf('<a class="chip" href="%s">%s</a>', esc_url(get_term_link($t)), esc_html($t->name)); ?></nav>
     <?php endif; ?>
     <?php if ($seriesHits) : ?>
-        <ul class="grid"><?php foreach ($seriesHits as $k => $t) wk_series_card($t, $k); ?></ul>
+        <ul class="<?php echo wk_series_grid(); ?>"><?php foreach ($seriesHits as $k => $t) wk_series_card($t, $k); ?></ul>
     <?php endif; ?>
     <?php if (have_posts()) : ?>
         <ul class="grid"><?php $i = 0; while (have_posts()) { the_post(); wk_card(wk_video(), '', $i++); } ?></ul>

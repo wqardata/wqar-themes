@@ -1,12 +1,12 @@
 /* الشكل المرح: يُحمّل بعد site.css وplayer.css حين يكون «شكل الموقع» = الشكل المرح (inc/look.php).
    الألوان --bg/--accent… من النموذج المختار، و--sky السماء خلف الترويسة، و--head لون غامق للبطاقات، و--two اللون الثاني، و--c لون العنصر حسب ترتيبه. */
 :root { --top: calc(68px + var(--wkl-bar, 0px)); --c: #1e9be8; }
-.grid > li:nth-child(6n+1), .cont-row > li:nth-child(6n+1), .home-shorts-row > li:nth-child(6n+1), .chip:nth-child(6n+1), .friends li:nth-child(6n+1), .dl > li:nth-child(6n+1), .prayer__list > li:nth-child(6n+1) { --c: #ff7a59; }
-.grid > li:nth-child(6n+2), .cont-row > li:nth-child(6n+2), .home-shorts-row > li:nth-child(6n+2), .chip:nth-child(6n+2), .friends li:nth-child(6n+2), .dl > li:nth-child(6n+2), .prayer__list > li:nth-child(6n+2) { --c: #ffb400; }
-.grid > li:nth-child(6n+3), .cont-row > li:nth-child(6n+3), .home-shorts-row > li:nth-child(6n+3), .chip:nth-child(6n+3), .friends li:nth-child(6n+3), .dl > li:nth-child(6n+3), .prayer__list > li:nth-child(6n+3) { --c: #27b36a; }
-.grid > li:nth-child(6n+4), .cont-row > li:nth-child(6n+4), .home-shorts-row > li:nth-child(6n+4), .chip:nth-child(6n+4), .friends li:nth-child(6n+4), .dl > li:nth-child(6n+4), .prayer__list > li:nth-child(6n+4) { --c: #1e9be8; }
-.grid > li:nth-child(6n+5), .cont-row > li:nth-child(6n+5), .home-shorts-row > li:nth-child(6n+5), .chip:nth-child(6n+5), .friends li:nth-child(6n+5), .dl > li:nth-child(6n+5), .prayer__list > li:nth-child(6n+5) { --c: #8a5cf0; }
-.grid > li:nth-child(6n+6), .cont-row > li:nth-child(6n+6), .home-shorts-row > li:nth-child(6n+6), .chip:nth-child(6n+6), .friends li:nth-child(6n+6), .dl > li:nth-child(6n+6), .prayer__list > li:nth-child(6n+6) { --c: #f0569a; }
+.grid > li:nth-child(6n+1), .cont-row > li:nth-child(6n+1), .home-shorts-row > li:nth-child(6n+1), .chip:nth-child(6n+1), .dl > li:nth-child(6n+1), .prayer__list > li:nth-child(6n+1) { --c: #ff7a59; }
+.grid > li:nth-child(6n+2), .cont-row > li:nth-child(6n+2), .home-shorts-row > li:nth-child(6n+2), .chip:nth-child(6n+2), .dl > li:nth-child(6n+2), .prayer__list > li:nth-child(6n+2) { --c: #ffb400; }
+.grid > li:nth-child(6n+3), .cont-row > li:nth-child(6n+3), .home-shorts-row > li:nth-child(6n+3), .chip:nth-child(6n+3), .dl > li:nth-child(6n+3), .prayer__list > li:nth-child(6n+3) { --c: #27b36a; }
+.grid > li:nth-child(6n+4), .cont-row > li:nth-child(6n+4), .home-shorts-row > li:nth-child(6n+4), .chip:nth-child(6n+4), .dl > li:nth-child(6n+4), .prayer__list > li:nth-child(6n+4) { --c: #1e9be8; }
+.grid > li:nth-child(6n+5), .cont-row > li:nth-child(6n+5), .home-shorts-row > li:nth-child(6n+5), .chip:nth-child(6n+5), .dl > li:nth-child(6n+5), .prayer__list > li:nth-child(6n+5) { --c: #8a5cf0; }
+.grid > li:nth-child(6n+6), .cont-row > li:nth-child(6n+6), .home-shorts-row > li:nth-child(6n+6), .chip:nth-child(6n+6), .dl > li:nth-child(6n+6), .prayer__list > li:nth-child(6n+6) { --c: #f0569a; }
 
 .grid > li, .cont-row > li, .home-shorts-row > li, .dl > li, .prayer__list > li { --edge: color-mix(in srgb, var(--c) 72%, var(--surface)); }
 /* ---------- الترويسة ---------- */
@@ -62,16 +62,6 @@ html[data-side="mini"] .side .navlink { padding: 8px 2px; }
 .chip.on { border-color: color-mix(in srgb, var(--two) 80%, transparent); background: linear-gradient(color-mix(in srgb, #fff 34%, transparent), transparent 60%), color-mix(in srgb, var(--two) 80%, transparent); color: var(--two-ink); font-weight: 700; }
 
 /* ---------- صف المجموعات ---------- */
-.friends { margin-bottom: 24px; }
-.friends-all { color: var(--accent); font-size: .9rem; font-weight: 600; white-space: nowrap; }
-.friends ul { scroll-padding-inline: 16px; display: flex; gap: 16px; overflow-x: auto; padding: 2px 16px 6px; scroll-snap-type: x proximity; scrollbar-width: none; -ms-overflow-style: none; }
-@media (min-width: 600px) { .friends ul { padding-inline: 2px; } }
-.friends ul::-webkit-scrollbar { display: none; }
-.friends li { flex: 0 0 92px; scroll-snap-align: start; }
-.friends li a { display: grid; justify-items: center; gap: 8px; text-align: center; font-size: .86rem; font-weight: 600; line-height: 1.35; }
-.friends .s-avatar { border: 3px solid var(--surface); box-shadow: 0 0 0 4px var(--c); margin: 4px; box-sizing: border-box; transition: transform .15s ease; }
-.friends a:hover .s-avatar { transform: scale(1.06); }
-.friend-name { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; max-width: 100%; }
 
 /* ---------- البطاقات ---------- */
 .grid { gap: 24px 20px; }
@@ -84,12 +74,43 @@ html[data-side="mini"] .side .navlink { padding: 8px 2px; }
   background: rgba(255, 255, 255, .94) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 4l14 8-14 8z' fill='%2312304d' stroke='%2312304d' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E") 56% 50% / 21px no-repeat; transition: transform .15s ease; }
 .card:hover .thumb::after { transform: scale(1.12); }
 .dur { border-radius: 999px; padding: 2px 10px; }
-/* المجموعة */
-.card--pl { text-align: center; }
-.card--pl .pl { margin: 0; padding: 0; } .card--pl .pl::before, .card--pl .pl::after { display: none; }
-.card--pl .pl-hover, .card--pl .pl-link { display: none; }
-.pl-count { inset: auto auto 8px 8px; width: auto; flex-direction: row; gap: 6px; padding: 4px 13px; border-radius: 999px; background: var(--two); color: var(--two-ink); }
-.pl-count strong { font-size: 1rem; font-weight: 700; } .pl-count svg { width: 17px; height: 17px; }
+/* المجموعات: رزم ملوّنة (قوائم تشغيل) لا تشبه بطاقات الفيديو */
+.decks, .plist { --c: var(--accent); }
+.decks { display: grid; grid-template-columns: 1fr; gap: 34px 30px; padding: 12px 22px 24px; }
+@media (min-width: 600px) { .decks { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-inline: 12px; } }
+@media (min-width: 1100px) { .decks { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.deck { display: grid; justify-items: start; text-align: start; border-radius: 24px; }
+.deck__cover { position: relative; display: block; width: 100%; }
+.deck__cover > i { position: absolute; inset: 0; border-radius: 24px; background: var(--c); transform: rotate(-3.2deg); transition: transform .2s ease; }
+.deck__cover > i + i { background: color-mix(in srgb, var(--c) 48%, var(--surface)); transform: rotate(2.6deg); }
+.deck__cover .thumb { display: block; overflow: hidden; border: 4px solid var(--surface); border-radius: 24px; }
+.deck:hover .deck__cover > i { transform: rotate(-5.4deg); } .deck:hover .deck__cover > i + i { transform: rotate(4.6deg); }
+.deck__n { position: absolute; bottom: 10px; inset-inline-start: 10px; padding: 2px 13px; border-radius: 999px; background: rgba(9, 26, 54, .64); color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, .65); font-size: .88rem; font-weight: 700; line-height: 1.6; white-space: nowrap; }
+.deck__t { inset-inline: auto 10px; }
+.deck h3 { margin: 16px 0 0; font-size: 1.22rem; font-weight: 700; line-height: 1.4; }
+@media (max-width: 599.98px) {
+  .decks { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 20px; padding-inline: 16px; }
+  .deck__cover > i, .deck__cover .thumb { border-radius: 18px; } .deck__cover .thumb { border-width: 3px; }
+  .decks .deck__n { bottom: 5px; inset-inline-start: 5px; padding: 0 7px; font-size: .72rem; } .decks .deck__t { inset-inline: auto 5px; }
+  .deck h3 { margin-top: 13px; font-size: 1rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+}
+@media (max-width: 359.98px) { .decks .deck__n { padding: 0 5px; font-size: .64rem; } }
+/* داخل المجموعة: الغلاف وزر البدء، ثم الحلقات بأرقامها */
+.plist { display: grid; gap: 20px; padding: 8px 16px 24px; }
+.plist__head { display: grid; gap: 18px; padding: 26px 24px 22px; border-radius: 30px; background: color-mix(in srgb, var(--c) 24%, var(--surface)); }
+.plist__info { display: grid; justify-items: start; gap: 6px; }
+.plist__info h1 { font-size: 1.6rem; font-weight: 700; line-height: 1.35; }
+.plist__go { display: inline-flex; align-items: center; justify-content: center; gap: 9px; margin-top: 8px; }
+.eps { list-style: none; margin: 0; padding: 0; counter-reset: ep; display: grid; gap: 6px; align-content: start; }
+.ep { display: grid; grid-template-columns: 34px 132px minmax(0, 1fr); align-items: center; gap: 12px; padding: 7px 8px; border-radius: 22px; }
+.ep:hover, .ep:focus-visible { background: color-mix(in srgb, var(--c) 20%, var(--surface)); }
+.ep__n { counter-increment: ep; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 12px; background: color-mix(in srgb, var(--c) 34%, var(--surface)); font-weight: 700; font-size: .95rem; }
+.ep__n::before { content: counter(ep); }
+.ep .thumb { display: block; border-radius: 16px; overflow: hidden; }
+.ep__text { display: grid; gap: 4px; min-width: 0; }
+.ep__text strong { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-weight: 600; line-height: 1.5; }
+@media (min-width: 600px) { .plist { padding-inline: 2px; } .plist__head { grid-template-columns: 240px minmax(0, 1fr); align-items: center; gap: 26px; padding: 28px; } .ep { grid-template-columns: 38px 176px minmax(0, 1fr); gap: 16px; } }
+@media (min-width: 1100px) { .plist { grid-template-columns: 300px minmax(0, 1fr); align-items: start; gap: 26px; } .plist__head { position: sticky; top: calc(var(--top) + 14px); grid-template-columns: 1fr; padding: 28px 26px 26px; } .plist__go { width: 100%; } .plist__info { justify-items: stretch; } }
 
 /* ---------- المشاهدة ---------- */
 .watch article > h1 { font-size: 1.5rem; }
@@ -166,10 +187,9 @@ html[data-side="mini"] .side .navlink { padding: 8px 2px; }
 .dl .btn { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 4px; }
 .dl__item img { border-radius: 14px; }
 .empty-state { text-align: center; padding: 60px 20px; }
-@media (prefers-reduced-motion: reduce) { .card:hover .thumb::after, .friends a:hover .s-avatar { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .card:hover .thumb::after { transform: none; } }
 @media (max-width: 599.98px) {
   .grid, .prayer, .dl, .lead, .prose { padding-inline: 14px; }
   .home-mthumb .grid .thumb, .home-mthumb .cont-row .thumb { border-radius: max(var(--m-radius, 0px), 18px); }
   .dl__item { grid-template-columns: 96px minmax(0, 1fr) auto; gap: 10px; }
-  .friends li { flex-basis: 84px; } .friends .s-avatar { width: 76px !important; height: 76px !important; }
 }

@@ -9,7 +9,7 @@ $series = $ids ? get_terms(['taxonomy' => 'wk_series', 'hide_empty' => true, 'ob
     <h1 class="page-title"><?php echo esc_html($term->name); ?></h1>
     <?php if ($term->description) echo '<p class="lead">' . esc_html($term->description) . '</p>'; ?>
     <?php if ($series && !is_wp_error($series)) : ?>
-        <section><h2 class="page-title">مجموعات في هذا التصنيف</h2><ul class="grid"><?php foreach ($series as $k => $t) wk_series_card($t, $k); ?></ul></section>
+        <section><h2 class="page-title">مجموعات في هذا التصنيف</h2><ul class="<?php echo wk_series_grid(); ?>"><?php foreach ($series as $k => $t) wk_series_card($t, $k); ?></ul></section>
     <?php endif; ?>
     <?php if (have_posts()) : ?>
         <ul class="grid"><?php $i = 0; while (have_posts()) { the_post(); wk_card(wk_video(), '', $i++); } ?></ul>

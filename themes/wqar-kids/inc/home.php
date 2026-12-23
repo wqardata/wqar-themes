@@ -25,8 +25,31 @@ function wk_series_stats(): array {
     return $cache;
 }
 
+/** «30 حلقة» بصيغة العدد الصحيحة. */
+function wk_eps_label(int $n): string {
+    if ($n === 1) return 'حلقة واحدة';
+    if ($n === 2) return 'حلقتان';
+    $r = $n % 100;
+    return wk_ar($n) . ($r >= 3 && $r <= 10 ? ' حلقات' : ' حلقة');
+}
+/** غلاف المجموعة فوق رزمة أوراق ملوّنة: عليه عدد الحلقات يمينًا والمدة يسارًا (الشكل المرح). */
+function wk_deck_cover(WP_Term $t, int $i, int $count, int $total): string {
+    $time = wk_setting('display', 'seriesShowDuration', true) ? wk_clock($total) : '';
+    $img = wk_term_cover($t);
+    return '<span class="deck__cover"><i aria-hidden="true"></i><i aria-hidden="true"></i><span class="thumb" style="--h:' . ($i * 47) % 360 . '">'
+        . ($img ? '<img src="' . esc_url($img) . '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display=\'none\'">' : '<span class="series-letter" aria-hidden="true">' . esc_html(mb_substr($t->name, 0, 1)) . '</span>')
+        . '<span class="deck__n">' . esc_html(wk_eps_label($count)) . '</span>' . ($time !== '' ? '<span class="deck__n deck__t">' . esc_html($time) . '</span>' : '')
+        . '</span></span>';
+}
+/** صنف شبكة المجموعات: رزم في الشكل المرح، والشبكة المعتادة في الشكل السابق. */
+function wk_series_grid(): string { return wk_look() === 'play' ? 'decks' : 'grid'; }
+
 function wk_series_card(WP_Term $t, int $i = 0): void {
     $st = wk_series_stats()[$t->term_id] ?? ['count' => $t->count, 'total' => 0];
+    if (wk_look() === 'play') {
+        echo '<li><a href="' . esc_url(get_term_link($t)) . '" class="deck">' . wk_deck_cover($t, $i, (int) $st['count'], (int) $st['total']) . '<h3>' . esc_html($t->name) . '</h3></a></li>';
+        return;
+    }
     $img = wk_term_cover($t);
     $meta = sprintf('مجموعة • %s حلقة', wk_ar($st['count']));
     if (wk_setting('display', 'seriesShowDuration', true) && $st['total'] > 0) $meta .= ' • ' . wk_clock($st['total']);

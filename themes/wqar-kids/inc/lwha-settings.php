@@ -11,7 +11,7 @@ function wk_setting_pages(): array {
     $all = fn(string $sec) => array_map(fn($k) => $sec . '.' . $k, array_keys(wk_defaults()[$sec]));
     return $p = [
         'identity' => ['site.description'],
-        'colors'   => ['site.look', 'site.palette', 'site.friends', 'site.friendsTitle', 'site.colors', 'site.brandFont', 'site.brandColor', 'site.brandColorDark'],
+        'colors'   => ['site.look', 'site.palette', 'site.colors', 'site.brandFont', 'site.brandColor', 'site.brandColorDark'],
         'header'   => ['site.logoHeight', 'site.showName', 'site.brandSize', 'site.noticeCount', 'site.moreShow', 'site.nav', 'site.navMore'],
         'home'     => $all('display'),
         'splash'   => ['site.splash', 'site.splashCfg'],
@@ -178,8 +178,6 @@ function wk_page_colors(array $s): void {
     wkl_card('look', 'شكل الموقع', 'يتغيّر الشكل فقط، ويمكنك الرجوع إلى الشكل السابق متى شئت. ألوانك المحفوظة لا تُمسح.');
     wkl_select("{$n}[look]", $v['look'], 'الشكل', ['play' => 'الشكل المرح', 'classic' => 'الشكل السابق']);
     wkl_select("{$n}[palette]", $v['palette'], 'ألوان الشكل المرح', wk_palette_names());
-    wkl_check("{$n}[friends]", !empty($v['friends']), 'إظهار صف صور المجموعات في الرئيسية', 'يظهر في الشكل المرح.');
-    wkl_text("{$n}[friendsTitle]", $v['friendsTitle'], 'عنوان صف المجموعات', 'text', 'فارغ = بلا عنوان');
     wkl_card_end();
     wkl_card('accent', 'اللون المميّز', 'يعمل مع الشكل السابق، ومع الشكل المرح حين تختار «ألواني».');
     wkl_color("{$n}[colors][light][accent]", $v['colors']['light']['accent'] ?? '', 'الوضع الفاتح', '#087a68');

@@ -233,7 +233,12 @@
     });
   }
   // صفحة المجموعة بالترتيب العشوائي: خلط جديد في كل زيارة حتى لو كانت الصفحة مخزّنة.
-  $$("ul[data-wk-shuffle-list]").forEach(function (ul) { shuffleArr($$(":scope > li", ul)).forEach(function (li) { ul.appendChild(li); }); });
+  $$("[data-wk-shuffle-list]").forEach(function (ul) {
+    shuffleArr($$(":scope > li", ul)).forEach(function (li) { ul.appendChild(li); });
+    // «ابدأ المشاهدة» يفتح الأولى كما تظهر بعد الخلط.
+    var go = $$("[data-wk-first]")[0], first = $$("a", ul)[0];
+    if (go && first) go.href = first.href;
+  });
   // المقاطع القصيرة يخلطها الخادم دائمًا (أيًّا كان إعداد الترتيب)، فيخلطها المتصفح دائمًا كذلك.
   $$(".home-shorts-row").forEach(function (ul) { shuffleArr($$(":scope > li", ul)).forEach(function (li) { ul.appendChild(li); }); });
 
