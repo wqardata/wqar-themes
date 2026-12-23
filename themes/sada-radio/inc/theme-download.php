@@ -102,14 +102,15 @@ function sada_td_snapshot() {
 	if ( ! $info['files'] ) { return ''; }
 	$sig  = sada_td_signature( $info );
 	$act  = (string) get_option( 'sada_td_active_file', '' );
-	if ( $sig === (string) get_option( 'sada_td_last_sig', '' ) && $act !== '' && file_exists( sada_td_dir() . '/' . $act ) ) { return ''; }
 	/* بعد استعادة: الملفات الحالية هي النسخة المستعادة نفسها، فنسجّل بصمتها بلا نسخة مكررة */
 	$res = (string) get_option( 'sada_td_restored', '' );
 	if ( $res !== '' && $res === $act && file_exists( sada_td_dir() . '/' . $act ) ) {
 		update_option( 'sada_td_last_sig', $sig, false );
 		delete_option( 'sada_td_restored' );
+		sada_td_prune(); /* الرجوع من نسخة معطّلة يضيف نسخة رابعة قبل أن يعمل هذا الملف */
 		return '';
 	}
+	if ( $sig === (string) get_option( 'sada_td_last_sig', '' ) && $act !== '' && file_exists( sada_td_dir() . '/' . $act ) ) { return ''; }
 	$dir = sada_td_prepare_dir();
 	if ( ! $dir ) { return ''; }
 	$ver  = preg_replace( '/[^0-9A-Za-z.]/', '', (string) wp_get_theme( get_template() )->get( 'Version' ) );

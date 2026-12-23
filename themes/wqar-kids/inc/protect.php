@@ -9,6 +9,7 @@ add_action('template_redirect', function () {
     wp_safe_redirect(home_url('/'));
     exit;
 }, 1);
+add_filter('the_author', fn($name) => is_feed() ? get_bloginfo('name') : $name, 20); // وخلاصة RSS باسم الموقع
 add_filter('oembed_response_data', function ($d) {
     if (is_array($d)) unset($d['author_name'], $d['author_url']);
     return $d;
