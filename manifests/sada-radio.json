@@ -1,9 +1,9 @@
 {
  "theme": "sada-radio",
- "version": "2.6",
- "package": "https://github.com/wqardata/wqar-themes/releases/download/sada-radio-v2.6/sada-radio-2.6.zip",
- "sha256": "0c50543f2050bab79378673df08ee17dd1e6e10bc34c17e3a4ef432e24fcc2cb",
+ "version": "2.7",
+ "package": "https://github.com/wqardata/wqar-themes/releases/download/sada-radio-v2.7/sada-radio-2.7.zip",
+ "sha256": "4d78bdf74b0de039317b79589b6deb3260700d7749624f1f741997691cbbca57",
  "requires": "5.8",
  "requires_php": "7.4",
- "notes": "إظهار صورة الموقع بجانب اسمه في لوحة التحكم"
+ "notes": "قسم «إعدادات ووردبريس» في لوحة الموقع: اللغة والوقت والروابط ومحركات البحث والتعليقات"
 }
