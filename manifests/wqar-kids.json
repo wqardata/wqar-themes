@@ -1,9 +1,9 @@
 {
  "theme": "wqar-kids",
- "version": "4.1",
- "package": "https://github.com/wqardata/wqar-themes/releases/download/wqar-kids-v4.1/wqar-kids-4.1.zip",
- "sha256": "d77fdfd203f38f1c74e36f2d677f070fc6404c198025fa1146371a8ee77f2033",
+ "version": "4.2",
+ "package": "https://github.com/wqardata/wqar-themes/releases/download/wqar-kids-v4.2/wqar-kids-4.2.zip",
+ "sha256": "a4289a8bc3eb78ac5b7685a609456edbda0d116ff7de7d3302b5dcb45540eee0",
  "requires": "6.0",
  "requires_php": "7.4",
- "notes": "مستطيلات أناشيد زجاجية وزر صوت أوضح"
+ "notes": "تحديث فوري بعد النشر، وقسم الموقع في اللوحة باسم الموقع"
 }
