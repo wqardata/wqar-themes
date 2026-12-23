@@ -67,7 +67,7 @@ function wq_requested_backup() {
 const WQ_BACKUP_GONE = 'هذه النسخة لم تعد محفوظة لأن نسخًا أحدث حلّت محلها. هذه القائمة محدّثة، فاختر منها.';
 
 /* ───────── التحديث من GitHub ─────────
- * يفحص الموقع كل ساعة ويثبّت وحده (التثبيت التلقائي أدناه)، ويعرض ووردبريس التحديث أيضًا (Update URI في style.css). المصدر من ملف صغير منشور (manifest): رقم الإصدار، ورابط الحزمة، وبصمتها.
+ * يفحص الموقع فور تنبيهه بعد النشر، وكل ساعة احتياطًا، ويثبّت وحده (التثبيت التلقائي أدناه)، ويعرض ووردبريس التحديث أيضًا (Update URI في style.css). المصدر من ملف صغير منشور (manifest): رقم الإصدار، ورابط الحزمة، وبصمتها.
  * الحزمة تُقبل من مستودعنا وحده، وتُفحص بصمتها ومحتواها قبل أن يمس ووردبريس أي ملف. */
 function wq_repo() { $r = (string) wq_cfg( 'repo' ); return preg_match( '#^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$#', $r ) ? $r : ''; }
 function wq_manifest_url() { return (string) apply_filters( 'wq_manifest_url', wq_repo() === '' ? '' : 'https://raw.githubusercontent.com/' . wq_repo() . '/main/manifests/' . get_template() . '.json' ); }
@@ -157,7 +157,7 @@ add_action( 'init', function () {
 	wq_top_note( wq_theme_version() );
 	if ( ! wp_next_scheduled( 'wq_auto_update' ) ) { wp_schedule_event( time() + 5 * MINUTE_IN_SECONDS, 'hourly', 'wq_auto_update' ); }
 } );
-add_action( 'switch_theme', function () { wp_clear_scheduled_hook( 'wq_auto_update' ); } );
+add_action( 'switch_theme', function () { wp_clear_scheduled_hook( 'wq_auto_update' ); wp_clear_scheduled_hook( 'wq_auto_now' ); } );
 /* تحديث ووردبريس التلقائي العام لا يفحص الموقع بعد التثبيت، فنتولى قالبنا وحدنا */
 add_filter( 'auto_update_theme', function ( $on, $item ) { return isset( $item->theme ) && $item->theme === get_template() ? false : $on; }, 99, 2 );
 
@@ -224,6 +224,22 @@ function wq_auto_run() {
 	WP_Upgrader::release_lock( 'wq_auto' );
 }
 add_action( 'wq_auto_update', 'wq_auto_run' );
+
+/* ───────── التحديث الفوري ─────────
+ * بعد النشر تنبّه أداة النشر الموقع (tools/notify.sh)، فيفحص الآن بدل انتظار موعد الساعة. التنبيه لا يحمل أي معلومة ولا يُؤخذ منه شيء:
+ * مصدر الإصدار وفحوصه هي نفسها أعلاه. ومهما كثرت التنبيهات فلا يُقبل إلا واحد كل ثلاث دقائق. */
+add_action( 'wq_auto_now', 'wq_auto_run' );
+function wq_ping() {
+	nocache_headers();
+	if ( ! isset( $_SERVER['REQUEST_METHOD'] ) || $_SERVER['REQUEST_METHOD'] !== 'POST' ) { wp_send_json( array( 'status' => 'post-only' ), 405 ); }
+	if ( get_transient( 'wq_ping_wait' ) ) { wp_send_json( array( 'status' => 'wait' ) ); }
+	set_transient( 'wq_ping_wait', 1, 3 * MINUTE_IN_SECONDS );
+	if ( ! wp_next_scheduled( 'wq_auto_now' ) ) { wp_schedule_single_event( time() - 1, 'wq_auto_now' ); }
+	spawn_cron(); /* الفحص والتثبيت في الخلفية، فلا ينتظر المرسل ولا يقطعهما انقطاعه */
+	wp_send_json( array( 'status' => 'checking' ) );
+}
+add_action( 'wp_ajax_wq_ping', 'wq_ping' );
+add_action( 'wp_ajax_nopriv_wq_ping', 'wq_ping' );
 
 /* ───────── البريد ───────── */
 function wq_mail_from() { $e = (string) get_option( 'wq_mail_from', '' ); return is_email( $e ) ? $e : (string) wq_cfg( 'mail' ); }

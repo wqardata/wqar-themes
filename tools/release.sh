@@ -15,3 +15,5 @@ rm -f "dist/check-$t.zip"
 [ -n "$ok" ] || { echo "الملف المرفوع لا يطابق، فلم يُعلَن التحديث"; exit 1; }
 mkdir -p manifests; cp "dist/$t.json" manifests/; git add manifests; git commit -qm "Publish $t $v"; git push origin HEAD:main
 echo "نُشر $t $v وتأكدت سلامة ملفه"
+# النشر تم، وتعذّر التنبيه لا يفسده: الموقع يفحص وحده كل ساعة
+bash tools/notify.sh "$t" "$v" || true
