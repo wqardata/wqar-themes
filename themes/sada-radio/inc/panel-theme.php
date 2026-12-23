@@ -131,7 +131,10 @@ function sdp_theme_page() {
 	echo '<section class="sdp-card sdp-ver">';
 	echo '<div class="sdp-ver__now"><p class="sdp-ver__lbl">النسخة العاملة الآن</p><p class="sdp-ver__n" dir="ltr">' . esc_html( $ver ) . '</p>';
 	echo '<p class="sdp-desc">قالب «' . esc_html( $cfg['name'] ) . '»' . ( $when ? ' · ثُبّتت ' . esc_html( wp_date( 'j F Y، H:i', $when ) ) : '' ) . '</p></div>';
-	echo '<a class="sdp-btn sdp-btn--primary" href="' . esc_url( $dl ) . '"><span class="dashicons dashicons-download"></span> تنزيل هذه النسخة</a>';
+	echo '<div style="display:flex;flex-wrap:wrap;gap:10px">';
+	wq_update_button( 'sdp-btn sdp-btn--gold' );
+	echo '<a class="sdp-btn sdp-btn--primary" href="' . esc_url( $dl ) . '"><span class="dashicons dashicons-download"></span> تنزيل هذه النسخة</a></div>';
+	wq_update_box();
 	echo '</section>';
 
 	echo '<section class="sdp-card"><header class="sdp-card__head"><h2>رفع نسخة جديدة</h2>';

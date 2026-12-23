@@ -114,7 +114,7 @@ add_filter( 'upgrader_pre_download', function ( $reply, $package, $upgrader = nu
 	if ( $reply !== false || ! is_string( $package ) || strpos( $package, wq_package_prefix() ) !== 0 ) { return $reply; }
 	$m = wq_manifest();
 	if ( is_wp_error( $m ) || $m['package'] !== $package ) { $m = wq_manifest( true ); }
-	if ( is_wp_error( $m ) || $m['package'] !== $package ) { return new WP_Error( 'wq_old', 'صدر إصدار أحدث أو تغيّرت معلومات التحديث. اضغط «افحص الآن» ثم أعد المحاولة. لم يتغيّر شيء في الموقع.' ); }
+	if ( is_wp_error( $m ) || $m['package'] !== $package ) { return new WP_Error( 'wq_old', 'صدر إصدار أحدث أو تغيّرت معلومات التحديث. اضغط «افحص التحديث» ثم أعد المحاولة. لم يتغيّر شيء في الموقع.' ); }
 	if ( ! function_exists( 'download_url' ) ) { require_once ABSPATH . 'wp-admin/includes/file.php'; }
 	$why = '';
 	for ( $i = 1; $i <= 3; $i++ ) {
@@ -142,11 +142,14 @@ add_action( 'upgrader_process_complete', function ( $u, $extra ) {
 add_action( 'admin_post_wq_check', function () {
 	if ( ! current_user_can( 'update_themes' ) ) { wp_die( 'غير مصرّح', '', array( 'response' => 403 ) ); }
 	check_admin_referer( 'wq_check' );
-	$m = wq_manifest( true );
-	if ( is_wp_error( $m ) ) { wq_back( false, $m->get_error_message() ); }
-	delete_site_transient( 'update_themes' );
-	wp_update_themes();
-	wq_back( true, version_compare( $m['version'], wq_theme_version(), '>' ) ? 'يوجد إصدار جديد: ' . $m['version'] . '.' : 'القالب محدّث: ' . wq_theme_version() . ' هو آخر إصدار.' );
+	$ajax = ! empty( $_POST['ajax'] );
+	$m    = wq_manifest( true );
+	$bad  = is_wp_error( $m );
+	$new  = ! $bad && version_compare( $m['version'], wq_theme_version(), '>' );
+	$msg  = $bad ? $m->get_error_message() : ( $new ? 'يوجد إصدار جديد: ' . $m['version'] . '.' : 'القالب محدّث: ' . wq_theme_version() . ' هو آخر إصدار.' );
+	if ( $ajax ) { nocache_headers(); wp_send_json( array( 'ok' => ! $bad, 'html' => wq_update_state( $new ? '' : $msg, ! $bad ) ) ); }
+	if ( ! $bad ) { delete_site_transient( 'update_themes' ); wp_update_themes(); }
+	wq_back( ! $bad, $msg );
 } );
 
 /* ───────── التثبيت التلقائي ─────────
@@ -279,23 +282,49 @@ add_action( 'admin_post_wq_mail', function () {
 } );
 
 /* ───────── بطاقات صفحة «القالب والنسخ» ───────── */
+/** حال التحديث: المثبّت والجديد وآخر تحديث تلقائي. $msg نتيجة الفحص اليدوي إن جرى الآن */
+function wq_update_state( $msg = '', $ok = true ) {
+	$h = $msg !== '' ? '<p style="padding:10px 14px;border-radius:8px;color:#14303b;background:' . ( $ok ? '#e6f4ea' : '#fdecea' ) . '">' . esc_html( $msg ) . '</p>' : '';
+	$m = wq_manifest_url() === '' ? new WP_Error( 'wq_off', 'لم يُضبط مصدر التحديثات بعد.' ) : get_site_transient( 'wq_manifest' );
+	if ( is_wp_error( $m ) ) { return $h . '<p>' . esc_html( $m->get_error_message() ) . '</p>'; }
+	if ( is_array( $m ) && version_compare( $m['version'], wq_theme_version(), '>' ) ) {
+		$h .= '<p><b>صدر الإصدار ' . esc_html( $m['version'] ) . '.</b> ' . ( version_compare( $m['version'], (string) get_option( 'wq_top_ver', '0' ), '>' ) ? 'سيُثبَّت وحده قريبًا، ويمكنك تثبيته الآن.' : 'لن يُثبَّت تلقائيًا لأن الموقع رجع عنه إلى نسخة أقدم. الإصدار الذي بعده يُثبَّت تلقائيًا.' ) . ' تُحفظ النسخة الحالية قبل التحديث.</p>';
+		if ( $m['notes'] !== '' ) { $h .= '<p style="white-space:pre-line">' . esc_html( $m['notes'] ) . '</p>'; }
+		if ( ! ( defined( 'DISALLOW_FILE_MODS' ) && DISALLOW_FILE_MODS ) ) { $h .= '<p><a class="' . esc_attr( wq_cfg( 'btn' ) ) . '" href="' . esc_url( wp_nonce_url( self_admin_url( 'update.php?action=upgrade-theme&theme=' . rawurlencode( get_template() ) ), 'upgrade-theme_' . get_template() ) ) . '">حدّث الآن</a></p>'; }
+	} elseif ( $msg === '' ) { $h .= '<p>يصل الإصدار الجديد ويُثبَّت وحده، فلا يلزمك شيء.</p>'; }
+	$log = get_option( 'wq_auto_log' );
+	if ( is_array( $log ) && ( $log['ok'] || version_compare( $log['to'], wq_theme_version(), '>' ) ) ) { $h .= '<p>' . ( $log['ok'] ? 'آخر تحديث تلقائي: الإصدار ' : 'لم يُثبَّت الإصدار ' ) . esc_html( $log['to'] ) . '، ' . esc_html( wp_date( 'j F، H:i', (int) $log['time'] ) ) . '. ' . esc_html( $log['msg'] ) . '</p>'; }
+	return $h;
+}
+/** زر الفحص. يعمل في مكانه، وبلا جافاسكربت يعود إلى الصفحة ومعه النتيجة */
+function wq_update_button( $class = '' ) {
+	if ( ! current_user_can( 'update_themes' ) || wq_manifest_url() === '' ) { return; }
+	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" data-wq-check style="margin:0"><input type="hidden" name="action" value="wq_check">' . wp_nonce_field( 'wq_check', '_wpnonce', false, false ) . '<button class="' . esc_attr( $class !== '' ? $class : wq_cfg( 'btn' ) ) . '">افحص التحديث</button></form>'; // phpcs:ignore
+}
+/** نتيجة الفحص وحال التحديث، تحت الزر */
+function wq_update_box() {
+	if ( ! current_user_can( 'update_themes' ) ) { return; }
+	echo '<div data-wq-state role="status" aria-live="polite" style="flex:1 0 100%;min-width:0">' . wq_update_state() . '</div>'; // phpcs:ignore
+	?>
+<script>
+document.addEventListener("submit", function (e) {
+	var f = e.target, box = document.querySelector("[data-wq-state]");
+	if (!f.matches || !f.matches("form[data-wq-check]") || !box || !window.fetch) return;
+	e.preventDefault();
+	var b = f.querySelector("button"), t = b.textContent, d = new FormData(f);
+	if (b.disabled) return;
+	d.append("ajax", "1"); b.disabled = true; b.textContent = "يفحص…";
+	fetch(f.getAttribute("action"), { method: "POST", body: d, credentials: "same-origin" })
+		.then(function (r) { return r.json(); })
+		.then(function (r) { box.innerHTML = r.html; })
+		.catch(function () { box.textContent = "تعذّر الفحص. تأكد من اتصالك، أو أعد فتح الصفحة ثم حاول."; })
+		.then(function () { b.disabled = false; b.textContent = t; });
+});
+</script>
+	<?php
+}
 function wq_cards() {
 	$sec = wq_cfg( 'card' ); $btn = wq_cfg( 'btn' ); $act = esc_url( admin_url( 'admin-post.php' ) );
-	if ( current_user_can( 'update_themes' ) ) {
-		echo '<section class="' . esc_attr( $sec ) . '"><h2>تحديث القالب</h2>';
-		$m = wq_manifest_url() === '' ? new WP_Error( 'wq_off', 'لم يُضبط مصدر التحديثات بعد.' ) : get_site_transient( 'wq_manifest' );
-		$new = is_array( $m ) && version_compare( $m['version'], wq_theme_version(), '>' );
-		if ( is_wp_error( $m ) ) { echo '<p>' . esc_html( $m->get_error_message() ) . '</p>'; }
-		elseif ( $new ) {
-			echo '<p><b>صدر الإصدار ' . esc_html( $m['version'] ) . '.</b> المثبّت الآن ' . esc_html( wq_theme_version() ) . '. ' . ( version_compare( $m['version'], (string) get_option( 'wq_top_ver', '0' ), '>' ) ? 'سيُثبَّت تلقائيًا خلال ساعات، ويمكنك تثبيته الآن.' : 'لن يُثبَّت تلقائيًا لأن الموقع رجع عنه إلى نسخة أقدم. الإصدار الذي بعده يُثبَّت تلقائيًا.' ) . ' تُحفظ النسخة الحالية قبل التحديث.</p>';
-			if ( $m['notes'] !== '' ) { echo '<p style="white-space:pre-line">' . esc_html( $m['notes'] ) . '</p>'; }
-			if ( ! ( defined( 'DISALLOW_FILE_MODS' ) && DISALLOW_FILE_MODS ) ) { echo '<p><a class="' . esc_attr( $btn ) . '" href="' . esc_url( wp_nonce_url( self_admin_url( 'update.php?action=upgrade-theme&theme=' . rawurlencode( get_template() ) ), 'upgrade-theme_' . get_template() ) ) . '">حدّث الآن</a></p>'; }
-		} else { echo '<p>المثبّت ' . esc_html( wq_theme_version() ) . '. يفحص الموقع كل ساعة ويثبّت الإصدار الجديد وحده، فلا يلزمك شيء.</p>'; }
-		$log = get_option( 'wq_auto_log' );
-		if ( is_array( $log ) && ( $log['ok'] || version_compare( $log['to'], wq_theme_version(), '>' ) ) ) { echo '<p>' . ( $log['ok'] ? 'آخر تحديث تلقائي: الإصدار ' : 'لم يُثبَّت الإصدار ' ) . esc_html( $log['to'] ) . '، ' . esc_html( wp_date( 'j F، H:i', (int) $log['time'] ) ) . '. ' . esc_html( $log['msg'] ) . '</p>'; }
-		if ( ! is_wp_error( $m ) ) { echo '<form method="post" action="' . $act . '"><input type="hidden" name="action" value="wq_check">' . wp_nonce_field( 'wq_check', '_wpnonce', false, false ) . '<button class="' . esc_attr( $btn ) . '">افحص الآن</button></form>'; } // phpcs:ignore
-		echo '</section>';
-	}
 	if ( current_user_can( 'manage_options' ) ) {
 		if ( wq_cfg( 'mail_page' ) === '' ) {
 		$u = wp_get_current_user(); $in = 'style="display:block;width:100%;max-width:360px;margin:4px 0 12px;padding:8px"';

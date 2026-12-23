@@ -131,7 +131,10 @@ function rwp_theme_page() {
 	echo '<section class="rwp-card rwp-ver">';
 	echo '<div class="rwp-ver__now"><p class="rwp-ver__lbl">النسخة العاملة الآن</p><p class="rwp-ver__n" dir="ltr">' . esc_html( $ver ) . '</p>';
 	echo '<p class="rwp-desc">قالب «' . esc_html( $cfg['name'] ) . '»' . ( $when ? ' · ثُبّتت ' . esc_html( wp_date( 'j F Y، H:i', $when ) ) : '' ) . '</p></div>';
-	echo '<a class="rwp-btn rwp-btn--primary" href="' . esc_url( $dl ) . '"><span class="dashicons dashicons-download"></span> تنزيل هذه النسخة</a>';
+	echo '<div style="display:flex;flex-wrap:wrap;gap:10px">';
+	wq_update_button( 'rwp-btn rwp-btn--gold' );
+	echo '<a class="rwp-btn rwp-btn--primary" href="' . esc_url( $dl ) . '"><span class="dashicons dashicons-download"></span> تنزيل هذه النسخة</a></div>';
+	wq_update_box();
 	echo '</section>';
 
 	echo '<section class="rwp-card"><header class="rwp-card__head"><h2>رفع نسخة جديدة</h2>';

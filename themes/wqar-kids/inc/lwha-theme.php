@@ -131,7 +131,10 @@ function wkl_theme_page() {
 	echo '<section class="wkl-card wkl-ver">';
 	echo '<div class="wkl-ver__now"><p class="wkl-ver__lbl">النسخة العاملة الآن</p><p class="wkl-ver__n" dir="ltr">' . esc_html( $ver ) . '</p>';
 	echo '<p class="wkl-desc">قالب «' . esc_html( $cfg['name'] ) . '»' . ( $when ? ' · ثُبّتت ' . esc_html( wp_date( 'j F Y، H:i', $when ) ) : '' ) . '</p></div>';
-	echo '<a class="wkl-btn wkl-btn--primary" href="' . esc_url( $dl ) . '"><span class="dashicons dashicons-download"></span> تنزيل هذه النسخة</a>';
+	echo '<div style="display:flex;flex-wrap:wrap;gap:10px">';
+	wq_update_button( 'wkl-btn wkl-btn--gold' );
+	echo '<a class="wkl-btn wkl-btn--primary" href="' . esc_url( $dl ) . '"><span class="dashicons dashicons-download"></span> تنزيل هذه النسخة</a></div>';
+	wq_update_box();
 	echo '</section>';
 
 	echo '<section class="wkl-card"><header class="wkl-card__head"><h2>رفع نسخة جديدة</h2>';

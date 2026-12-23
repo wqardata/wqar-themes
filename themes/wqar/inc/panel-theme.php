@@ -131,7 +131,10 @@ function wqp_theme_page() {
 	echo '<section class="wqp-card wqp-ver">';
 	echo '<div class="wqp-ver__now"><p class="wqp-ver__lbl">النسخة العاملة الآن</p><p class="wqp-ver__n" dir="ltr">' . esc_html( $ver ) . '</p>';
 	echo '<p class="wqp-desc">قالب «' . esc_html( $cfg['name'] ) . '»' . ( $when ? ' · ثُبّتت ' . esc_html( wp_date( 'j F Y، H:i', $when ) ) : '' ) . '</p></div>';
-	echo '<a class="wqp-btn wqp-btn--primary" href="' . esc_url( $dl ) . '"><span class="dashicons dashicons-download"></span> تنزيل هذه النسخة</a>';
+	echo '<div style="display:flex;flex-wrap:wrap;gap:10px">';
+	wq_update_button( 'wqp-btn wqp-btn--gold' );
+	echo '<a class="wqp-btn wqp-btn--primary" href="' . esc_url( $dl ) . '"><span class="dashicons dashicons-download"></span> تنزيل هذه النسخة</a></div>';
+	wq_update_box();
 	echo '</section>';
 
 	echo '<section class="wqp-card"><header class="wqp-card__head"><h2>رفع نسخة جديدة</h2>';

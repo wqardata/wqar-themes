@@ -157,7 +157,7 @@ function sada_td_page() {
 	?>
 	<div class="wrap" dir="rtl">
 		<h1>القالب والنسخ الاحتياطية</h1>
-		<?php wq_flash_html(); wq_cards(); ?>
+		<?php wq_flash_html(); wq_update_button(); wq_update_box(); wq_cards(); ?>
 		<h2>تحميل القالب</h2>
 		<p>حمّل نسخة من القالب كما هي مرفوعة على الموقع الآن، بآخر تحديث تم رفعه، في ملف zip جاهز لإعادة الرفع أو للاحتفاظ بنسخة احتياطية.</p>
 		<table class="widefat striped" style="max-width:520px">
