@@ -1,9 +1,9 @@
 {
  "theme": "rewaq-theme",
- "version": "2.5",
- "package": "https://github.com/wqardata/wqar-themes/releases/download/rewaq-theme-v2.5/rewaq-theme-2.5.zip",
- "sha256": "54267d88a55d4d21b063af42acb0424ebfc200c062d5201e6db00f3c52b1cd9b",
+ "version": "2.6",
+ "package": "https://github.com/wqardata/wqar-themes/releases/download/rewaq-theme-v2.6/rewaq-theme-2.6.zip",
+ "sha256": "c29d5117b7d8fc959744cb0c71850c5d4b4d5fd6cfd179eaf3475be5a3e35ec4",
  "requires": "6.0",
  "requires_php": "7.4",
- "notes": "إظهار صورة الموقع بجانب اسمه في لوحة التحكم"
+ "notes": "قسم «إعدادات ووردبريس» في لوحة الموقع: اللغة والوقت والروابط ومحركات البحث والتعليقات"
 }
