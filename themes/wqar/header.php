@@ -25,9 +25,9 @@
 			} else { ?>
 				<ul>
 					<?php if ($l['releases']) : ?><li><a href="<?php echo esc_url($l['releases']); ?>"<?php echo wqar_hero_btn_attrs($l['releases']); ?>>إصداراتنا</a></li><?php endif; ?>
-					<?php if ($l['edu']) : ?><li><a href="<?php echo esc_url($l['edu']); ?>"<?php echo wqar_hero_btn_attrs($l['edu']); ?>>رواق العلم</a></li><?php endif; ?>
-					<?php if ($l['kids']) : ?><li><a href="<?php echo esc_url($l['kids']); ?>"<?php echo wqar_hero_btn_attrs($l['kids']); ?>>عالم الصغار</a></li><?php endif; ?>
-					<?php if ($l['anasheed']) : ?><li><a href="<?php echo esc_url($l['anasheed']); ?>"<?php echo wqar_hero_btn_attrs($l['anasheed']); ?>>أناشيد</a></li><?php endif; ?>
+					<?php if ($l['edu']) : ?><li><a href="<?php echo esc_url($l['edu']); ?>"<?php echo wqar_hero_btn_attrs($l['edu']); ?>><?php echo esc_html(wqar_pf('edu', 'name')); ?></a></li><?php endif; ?>
+					<?php if ($l['kids']) : ?><li><a href="<?php echo esc_url($l['kids']); ?>"<?php echo wqar_hero_btn_attrs($l['kids']); ?>><?php echo esc_html(wqar_pf('kids', 'name')); ?></a></li><?php endif; ?>
+					<?php if ($l['anasheed']) : ?><li><a href="<?php echo esc_url($l['anasheed']); ?>"<?php echo wqar_hero_btn_attrs($l['anasheed']); ?>><?php echo esc_html(wqar_pf('anasheed', 'name')); ?></a></li><?php endif; ?>
 				</ul>
 			<?php }
 			if (get_theme_mod('wqar_social_header', false)) echo wqar_social_html('header', get_theme_mod('wqar_sc_header_style', 'icons'));

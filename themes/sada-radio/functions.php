@@ -254,8 +254,8 @@ add_action('save_post', 'sada_save_meta');
 /* ---------- خيارات المخصص (Customizer) ---------- */
 function sada_defaults() {
     return [
-        'station'     => ['إذاعة وقار', 'اسم الإذاعة (الشريط العلوي والتذييل)', 'text'],
-        'tag'         => ['إذاعة وقار', 'الوسم فوق العنوان', 'text'],
+        'station'     => ['إذاعة وقار', 'اسم الإذاعة (من اسم الموقع)', 'text'],
+        'tag'         => [wp_specialchars_decode((string) get_option('blogname'), ENT_QUOTES), 'الوسم فوق العنوان', 'text'],
         'hero_pre'    => ['أصواتٌ', 'العنوان الرئيسي: الجزء الأول', 'text'],
         'hero_accent' => ['تحكي', 'العنوان الرئيسي: الكلمة الملونة', 'text'],
         'hero_post'   => ['ما يستحق أن يُسمع', 'العنوان الرئيسي: الجزء الأخير', 'text'],
@@ -271,7 +271,9 @@ function sada_defaults() {
     ];
 }
 
+/* اسم الإذاعة هو «اسم الموقع» نفسه، يُكتب مرة واحدة في اللوحة: الهوية والمشاركة. */
 function sada_opt($key) {
+    if ($key === 'station') return wp_specialchars_decode((string) get_option('blogname'), ENT_QUOTES);
     $d = sada_defaults();
     $default = isset($d[$key]) ? $d[$key][0] : '';
     if ($key === 'email' && $default === '') $default = get_option('admin_email');
@@ -281,6 +283,7 @@ function sada_opt($key) {
 function sada_customize($wp) {
     $wp->add_section('sada', ['title' => 'إعدادات الإذاعة', 'priority' => 30]);
     foreach (sada_defaults() as $key => $d) {
+        if ($key === 'station') continue; /* من اسم الموقع */
         $cb = ['url' => 'esc_url_raw', 'email' => 'sanitize_email'][$d[2]] ?? 'sanitize_text_field';
         $wp->add_setting('sada_' . $key, ['default' => $d[0], 'sanitize_callback' => $cb]);
         if ($key === 'footer') continue; /* نص التذييل صار في «التذييل (الفوتر)» */

@@ -48,7 +48,6 @@ function sdp_panel_types() { return sdp_editor_types(); }
 function sdp_sections() {
 	$t   = sdp_editor_types();
 	$ed  = function ( $pt, $grp ) use ( $t ) { return array( $t[ $pt ]['plural'], $t[ $pt ]['icon'], get_post_type_object( $pt )->cap->edit_posts, $grp, array( array( 'editor', $pt ) ) ); };
-	$top = array( 'sada_station' );
 	return array(
 		'overview' => array( 'نظرة عامة', 'dashboard', 'edit_posts', 'الرئيسية', array() ),
 
@@ -71,12 +70,11 @@ function sdp_sections() {
 		) ),
 		'design'   => array( 'الألوان والخطوط', 'art', 'edit_theme_options', 'المظهر', array( array( 'cz_section', 'sada_colors' ), array( 'cz_section', 'sada_sizes' ) ) ),
 		'chrome'   => array( 'الترويسة والتذييل', 'align-full-width', 'edit_theme_options', 'المظهر', array(
-			array( 'cz_section', 'sada', array( 'only' => $top, 'title' => 'الترويسة' ) ),
 			array( 'cz_section', 'sada_footer_sec' ),
 		) ),
 		'home'     => array( 'الصفحة الرئيسية', 'admin-home', 'edit_theme_options', 'المظهر', array(
 			array( 'cz_section', 'static_front_page', array( 'title' => 'ما تعرضه الصفحة الرئيسية' ) ),
-			array( 'cz_section', 'sada', array( 'skip' => $top, 'title' => 'الواجهة والنصوص والأرقام' ) ),
+			array( 'cz_section', 'sada', array( 'title' => 'الواجهة والنصوص والأرقام' ) ),
 			array( 'cz_section', 'sada_blocks' ),
 		) ),
 

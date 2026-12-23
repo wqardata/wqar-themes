@@ -26,16 +26,17 @@ function wkl_can(): bool { return current_user_can('edit_posts'); }
  */
 function wk_lwha_sections(): array {
     $m = 'manage_options';
+    $own = trim(wp_specialchars_decode((string) get_option('blogname'), ENT_QUOTES)) ?: 'عالم الصغار'; // مجموعة الموقع الخاصة باسمه المكتوب في اللوحة
     return [
         'overview' => ['نظرة عامة', 'dashboard', 'edit_posts', 'الرئيسية', 'ما ينتظرك، والمشاهدات، وأحدث الفيديوهات.'],
 
-        'studio'   => ['الفيديوهات', 'video-alt3', 'edit_posts', 'عالم الصغار', ''],
-        'series'   => ['المجموعات والتصنيفات', 'playlist-video', 'manage_categories', 'عالم الصغار', 'المجموعة الجديدة تُنشأ وحدها عند كتابة اسمها في «الفيديوهات».'],
-        'radio'    => ['الإذاعة', 'format-audio', $m, 'عالم الصغار', ''],
-        'adhan'    => ['الأذان والمواقيت', 'clock', $m, 'عالم الصغار', ''],
-        'adhkar'   => ['الأذكار', 'book-alt', $m, 'عالم الصغار', ''],
-        'notices'  => ['الإشعارات', 'megaphone', $m, 'عالم الصغار', ''],
-        'reports'  => ['البلاغات', 'flag', $m, 'عالم الصغار', 'ما أبلغ عنه الزوار من صفحات الفيديو.'],
+        'studio'   => ['الفيديوهات', 'video-alt3', 'edit_posts', $own, ''],
+        'series'   => ['المجموعات والتصنيفات', 'playlist-video', 'manage_categories', $own, 'المجموعة الجديدة تُنشأ وحدها عند كتابة اسمها في «الفيديوهات».'],
+        'radio'    => ['الإذاعة', 'format-audio', $m, $own, ''],
+        'adhan'    => ['الأذان والمواقيت', 'clock', $m, $own, ''],
+        'adhkar'   => ['الأذكار', 'book-alt', $m, $own, ''],
+        'notices'  => ['الإشعارات', 'megaphone', $m, $own, ''],
+        'reports'  => ['البلاغات', 'flag', $m, $own, 'ما أبلغ عنه الزوار من صفحات الفيديو.'],
 
         'pages'    => ['صفحات الموقع', 'admin-page', $m, 'المحتوى', 'صفحات الإذاعة والأذكار والمواقيت وغيرها، ومكتبة الصور.'],
 
