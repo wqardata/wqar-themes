@@ -32,6 +32,19 @@ function wk_eps_label(int $n): string {
     $r = $n % 100;
     return wk_ar($n) . ($r >= 3 && $r <= 10 ? ' حلقات' : ' حلقة');
 }
+/** لونا المجموعة (تدرّج ناعم) حسب ترتيبها في «مجموعاتي»، فيبقى لونها نفسه في القائمة وداخلها ولا يتكرر عند جارتها. */
+function wk_deck_tone(int $id): string {
+    static $rank = null;
+    if ($rank === null) {
+        $last = array_map(fn($s) => (int) ($s['last'] ?? 0), wk_series_stats());
+        arsort($last);
+        $rank = array_flip(array_keys($last));
+    }
+    $tones = [['#ff9a86', '#ffcf94'], ['#6cbcf2', '#a6e4ee'], ['#ffc65c', '#ffe69a'], ['#a99af0', '#e0b6f0'], ['#6fd0a0', '#c0e9a4'], ['#f59ac0', '#ffc9b8'], ['#8aa8f5', '#c3cbff'], ['#5cc9c4', '#b0ead0']];
+    [$a, $b] = $tones[($rank[$id] ?? $id) % count($tones)];
+    return "--c:$a;--c2:$b";
+}
+
 /** غلاف المجموعة فوق رزمة أوراق ملوّنة: عليه عدد الحلقات يمينًا والمدة يسارًا (الشكل المرح). */
 function wk_deck_cover(WP_Term $t, int $i, int $count, int $total): string {
     $time = wk_setting('display', 'seriesShowDuration', true) ? wk_clock($total) : '';
@@ -47,7 +60,7 @@ function wk_series_grid(): string { return wk_look() === 'play' ? 'decks' : 'gri
 function wk_series_card(WP_Term $t, int $i = 0): void {
     $st = wk_series_stats()[$t->term_id] ?? ['count' => $t->count, 'total' => 0];
     if (wk_look() === 'play') {
-        echo '<li><a href="' . esc_url(get_term_link($t)) . '" class="deck">' . wk_deck_cover($t, $i, (int) $st['count'], (int) $st['total']) . '<h3>' . esc_html($t->name) . '</h3></a></li>';
+        echo '<li><a href="' . esc_url(get_term_link($t)) . '" class="deck" style="' . wk_deck_tone($t->term_id) . '">' . wk_deck_cover($t, $i, (int) $st['count'], (int) $st['total']) . '<h3>' . esc_html($t->name) . '</h3></a></li>';
         return;
     }
     $img = wk_term_cover($t);

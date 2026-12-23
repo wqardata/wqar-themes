@@ -17,7 +17,7 @@ $shuf = $order === 'random' ? ' data-wk-shuffle-list' : '';
 if ($eps && wk_look() === 'play') :
     $total = array_sum(array_map(fn($e) => (int) $e['duration'], $eps));
     ?>
-<div class="wk-page plist">
+<div class="wk-page plist" style="<?php echo esc_attr(wk_deck_tone($term->term_id)); ?>">
     <header class="plist__head">
         <?php echo wk_deck_cover($term, 0, count($eps), $total); // phpcs:ignore ?>
         <div class="plist__info">
