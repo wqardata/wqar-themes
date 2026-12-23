@@ -57,7 +57,7 @@ function wk_defaults(): array {
             'look' => 'play', // شكل الموقع: play أو classic (inc/look.php)
             'palette' => 'sky',
             'friends' => true,
-            'friendsTitle' => 'أصدقاؤك',
+            'friendsTitle' => 'مجموعاتي',
             'colors' => ['light' => ['accent' => '#087a68'], 'dark' => ['accent' => '#2cc4a8']],
         ],
     ]);

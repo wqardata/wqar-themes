@@ -77,9 +77,9 @@ function wk_tab_icon(string $id, string $label): string {
     return $rest[abs(crc32($label)) % count($rest)];
 }
 
-/** صف «أصدقاؤك»: صور أكبر المجموعات، يفتح كلٌّ منها حلقاته. */
+/** صف «مجموعاتي»: صور أكبر المجموعات، يفتح كلٌّ منها حلقاته. */
 function wk_friends_row(): void {
-    $title = (string) wk_setting('site', 'friendsTitle', 'أصدقاؤك');
+    $title = (string) wk_setting('site', 'friendsTitle', 'مجموعاتي');
     $terms = get_terms(['taxonomy' => 'wk_series', 'hide_empty' => true, 'orderby' => 'count', 'order' => 'DESC', 'number' => 19]);
     if (!$terms || is_wp_error($terms)) return;
     $terms = array_slice(array_filter($terms, fn($t) => trim($t->name) !== 'غير محدد'), 0, 18);
