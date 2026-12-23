@@ -25,6 +25,7 @@ require_once get_template_directory() . '/inc/fab.php';
 require_once get_template_directory() . '/inc/pwa.php';
 require_once get_template_directory() . '/inc/bags.php';
 require_once get_template_directory() . '/inc/security.php'; /* تحصينات أمنية: رؤوس، REST، أسماء المستخدمين، حد الدخول */
+require_once get_template_directory() . '/inc/privacy.php'; /* خصوصية الموقع */
 require_once get_template_directory() . '/inc/welcome.php'; /* مسار الترحيب: نافذة «مساعد التعلم» */
 require_once get_template_directory() . '/inc/finish.php'; /* نافذة إتمام المساق */
 require_once get_template_directory() . '/inc/home.php';

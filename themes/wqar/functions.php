@@ -1011,6 +1011,7 @@ require_once get_template_directory() . '/inc/customizer-click.php';
 require_once get_template_directory() . '/inc/to-top.php';
 
 require_once get_template_directory() . '/inc/site-core.php'; /* التحديث والبريد وصفحة الإنقاذ وحماية الدخول */
+require_once get_template_directory() . '/inc/privacy.php'; /* خصوصية الموقع */
 function wq_site_page() { return wqp_url('theme'); }
 function wq_site_mail_page() { return wqp_url('mail'); }
 require_once get_template_directory() . '/inc/theme-download.php';
