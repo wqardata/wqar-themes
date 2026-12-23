@@ -1,9 +1,9 @@
 {
  "theme": "rewaq-theme",
- "version": "2.8",
- "package": "https://github.com/wqardata/wqar-themes/releases/download/rewaq-theme-v2.8/rewaq-theme-2.8.zip",
- "sha256": "51fc586d4dbb3ecc90ad9640c29cc2a8252e0c7ec03038cc6928cdc6c53b96b9",
+ "version": "2.9",
+ "package": "https://github.com/wqardata/wqar-themes/releases/download/rewaq-theme-v2.9/rewaq-theme-2.9.zip",
+ "sha256": "a895cd0d0ff6976cbc70defb02144860a10a5fc18c191653fa75f6ffe54a2a88",
  "requires": "6.0",
  "requires_php": "7.4",
- "notes": "زر فحص التحديث بجانب رقم الإصدار، ويعمل بلا إعادة تحميل الصفحة"
+ "notes": "تحسينات صغيرة للخصوصية"
 }
