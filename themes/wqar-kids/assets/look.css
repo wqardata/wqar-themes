@@ -1,5 +1,5 @@
 /* الشكل المرح: يُحمّل بعد site.css وplayer.css حين يكون «شكل الموقع» = الشكل المرح (inc/look.php).
-   الألوان --bg/--accent… من النموذج المختار، و--head الترويسة، و--two اللون الثاني، و--c لون العنصر حسب ترتيبه. */
+   الألوان --bg/--accent… من النموذج المختار، و--sky السماء خلف الترويسة، و--head لون غامق للبطاقات، و--two اللون الثاني، و--c لون العنصر حسب ترتيبه. */
 :root { --top: calc(68px + var(--wkl-bar, 0px)); --c: #1e9be8; }
 .grid > li:nth-child(6n+1), .cont-row > li:nth-child(6n+1), .home-shorts-row > li:nth-child(6n+1), .chip:nth-child(6n+1), .friends li:nth-child(6n+1), .dl > li:nth-child(6n+1), .prayer__list > li:nth-child(6n+1) { --c: #ff7a59; }
 .grid > li:nth-child(6n+2), .cont-row > li:nth-child(6n+2), .home-shorts-row > li:nth-child(6n+2), .chip:nth-child(6n+2), .friends li:nth-child(6n+2), .dl > li:nth-child(6n+2), .prayer__list > li:nth-child(6n+2) { --c: #ffb400; }
@@ -10,30 +10,32 @@
 
 .grid > li, .cont-row > li, .home-shorts-row > li, .dl > li, .prayer__list > li, .radio-list > li { --edge: color-mix(in srgb, var(--c) 72%, var(--surface)); }
 /* ---------- الترويسة ---------- */
+/* السماء طبقة في أعلى الصفحة خلف الترويسة والتبويبات: غيوم في الفاتح ونجوم في الداكن (--sky و--sky-art من inc/look.php)، وتصعد مع الصفحة. */
+body { background: none; }
+body::before { content: ""; position: absolute; z-index: -1; inset: 0 0 auto; height: calc(var(--top) + var(--sky-h, 78px)); pointer-events: none;
+  background: var(--sky-art) 0 var(--wkl-bar, 0px) / 680px 104px repeat-x, linear-gradient(var(--sky), color-mix(in srgb, var(--sky) 55%, var(--bg)) 55%, var(--bg)); }
 .top { background: none; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
-/* لون الترويسة وحافتها المتموّجة طبقة واحدة مقصوصة، فتصير كلها زجاجًا عند النزول (is-scrolled من app.js). */
-.top::before { content: ""; position: absolute; z-index: -1; inset: 0 0 -13px; pointer-events: none; background: var(--head);
-  --cut: linear-gradient(#000, #000) top / 100% calc(100% - 13px) no-repeat, radial-gradient(circle at 14px -4px, #000 17px, transparent 17.6px) bottom left / 28px 14px repeat-x;
-  -webkit-mask: var(--cut); mask: var(--cut); }
+.top::before { content: ""; position: absolute; z-index: -1; inset: 0; pointer-events: none; background: var(--sky); opacity: 0; transition: opacity .2s; }
+.is-scrolled .top::before { opacity: 1; }
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) and (background: color-mix(in srgb, red 50%, transparent)) {
-  /* التعتيم الخفيف يُبقي الأبيض مقروءًا حين يمر تحته محتوى فاتح */
-  .is-scrolled .top::before { background: color-mix(in srgb, var(--head) 62%, transparent);
-    -webkit-backdrop-filter: blur(var(--glass-b, 19px)) saturate(var(--glass-s, 148%)) brightness(.62); backdrop-filter: blur(var(--glass-b, 19px)) saturate(var(--glass-s, 148%)) brightness(.62); }
+  .top::before { background: color-mix(in srgb, color-mix(in srgb, var(--sky) 45%, var(--bg)) 72%, transparent); -webkit-backdrop-filter: blur(var(--glass-b, 19px)) saturate(var(--glass-s, 148%)); backdrop-filter: blur(var(--glass-b, 19px)) saturate(var(--glass-s, 148%)); }
 }
-.brand, .top .brand-name, .side-toggle { color: #fff; --bc: #fff; }
-:root:not([data-theme]) .top .brand, :root[data-theme] .top .brand { --bc: #fff; }
-.top .brand-logo { background: #fff; border-radius: 14px; padding: 3px; }
-.side-toggle:hover { background: rgba(255, 255, 255, .16); }
+.brand, .top .brand-name { color: var(--sky-ink); --bc: var(--sky-ink); }
+:root:not([data-theme]) .top .brand, :root[data-theme] .top .brand { --bc: var(--sky-ink); }
+.side-toggle { color: var(--ink); } .side-toggle:hover { background: color-mix(in srgb, var(--surface) 60%, transparent); }
 .top .search { border: 0; height: 44px; }
 .bell, .logout { border: 0; width: 40px; height: 40px; }
 .login--icon { background: var(--two); color: var(--two-ink); }
+/* القصيرة، والمشاهدة في الجوال: ما تحت الترويسة له خلفية، فتنتهي السماء عندها */
+body.is-shorts, body:has(.watch) { --sky-h: 0px; }
+@media (min-width: 1200px) { body:has(.watch) { --sky-h: 78px; } }
 
 /* ---------- القوائم: لكل قسم لون ثابت ---------- */
 .navlink[data-ic="home"] { --c: #1e9be8; } .navlink[data-ic="bolt"] { --c: #ff7a59; } .navlink[data-ic="stack"] { --c: #27b36a; } .navlink[data-ic="radio"] { --c: #8a5cf0; }
 .navlink[data-ic="history"] { --c: #f0569a; } .navlink[data-ic="spark"] { --c: #f0a000; } .navlink[data-ic="book"] { --c: #14a3a8; } .navlink[data-ic="mosque"] { --c: #3f7fe0; }
 .navlink[data-ic="down"] { --c: #5f8f2e; } .navlink[data-ic="gift"] { --c: #e0527a; } .navlink[data-ic="mail"] { --c: #6b7f93; }
 .side .navlink svg, .acct-menu .navlink svg { box-sizing: content-box; flex: none; padding: 8px; border-radius: 14px; color: #fff; background: var(--c); }
-.side { background: var(--bg); border: 0; padding-top: 26px; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.side { background: none; border: 0; padding-top: 26px; -webkit-backdrop-filter: none; backdrop-filter: none; }
 .side .navlink { font-weight: 600; border-radius: 20px; padding: 7px 12px; margin-bottom: 4px; }
 .side .navlink.on, .side .navlink:hover { background: var(--surface); }
 .acct-menu { background: var(--bg); border-radius: 0 0 28px 28px; -webkit-backdrop-filter: none; backdrop-filter: none; z-index: 1; }
@@ -51,11 +53,13 @@ html[data-side="mini"] .side .navlink { padding: 8px 2px; }
 
 /* ---------- التصنيفات ---------- */
 .chips { position: static; gap: 10px; padding-block: 6px 16px; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
-.chip { display: inline-flex; align-items: center; gap: 8px; height: 46px; padding: 0 18px; border: 0; border-radius: 999px; font-weight: 600; color: var(--ink);
-  background: color-mix(in srgb, var(--c) 22%, var(--surface)); }
+/* تبويبات زجاجية بلا ظل */
+.chip { display: inline-flex; align-items: center; gap: 8px; height: 46px; padding: 0 18px; border: 1px solid color-mix(in srgb, var(--c) 34%, transparent); border-radius: 999px; font-weight: 600; color: var(--ink);
+  background: linear-gradient(color-mix(in srgb, #fff 26%, transparent), transparent 60%), color-mix(in srgb, var(--c) 17%, transparent); box-shadow: none;
+  -webkit-backdrop-filter: blur(var(--glass-b, 19px)) saturate(var(--glass-s, 148%)); backdrop-filter: blur(var(--glass-b, 19px)) saturate(var(--glass-s, 148%)); }
 .chip i { font-style: normal; font-size: 1.2rem; line-height: 1; }
-.chip:hover { background: color-mix(in srgb, var(--c) 36%, var(--surface)); }
-.chip.on { background: var(--two); color: var(--two-ink); box-shadow: 0 4px 0 color-mix(in srgb, var(--two) 78%, #000); }
+.chip:hover { border-color: var(--c); background: linear-gradient(color-mix(in srgb, #fff 26%, transparent), transparent 60%), color-mix(in srgb, var(--c) 30%, transparent); }
+.chip.on { border-color: color-mix(in srgb, var(--two) 80%, transparent); background: linear-gradient(color-mix(in srgb, #fff 34%, transparent), transparent 60%), color-mix(in srgb, var(--two) 80%, transparent); color: var(--two-ink); font-weight: 700; }
 
 /* ---------- صف المجموعات ---------- */
 .friends { margin-bottom: 24px; }
@@ -115,10 +119,6 @@ html[data-side="mini"] .side .navlink { padding: 8px 2px; }
   .watch-sticky { padding: 7px 7px 13px; }
 }
 
-@media (max-width: 1199.98px) { /* المشغّل ثابت تحت الترويسة: ينزل بقدر حافتها المتموّجة */
-  .watch-sticky, .mp--full { padding-top: 14px; }
-  .watch-sticky:not(.mp--mini) > .mp-swipe, .mp--full > .mp-swipe { top: 14px; }
-}
 .mp--mini { border: 0; border-radius: 22px; }
 
 /* ---------- القصيرة ---------- */
@@ -126,11 +126,9 @@ html[data-side="mini"] .side .navlink { padding: 8px 2px; }
 .shorts-none { display: grid; justify-items: center; gap: 16px; padding: 60px 20px; text-align: center; font-size: 1.1rem; font-weight: 600; }
 .shorts-none b { display: grid; place-items: center; width: 140px; height: 140px; border-radius: 44px; background: #ff7a59; color: #fff; box-shadow: 0 8px 0 #d65a3c; transform: rotate(-6deg); }
 .shorts-none .btn { margin-top: 4px; }
-/* الحافة المتموّجة ارتفاعها 14 بكسل: تُحسب من ارتفاع المقطع. */
-.shorts-wrap { padding-top: 14px; }
-.shorts-feed { background: var(--bg); --feed-h: calc(100dvh - var(--top) - var(--nav-h) - 14px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); }
+.shorts-feed { background: var(--bg); --feed-h: calc(100dvh - var(--top) - var(--nav-h) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); }
 .short-frame { width: calc(100% - 28px); height: calc(100% - 20px); border-radius: 28px; box-shadow: 0 0 0 6px var(--surface), 0 11px 0 var(--line); }
-@media (min-width: 900px) { .shorts-feed { --feed-h: calc(100dvh - var(--top) - 14px - env(safe-area-inset-top, 0px)); } .short-frame { width: 100%; height: calc(100% - 32px); max-width: calc((var(--feed-h) - 32px) * 9 / 16); } }
+@media (min-width: 900px) { .shorts-feed { --feed-h: calc(100dvh - var(--top) - env(safe-area-inset-top, 0px)); } .short-frame { width: 100%; height: calc(100% - 32px); max-width: calc((var(--feed-h) - 32px) * 9 / 16); } }
 
 /* ---------- الإذاعة ---------- */
 .radio-player { display: flex; flex-direction: column-reverse; gap: 18px; margin: 0 16px 24px; padding: 24px 20px; border-radius: 30px; color: #fff; background: linear-gradient(135deg, #7a4be0, #1573b4); }
@@ -147,6 +145,13 @@ html[data-side="mini"] .side .navlink { padding: 8px 2px; }
 .radio-t { white-space: normal; font-size: 1rem; }
 .radio-n { width: 44px; height: 44px; border-radius: 15px; background: var(--c); color: #12304d; font-weight: 700; }
 @media (min-width: 1000px) { .radio-list { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 899.98px) { /* الجوال: الزمن فوق شريط التقدم، وعمود الصوت يفتح لأعلى */
+  .radio-bar { display: grid; grid-template: "play time vol" auto "play range vol" auto / auto minmax(0, 1fr) auto; column-gap: 12px; row-gap: 0; align-items: center; }
+  .radio-play { grid-area: play; } .radio-vol { grid-area: vol; }
+  .radio-time { grid-area: time; justify-self: center; align-self: end; line-height: 1.3; }
+  .radio-bar > input[type="range"] { grid-area: range; width: 100%; align-self: start; }
+  .radio-vol-pop { top: auto; bottom: calc(100% + 8px); }
+}
 
 /* ---------- الأذكار والمواقيت والتنزيلات ---------- */
 .dhikr, .adhkar__off { border: 0; border-radius: 28px; background: var(--surface); box-shadow: 0 5px 0 var(--line); }

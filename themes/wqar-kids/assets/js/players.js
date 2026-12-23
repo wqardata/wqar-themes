@@ -525,12 +525,18 @@
       // مع التكرار: «التالي» بعد آخر نشيد يعود للأول، و«السابق» قبل الأول يذهب للأخير.
       $('[data-step="-1"]', root).disabled = !wrap && idx <= 0;
       $('[data-step="1"]', root).disabled = !wrap && idx >= items.length - 1;
-      list.innerHTML = items.map(function (it, i) {
-        var on = i === idx;
-        return '<li style="--i:' + Math.min(i, 14) + ";--c:" + COLORS[i % COLORS.length] + '"><button type="button" class="radio-item' + (on ? " on" : "") + '"' + (on ? ' aria-current="true"' : "") + ' data-i="' + i + '">' +
-          '<span class="radio-n" aria-hidden="true">' + (on ? '<span class="radio-eq"><i></i><i></i><i></i></span>' : num.format(i + 1)) + "</span>" +
+      // القائمة تُبنى مرة واحدة، ثم لا يتغيّر عند الانتقال إلا النشيد السابق والحالي (إعادة بنائها كلها تبدو كإعادة تحميل الصفحة).
+      if (!list.children.length) list.innerHTML = items.map(function (it, i) {
+        return '<li style="--i:' + Math.min(i, 14) + ";--c:" + COLORS[i % COLORS.length] + '"><button type="button" class="radio-item" data-i="' + i + '">' +
+          '<span class="radio-n" aria-hidden="true">' + num.format(i + 1) + "</span>" +
           '<span class="radio-t">' + esc(it.title) + '</span><span class="radio-go" aria-hidden="true">' + iconPlay(18) + "</span></button></li>";
       }).join("");
+      var was = list.querySelector('[aria-current="true"]'), now = list.querySelector('[data-i="' + idx + '"]');
+      if (was !== now) {
+        if (was) { was.classList.remove("on"); was.removeAttribute("aria-current"); $(".radio-n", was).textContent = num.format(Number(was.dataset.i) + 1); }
+        now.classList.add("on"); now.setAttribute("aria-current", "true");
+        $(".radio-n", now).innerHTML = '<span class="radio-eq"><i></i><i></i><i></i></span>';
+      }
       if (chosen) {
         var el = list.querySelector('[aria-current="true"]');
         if (el) {

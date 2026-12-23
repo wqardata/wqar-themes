@@ -110,7 +110,7 @@ add_action('wp_head', function () {
     echo '<link rel="preload" href="' . esc_url(WK_URI . '/assets/fonts/readex-arabic.woff2') . '" as="font" type="font/woff2" crossorigin>' . "\n";
     // الوضع الداكن/الفاتح المحفوظ قبل الرسم (بلا وميض).
     echo "<script>try{var m=localStorage.getItem('wk-mode');if(m==='light'||m==='dark')document.documentElement.setAttribute('data-theme',m);if(localStorage.getItem('wk-side')==='mini')document.documentElement.setAttribute('data-side','mini')}catch(e){}</script>\n";
-    $bar = wk_look() === 'play' ? [wk_look_head('light'), wk_look_head('dark')] : ['#f2f6f4', '#0f1a24'];
+    $bar = wk_look() === 'play' ? [wk_look_sky('light'), wk_look_sky('dark')] : ['#f2f6f4', '#0f1a24'];
     echo '<meta name="theme-color" content="' . esc_attr($bar[0]) . '" media="(prefers-color-scheme: light)">' . "\n";
     echo '<meta name="theme-color" content="' . esc_attr($bar[1]) . '" media="(prefers-color-scheme: dark)">' . "\n";
     if (!has_site_icon()) {
