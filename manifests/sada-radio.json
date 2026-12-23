@@ -1,9 +1,9 @@
 {
  "theme": "sada-radio",
- "version": "3.0",
- "package": "https://github.com/wqardata/wqar-themes/releases/download/sada-radio-v3.0/sada-radio-3.0.zip",
- "sha256": "d4ba281404ce5f2ce11986a200f73b9b5108a927ef97b9df47fb9a34df13a602",
+ "version": "3.1",
+ "package": "https://github.com/wqardata/wqar-themes/releases/download/sada-radio-v3.1/sada-radio-3.1.zip",
+ "sha256": "4df7d30793749f9a6ad1093af5eab600c5aa3d7d669eacfaea71bdffa8c2b226",
  "requires": "5.8",
  "requires_php": "7.4",
- "notes": "تحسينات صغيرة للخصوصية"
+ "notes": "تبقى ثلاث نسخ محفوظة بعد تحديث فاشل"
 }
