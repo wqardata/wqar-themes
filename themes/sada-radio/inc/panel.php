@@ -11,6 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 require_once get_template_directory() . '/inc/panel-fields.php';
 require_once get_template_directory() . '/inc/panel-theme.php';
 require_once get_template_directory() . '/inc/panel-mail.php';
+require_once get_template_directory() . '/inc/panel-wp.php';
 require_once get_template_directory() . '/inc/panel-editor.php';
 
 /** من يستخدم اللوحة: فريق الموقع (من يملك كتابة المحتوى). الإعدادات لكل قسم بصلاحيته، والأعضاء العاديون لا يدخلونها. */
@@ -84,6 +85,7 @@ function sdp_sections() {
 			array( 'google' ),
 			array( 'cz_section', 'sada_social', array( 'skip' => array( 'sada_og_default' ), 'title' => 'فيسبوك (معاينة المشاركة)' ) ),
 		) ),
+		'wp'       => array( 'إعدادات ووردبريس', 'wordpress', 'manage_options', 'الإعدادات', array() ),
 		'other'    => array( 'إعدادات أخرى', 'admin-settings', 'edit_theme_options', 'الإعدادات', array( array( 'other' ) ) ),
 
 		'members'  => array( 'المستخدمون', 'groups', 'list_users', 'الإدارة', array(), 'users.php' ),
@@ -111,6 +113,7 @@ function sdp_section_desc( $k ) {
 		'features' => 'أدوات تظهر للزائر في كل الصفحات.',
 		'protect'  => 'ما يحمي الموقع ومحتواه.',
 		'keys'     => 'ربط الموقع بخدمات خارجية مثل Google Drive.',
+		'wp'       => 'اللغة والوقت والروابط ومحركات البحث.',
 		'other'    => 'إعدادات لم تُصنَّف بعد.',
 		'mail'     => 'مرسل رسائل الموقع والتأكد من وصولها.',
 		'theme'    => 'النسخة العاملة والنسخ المحفوظة والرجوع إليها.',
@@ -155,6 +158,7 @@ add_action( 'wp_ajax_sdp_index', function () {
 	foreach ( sdp_visible_sections() as $k => $s ) {
 		$url = sdp_url( $k );
 		$out[] = array( $s[0], $s[3], $url );
+		if ( $k === 'wp' ) { foreach ( sdp_wp_index() as $label => $at ) { $out[] = array( $label, $s[0], $url . $at ); } }
 		foreach ( sdp_section_links( $k ) as $g ) {
 			foreach ( $g['items'] as $it ) {
 				if ( current_user_can( $it[2] ) ) { $out[] = array( $it[1], $s[0], sdp_url( $k, array( 'go' => rawurlencode( strpos( $it[0], '.php' ) !== false ? $it[0] : 'admin.php?page=' . $it[0] ) ) ) ); }
@@ -440,6 +444,7 @@ function sdp_render( $cur, $secs, $frame = '' ) {
 
 function sdp_section( $cur, $blocks ) {
 	if ( $cur === 'overview' ) { sdp_overview(); return; }
+	if ( $cur === 'wp' ) { sdp_wp_page(); return; }
 	$ret = sdp_url( $cur );
 	foreach ( $blocks as $b ) {
 		switch ( $b[0] ) {
