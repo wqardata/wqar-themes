@@ -139,7 +139,7 @@ html[data-side="mini"] .side .navlink { padding: 8px 2px; }
 .radio-glass { margin-inline: 0; padding: 0 16px; border: 0; background: none; box-shadow: none; overflow: visible; -webkit-backdrop-filter: none; backdrop-filter: none; }
 .radio-glass::before, .radio-glass::after { display: none; }
 .radio-glass-h { font-size: 1.3rem; color: var(--ink); }
-.radio-list { display: grid; gap: 14px; padding: 2px 2px 10px; }
+.radio-list { display: grid; gap: 14px; padding: 2px 2px 10px; margin-inline-end: -14px; padding-inline-end: 14px; } /* شريط التمرير في الهامش، بعيدًا عن المربعات */
 .radio-item { min-height: 66px; border: 0; border-radius: 22px; background: var(--surface); color: var(--ink); font-weight: 600; box-shadow: 0 4px 0 var(--edge); }
 .radio-item.on { background: color-mix(in srgb, var(--c) 24%, var(--surface)); }
 .radio-t { white-space: normal; font-size: 1rem; }
