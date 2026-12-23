@@ -404,6 +404,9 @@
 
   /* ───────── الإذاعة (RadioPlayer.tsx) ───────── */
   var COLORS = ["#ff6b6b", "#ffb02e", "#34c759", "#22b8f0", "#a66cff", "#ff6fb5"];
+  // أيقونتا الصوت في مشغّل الأناشيد: سماعة بموجتين، وسماعة بعلامة × عند الكتم.
+  var VOL_ON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" d="M11 5 6.5 9H3v6h3.5L11 19z"/><path d="M15 9a4.2 4.2 0 0 1 0 6M18 6a8.5 8.5 0 0 1 0 12"/></svg>';
+  var VOL_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" d="M11 5 6.5 9H3v6h3.5L11 19z"/><path d="m15.5 9.5 5 5m0-5-5 5"/></svg>';
   function radioCandidates(v) {
     if (!/^[A-Za-z0-9_-]{10,}$/.test(v)) return [v];
     var safe = encodeURIComponent(v), list = [driveVideoUrl(v)];
@@ -456,7 +459,7 @@
     function paintVol() {
       if (!bar) return;
       var box = $(".radio-vol", bar), b = $("button", box);
-      b.innerHTML = muted || vol === 0 ? I.mute : I.vol;
+      b.innerHTML = muted || vol === 0 ? VOL_OFF : VOL_ON;
       b.setAttribute("aria-expanded", String(volOpen));
       var pop = $(".radio-vol-pop", box);
       if (volOpen && !pop) {
