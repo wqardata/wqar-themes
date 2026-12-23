@@ -17,6 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 require_once get_template_directory() . '/inc/panel-fields.php';
 require_once get_template_directory() . '/inc/panel-theme.php';
 require_once get_template_directory() . '/inc/panel-mail.php';
+require_once get_template_directory() . '/inc/panel-wp.php';
 require_once get_template_directory() . '/inc/panel-inspect.php';
 require_once get_template_directory() . '/inc/panel-editor.php';
 
@@ -102,6 +103,7 @@ function rwp_sections() {
 			array( 'cz_section', 'rw_gprefill' ),
 			array( 'cz_section', 'title_tagline', array( 'only' => array( 'rw_fb_app_id' ), 'title' => 'فيسبوك (معاينة المشاركة)' ) ),
 		) ),
+		'wp'       => array( 'إعدادات ووردبريس', 'wordpress', 'manage_options', 'الإعدادات', array() ),
 		'other'    => array( 'إعدادات أخرى', 'admin-settings', 'edit_theme_options', 'الإعدادات', array( array( 'other' ) ) ),
 
 		'members'  => array( 'الأعضاء', 'groups', 'manage_options', 'الإدارة', array() ),
@@ -142,6 +144,7 @@ function rwp_section_desc( $k ) {
 		'features' => 'أدوات تظهر للزائر في كل الصفحات.',
 		'protect'  => 'ما يحمي الموقع ومحتواه.',
 		'keys'     => 'ربط الموقع بخدمات خارجية مثل Google Drive.',
+		'wp'       => 'اللغة والوقت والروابط ومحركات البحث.',
 		'other'    => 'إعدادات لم تُصنَّف بعد.',
 		'mail'     => 'مرسل رسائل الموقع والتأكد من وصولها.',
 		'theme'    => 'النسخة العاملة والنسخ المحفوظة والرجوع إليها.',
@@ -180,6 +183,7 @@ add_action( 'wp_ajax_rwp_index', function () {
 	foreach ( rwp_visible_sections() as $k => $s ) {
 		$url = rwp_url( $k );
 		$out[] = array( $s[0], $s[3], $url );
+		if ( $k === 'wp' ) { foreach ( rwp_wp_index() as $label => $at ) { $out[] = array( $label, $s[0], $url . $at ); } }
 		foreach ( rwp_section_links( $k ) as $g ) {
 			foreach ( $g['items'] as $it ) {
 				if ( current_user_can( $it[2] ) ) { $out[] = array( $it[1], $s[0], rwp_url( $k, array( 'go' => rawurlencode( strpos( $it[0], '.php' ) !== false ? $it[0] : 'admin.php?page=' . $it[0] ) ) ) ); }
@@ -452,6 +456,7 @@ function rwp_render( $cur, $secs, $frame = '' ) {
 
 function rwp_section( $cur, $blocks ) {
 	if ( $cur === 'overview' ) { rwp_overview(); return; }
+	if ( $cur === 'wp' ) { rwp_wp_page(); return; }
 	if ( $cur === 'members' ) { rwp_links_page( rwp_member_links() ); return; }
 	if ( $cur === 'mail' )    { rwp_mail_page(); return; }
 	if ( $cur === 'theme' )   { rwp_theme_page(); return; }
