@@ -1,9 +1,9 @@
 {
  "theme": "wqar",
- "version": "2.8",
- "package": "https://github.com/wqardata/wqar-themes/releases/download/wqar-v2.8/wqar-2.8.zip",
- "sha256": "3904c2fc08e759da843bc002278a258a803fa6d3ba93852b7ca30ae6f1ea98e6",
+ "version": "2.9",
+ "package": "https://github.com/wqardata/wqar-themes/releases/download/wqar-v2.9/wqar-2.9.zip",
+ "sha256": "05e5a816e8758e72e17b5e160e4f863cc63fca0480031ba6c8afa9c0d444e2a0",
  "requires": "6.0",
  "requires_php": "7.4",
- "notes": "زر فحص التحديث بجانب رقم الإصدار، ويعمل بلا إعادة تحميل الصفحة"
+ "notes": "تحسينات صغيرة للخصوصية"
 }
