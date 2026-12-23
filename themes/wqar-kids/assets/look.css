@@ -122,17 +122,17 @@ html[data-side="mini"] .side .navlink { padding: 8px 2px; }
 .watch .actions .ibtn:active { transform: translateY(3px); box-shadow: none; }
 .watch .actions .ibtn:nth-child(4n+1) { --c: #d02f76; } .watch .actions .ibtn:nth-child(4n+2) { --c: #157f49; } .watch .actions .ibtn:nth-child(4n+3) { --c: #1573b4; } .watch .actions .ibtn:nth-child(4n) { --c: #5a6f83; }
 .suggest-list { gap: 16px; padding-bottom: 6px; }
-/* الحاسوب: الصفحة بطول الشاشة. الفيديو ومعلوماته ثابتة، والوصف الطويل يتمرّر داخل مكانه، ولا يتحرك إلا عمود المقترحات. */
+/* الحاسوب: المشغل بعرض عموده كله، ولا يزيد ارتفاعه عن الشاشة. والمقترحات تتمرّر وحدها في عمود ثابت، والوصف الطويل داخل مكانه. */
 @media (min-width: 1200px) {
-  .watch { --room: calc(100dvh - var(--top) - 60px); --info: 246px; }
-  .watch:has(.watch-admin) { --info: 300px; }
-  .suggest { position: static; max-height: var(--room); }
+  .watch { --room: calc(100dvh - var(--top) - 60px); }
+  .suggest { position: sticky; top: calc(var(--top) + 14px); max-height: var(--room); }
   .watch > article { display: grid; grid-template-columns: fit-content(46%) minmax(0, 1fr); column-gap: 16px; align-content: start; }
   .watch > article > * { grid-column: 1 / -1; min-width: 0; }
+  .watch > article > .watch-se { justify-self: start; }
   .watch > article > .desc { max-height: 3.6em; overflow-y: auto; scrollbar-width: thin; }
   .watch > article > .watch-series { grid-column: 1; margin-top: 16px; max-width: 100%; align-self: center; }
   .watch > article > .watch-series + .actions { grid-column: 2; margin-top: 16px; align-self: center; }
-  .watch-sticky:not(.mp--mini):not(.mp--full) { width: min(100%, max(300px, calc((var(--room) - var(--info)) * 16 / 9))); }
+  .watch-sticky:not(.mp--mini):not(.mp--full) .player { width: 100%; max-height: max(320px, calc(var(--room) - 56px)); }
 }
 /* المقترحات مباشرة على الخلفية بلا بطاقة، وقائمتها تتمرّر داخل طول الشاشة */
 .sug-thumb { border-radius: 15px; overflow: hidden; } .sug-info strong { font-weight: 700; }
