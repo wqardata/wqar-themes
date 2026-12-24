@@ -1,9 +1,9 @@
 {
  "theme": "sada-radio",
- "version": "3.3",
- "package": "https://github.com/wqardata/wqar-themes/releases/download/sada-radio-v3.3/sada-radio-3.3.zip",
- "sha256": "f0a51dc0062c91a16e14598b716a636dc2f180a0e35e50926d5f3ab5842247f5",
+ "version": "3.4",
+ "package": "https://github.com/wqardata/wqar-themes/releases/download/sada-radio-v3.4/sada-radio-3.4.zip",
+ "sha256": "01a23abcd98a272e9ffd2a6d969b0d840608277fd0bd6ef25bd16771137cc47a",
  "requires": "5.8",
  "requires_php": "7.4",
- "notes": "شارة «جديد» الحمراء على الحلقات الحديثة مع ضبطها من اللوحة، ونصوص الرئيسية تُحرَّر من اللوحة، وروابط مواقعنا تفتح في الشاشة نفسها"
+ "notes": "لا يظهر عرض التثبيت لمن ثبّت التطبيق، وزر «ثبّته من قبل» على الآيفون، ورابط التثبيت أسفل الموقع."
 }
