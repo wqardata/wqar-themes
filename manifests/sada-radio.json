@@ -1,9 +1,9 @@
 {
  "theme": "sada-radio",
- "version": "3.1",
- "package": "https://github.com/wqardata/wqar-themes/releases/download/sada-radio-v3.1/sada-radio-3.1.zip",
- "sha256": "4df7d30793749f9a6ad1093af5eab600c5aa3d7d669eacfaea71bdffa8c2b226",
+ "version": "3.2",
+ "package": "https://github.com/wqardata/wqar-themes/releases/download/sada-radio-v3.2/sada-radio-3.2.zip",
+ "sha256": "c83c4a58316a1ad2130c299d4be7dad6e4dc70844bdf0aa778fc2316e9254fa2",
  "requires": "5.8",
  "requires_php": "7.4",
- "notes": "تبقى ثلاث نسخ محفوظة بعد تحديث فاشل"
+ "notes": "إصلاح قائمة الحساب في شريط اللوحة: لم تعد تنقطع عند حافة الشاشة"
 }
