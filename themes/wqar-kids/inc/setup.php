@@ -113,9 +113,6 @@ add_action('wp_head', function () {
     $bar = wk_look() === 'play' ? [wk_look_sky('light'), wk_look_sky('dark')] : ['#f2f6f4', '#0f1a24'];
     echo '<meta name="theme-color" content="' . esc_attr($bar[0]) . '" media="(prefers-color-scheme: light)">' . "\n";
     echo '<meta name="theme-color" content="' . esc_attr($bar[1]) . '" media="(prefers-color-scheme: dark)">' . "\n";
-    if (!has_site_icon()) {
-        printf('<link rel="icon" href="%s" sizes="32x32">' . "\n", esc_url(WK_URI . '/assets/images/favicon-32.png'));
-    }
     wk_share_meta();
 }, 1);
 
