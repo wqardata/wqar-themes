@@ -38,12 +38,13 @@ function wk_app_short_name(): string {
 }
 
 /* ───────── صور الاختصار ─────────
- * الأيقونة المرفوعة في اللوحة تُستعمل كما هي للمتصفح فقط؛ أما الهاتف فيقصّها دائرة أو يملأ شفافيتها بالأسود.
+ * الاختصار شفاف بلا خلفية بطلب المالك، فلا نعلن صورة «maskable» (أندرويد يشترط لها خلفية ويقصّ أطرافها).
+ * الآيفون وحده لا يقبل الشفافية ويملؤها بالأسود، فله صورة مصمتة.
  * لذلك تُشتق منها مرة واحدة صور PNG بالمقاس المعلن، بلا مطّ ولا قص، في uploads/wk-icons. اسم الملف يتغيّر بتغيّر الأيقونة أو لون الخلفية. */
 
-/** المقاسات: [الضلع، النوع]. any شفافة، وapple مصمتة، وmask مصمتة والشعار داخل الدائرة الآمنة. */
+/** المقاسات: [الضلع، النوع]. any شفافة، وapple مصمتة. */
 function wk_icon_specs(): array {
-    return ['any-32' => [32, 'any'], 'any-192' => [192, 'any'], 'any-512' => [512, 'any'], 'apple-180' => [180, 'apple'], 'mask-192' => [192, 'mask'], 'mask-512' => [512, 'mask']];
+    return ['any-32' => [32, 'any'], 'any-192' => [192, 'any'], 'any-512' => [512, 'any'], 'apple-180' => [180, 'apple']];
 }
 
 /** ملف الأيقونة الأصلي: المرفوعة، وإلا صورة القالب. الضخمة تُستبدل بنسختها الكبيرة (المتناسبة) حفاظًا على الذاكرة. */
@@ -66,7 +67,7 @@ function wk_icon_set(): array {
     $src = wk_icon_source();
     if ($src === '') return [];
     $bg = sanitize_hex_color((string) wk_setting('install', 'appIconBg', '')) ?: '#ffffff';
-    $hash = substr(md5(implode('|', [1, get_option('site_icon'), wp_basename($src), filesize($src), filemtime($src), $bg])), 0, 10);
+    $hash = substr(md5(implode('|', [2, get_option('site_icon'), wp_basename($src), filesize($src), filemtime($src), $bg])), 0, 10);
     if (isset($memo[$hash])) return $memo[$hash];
     $up = wp_upload_dir(null, false);
     $dir = $up['basedir'] . '/wk-icons';
@@ -102,10 +103,9 @@ function wk_icon_build(string $src, string $bg, string $dir, string $hash): bool
     if (!$im) return false;
     imagepalettetotruecolor($im);
     $rgb = array_map('hexdec', str_split(strlen($bg) === 4 ? $bg[1] . $bg[1] . $bg[2] . $bg[2] . $bg[3] . $bg[3] : substr($bg, 1), 2));
-    [$edge, $opaque, $radius] = wk_icon_measure($im, $rgb);
+    [$edge, $opaque] = wk_icon_measure($im);
     $plate = $edge ?: $rgb;
-    // الدائرة الآمنة في أندرويد نصف قطرها 40% من الضلع.
-    $scale = ['any' => 1.0, 'apple' => $opaque ? 1.0 : 0.84, 'mask' => min(1.0, 0.39 / max(0.1, $radius))];
+    $scale = ['any' => 1.0, 'apple' => $opaque ? 1.0 : 0.84];
     foreach (wk_icon_specs() as $key => [$size, $kind]) {
         $out = wk_icon_draw($im, $size, $scale[$kind], $kind === 'any' ? null : $plate);
         $tmp = "{$dir}/{$hash}-{$key}." . wp_generate_password(6, false) . '.tmp';
@@ -127,8 +127,8 @@ function wk_icon_draw($im, int $size, float $scale, ?array $plate) {
     return $out;
 }
 
-/** يقيس الصورة: [لون الحافة إن كانت مصمتة بلون واحد، هل هي مصمتة، بُعد أقصى نقطة ظاهرة فوق الخلفية عن المركز نسبةً إلى الضلع الأطول]. */
-function wk_icon_measure($im, array $bg): array {
+/** يفحص زوايا الصورة: [لون الحافة إن كانت مصمتة بلون واحد، هل هي مصمتة]. */
+function wk_icon_measure($im): array {
     $n = 128;
     $s = wk_icon_draw($im, $n, 1.0, null);
     $k = $n / max(imagesx($im), imagesy($im));
@@ -139,21 +139,14 @@ function wk_icon_measure($im, array $bg): array {
     $corners = [$at($x0 + 1, $y0 + 1), $at($x1 - 1, $y0 + 1), $at($x0 + 1, $y1 - 1), $at($x1 - 1, $y1 - 1)];
     $opaque = max(array_column($corners, 3)) < 8;
     $edge = $opaque && $near($corners[0], $corners[1]) && $near($corners[0], $corners[2]) && $near($corners[0], $corners[3]) ? $corners[0] : null;
-    $blank = $edge ?: $bg;
-    $max = 0.0;
-    for ($y = 0; $y < $n; $y++) for ($x = 0; $x < $n; $x++) {
-        $c = $at($x, $y);
-        if ($c[3] > 110 || $near($c, $blank)) continue;
-        $max = max($max, hypot($x + .5 - $n / 2, $y + .5 - $n / 2));
-    }
-    return [$edge, $opaque, $max / $n];
+    return [$edge, $opaque];
 }
 
-/** أيقونات ملف التطبيق. عند تعذّر الاشتقاق: الصورة الأصلية بمقاسها وصيغتها الحقيقيين، ولا يُدّعى أنها قابلة للقص. */
+/** أيقونات ملف التطبيق. عند تعذّر الاشتقاق: الصورة الأصلية بمقاسها وصيغتها الحقيقيين. */
 function wk_manifest_icons(): array {
     $png = fn(string $src, int $size, string $purpose) => ['src' => $src, 'sizes' => "{$size}x{$size}", 'type' => 'image/png', 'purpose' => $purpose];
     if ($set = wk_icon_set()) {
-        return [$png($set['any-192'], 192, 'any'), $png($set['any-512'], 512, 'any'), $png($set['mask-192'], 192, 'maskable'), $png($set['mask-512'], 512, 'maskable')];
+        return [$png($set['any-192'], 192, 'any'), $png($set['any-512'], 512, 'any')];
     }
     if (has_site_icon()) {
         $id = (int) get_option('site_icon');
@@ -164,7 +157,7 @@ function wk_manifest_icons(): array {
         return [$icon + ['purpose' => 'any']];
     }
     $dir = WK_URI . '/assets/images/';
-    return [$png($dir . 'icon-192.png', 192, 'any'), $png($dir . 'icon-512.png', 512, 'any'), $png($dir . 'maskable-512.png', 512, 'maskable')];
+    return [$png($dir . 'icon-192.png', 192, 'any'), $png($dir . 'icon-512.png', 512, 'any')];
 }
 
 /** وسوم الأيقونة في رأس الصفحة، بدل وسوم ووردبريس (كانت تعلن 32 و192 لصور مقاسها غير ذلك). */
