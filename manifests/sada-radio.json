@@ -1,9 +1,9 @@
 {
  "theme": "sada-radio",
- "version": "3.2",
- "package": "https://github.com/wqardata/wqar-themes/releases/download/sada-radio-v3.2/sada-radio-3.2.zip",
- "sha256": "c83c4a58316a1ad2130c299d4be7dad6e4dc70844bdf0aa778fc2316e9254fa2",
+ "version": "3.3",
+ "package": "https://github.com/wqardata/wqar-themes/releases/download/sada-radio-v3.3/sada-radio-3.3.zip",
+ "sha256": "f0a51dc0062c91a16e14598b716a636dc2f180a0e35e50926d5f3ab5842247f5",
  "requires": "5.8",
  "requires_php": "7.4",
- "notes": "إصلاح قائمة الحساب في شريط اللوحة: لم تعد تنقطع عند حافة الشاشة"
+ "notes": "شارة «جديد» الحمراء على الحلقات الحديثة مع ضبطها من اللوحة، ونصوص الرئيسية تُحرَّر من اللوحة، وروابط مواقعنا تفتح في الشاشة نفسها"
 }
