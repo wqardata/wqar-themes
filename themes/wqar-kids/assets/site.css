@@ -951,7 +951,7 @@ html, body { overflow-x: clip; }
 /* ---------- الفيديوهات المقترحة: طرق العرض ---------- */
 .sug-thumb .dur { inset-inline-end: 6px; bottom: 6px; }
 /* شارة «جديد» أعلى الغلاف يمينًا (المدة أسفله يسارًا) */
-.new-tag { position: absolute; z-index: 1; top: 8px; inset-inline-start: 8px; max-width: calc(100% - 16px); padding: 1px 9px; border-radius: 6px; background: var(--accent); color: var(--accent-ink); font-size: .75rem; font-weight: 600; line-height: 1.7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
+.new-tag { position: absolute; z-index: 1; top: 8px; inset-inline-start: 8px; max-width: calc(100% - 16px); padding: 1px 9px; border-radius: 6px; background: #d92d20; color: #fff; font-size: .75rem; font-weight: 600; line-height: 1.7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
 .sug-thumb .new-tag { top: 6px; inset-inline-start: 6px; }
 .suggest-list--cards { gap: 18px; }
 .sug.sug--card { display: grid; grid-template-columns: 1fr; gap: 8px; }
