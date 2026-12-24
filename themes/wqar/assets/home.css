@@ -29,7 +29,8 @@
 .nh-sec--apps .section__subtitle { color: #fff; border-color: var(--gold); }
 .nh-sec--apps .section__all { color: var(--gold); }
 .section--home.nh-sec--apps .section__all:hover, .section--home.nh-sec--apps .section__all:focus-visible, .section--home.nh-sec--apps .section__all:active { color: #fff; }
-.nh-apps { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.nh-apps { grid-auto-flow: column; grid-auto-columns: calc((100% - 72px) / 4); overflow-x: auto; scrollbar-width: none; } /* سطر واحد مهما زاد العدد */
+.nh-apps::-webkit-scrollbar { display: none; }
 .nh-app { display: grid; grid-template: auto auto 1fr / 60px minmax(0, 1fr); gap: 0 14px; align-items: center; height: 580px; padding: 20px 18px 0; border-radius: 24px; overflow: hidden; background: var(--c); color: #fff; text-decoration: none; }
 .nh-app__i { width: 60px; height: 60px; border-radius: 16px; overflow: hidden; background: #fff; display: grid; place-items: center; }
 .nh-app__i img { width: 100%; height: 100%; object-fit: cover; }
@@ -101,6 +102,7 @@
 .nh-page .rhero__badge { white-space: nowrap; }
 .nh-page--apps .rhero__cover { aspect-ratio: 1; border-radius: 22%; }
 .nh-grid { display: grid; gap: 30px 24px; }
+.nh-grid.nh-apps { grid-auto-flow: row; grid-auto-columns: auto; overflow: visible; }
 .nh-grid.nh-games { grid-auto-flow: row; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-columns: auto; overflow: visible; }
 /* التطبيقات: بطاقة عريضة، المعلومات والزر يمينًا والهاتف يسارًا */
 @media (min-width: 900px) {
@@ -129,7 +131,7 @@
 html.nh-playing { overflow: hidden; }
 
 @media (min-width: 900px) and (max-width: 1199px) {
-	.nh-apps { gap: 16px; }
+	.nh-apps { gap: 16px; grid-auto-columns: calc((100% - 48px) / 4); }
 	.nh-app { height: min(49vw, 500px); grid-template-columns: 48px minmax(0, 1fr); gap: 0 10px; padding-inline: 14px; }
 	.nh-app__i { width: 48px; height: 48px; border-radius: 13px; }
 	.nh-app__t b { font-size: 1.02rem; }

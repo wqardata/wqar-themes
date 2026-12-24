@@ -288,11 +288,13 @@ function wqar_media_cover_url($id) {
 
 /* غلاف تلقائي: صورة مصغّرة لملف الفيديو نفسه من Google Drive (نفس رابط الفيديو، بلا رابط ثانٍ) */
 function wqar_media_auto_cover($id) {
-	$d = wqar_locked($id) ? '' : wqar_drive_id((string) get_post_meta($id, '_wqar_media_url', true)); /* رابط الصورة يكشف رقم الملف */
+	$url = wqar_locked($id) ? '' : trim((string) get_post_meta($id, '_wqar_media_url', true)); /* رابط الصورة يكشف رقم الملف */
+	if (preg_match('~^https?://(?:www\.|m\.)?(?:youtube(?:-nocookie)?\.com/(?:watch\?(?:[^#]*&)?v=|embed/|shorts/|live/)|youtu\.be/)([\w-]{11})(?![\w-])~i', $url, $m)) return 'https://i.ytimg.com/vi/' . $m[1] . '/hqdefault.jpg';
+	$d = wqar_drive_id($url);
 	return $d !== '' ? 'https://drive.google.com/thumbnail?id=' . rawurlencode($d) . '&sz=w1000' : '';
 }
 
-/* الصورة المصغّرة: رابط الغلاف، ثم الصورة البارزة، ثم صورة ملف Drive نفسه */
+/* الصورة المصغّرة: رابط الغلاف، ثم الصورة البارزة، ثم صورة ملف Drive أو يوتيوب نفسه */
 function wqar_media_thumb($id) {
 	$u = wqar_media_cover_url($id);
 	if ($u !== '') return $u;
