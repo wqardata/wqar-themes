@@ -21,7 +21,7 @@ function wqarBack(fn) { return window.wqBack ? wqBack.handle(fn) : { open: funct
 			closeNav();
 		});
 		/* رابط إلى قسم في الصفحة نفسها: تُغلق القائمة ليظهر القسم */
-		nav.addEventListener('click', function (e) { var a = e.target.closest('a'); if (a && a.hash && a.pathname === location.pathname) closeNav(); });
+		if (document.body.classList.contains('wqar-nh-nav')) nav.addEventListener('click', function (e) { var a = e.target.closest('a'); if (a && a.hash && a.pathname === location.pathname) closeNav(); });
 		document.addEventListener('keydown', function (e) {
 			if (e.key === 'Escape' && nav.classList.contains('is-open')) { closeNav(); btn.focus(); }
 		});

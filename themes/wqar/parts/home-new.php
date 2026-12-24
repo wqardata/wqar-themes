@@ -42,7 +42,6 @@ if ($wqar_games) :
 	$wqar_ar = count($wqar_games) > 4 ? '<div class="nh-ar"><button type="button" aria-label="السابق" data-d="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button><button type="button" aria-label="التالي" data-d="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button></div>' : ''; ?>
 <section class="nh-sec" id="games"><div class="wrap">
 	<?php wqar_nh_head(wqar_nh('games_title'), wqar_launch_url('games'), wqar_nh('games_all'), $wqar_ar); ?>
-	<?php get_template_part('parts/launch-types', null, $wqar_games); ?>
 	<div class="nh-row nh-games">
 		<?php foreach ($wqar_games as $it) get_template_part('parts/launch-game', null, $it); ?>
 	</div>

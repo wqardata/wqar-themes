@@ -46,12 +46,12 @@ function wqar_nh_sections() {
 	if (wqar_launch_items('games')) $s[] = ['games', wqar_nh('games_title')];
 	return array_values(array_filter($s, function ($x) { return $x[1] !== ''; }));
 }
-function wqar_nh_nav_on() { return wqar_nh_on() && wqar_nh('nav') && wqar_nh_sections(); }
+/* في الرئيسية وحدها: بقية الصفحات تبقى بهيدرها وقائمتها الأصليين */
+function wqar_nh_nav_on() { return is_front_page() && wqar_nh_on() && wqar_nh('nav') && wqar_nh_sections(); }
 
 function wqar_nh_nav_html() {
-	$base = is_front_page() ? '' : home_url('/');
 	$o    = '<ul>';
-	foreach (wqar_nh_sections() as $s) $o .= '<li><a href="' . esc_url($base . '#' . $s[0]) . '">' . esc_html($s[1]) . '</a></li>';
+	foreach (wqar_nh_sections() as $s) $o .= '<li><a href="' . esc_attr('#' . $s[0]) . '">' . esc_html($s[1]) . '</a></li>';
 	return $o . '</ul>';
 }
 
@@ -80,7 +80,7 @@ add_action('customize_register', function ($wp) {
 	$n = 0;
 	$f = [
 		'look'        => ['شكل الرئيسية', 'select'],
-		'nav'         => ['القائمة العلوية من أقسام الرئيسية (بدل القائمة المحفوظة في ووردبريس)', 'checkbox'],
+		'nav'         => ['القائمة العلوية في الرئيسية من أقسامها (بقية الصفحات بقائمتها الأصلية)', 'checkbox'],
 		'store_hide'  => ['إخفاء بطاقة المتجر من المنصات ما دامت الألعاب والتطبيقات ظاهرة', 'checkbox'],
 		'pf_label'    => ['اسم المنصات في القائمة', 'text'],
 		'books_title' => ['عنوان الكتب', 'text'],

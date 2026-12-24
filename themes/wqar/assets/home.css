@@ -1,5 +1,5 @@
 /* الرئيسية بالشكل الجديد. تُحمَّل في الرئيسية وحدها. */
-.wqar-nh .site-header .wrap, .wqar-nh .hero .wrap, .wqar-nh .nh-main .wrap, .wqar-nh .nh-page .wrap { width: min(1640px, 100% - clamp(40px, 6vw, 120px)); }
+.wqar-nh-nav .site-header .wrap, .wqar-nh .hero .wrap, .wqar-nh .nh-main .wrap, .wqar-nh .nh-page .wrap { width: min(1640px, 100% - clamp(40px, 6vw, 120px)); }
 .wqar-nh { --e: cubic-bezier(.2, .7, .2, 1); overflow-x: clip; }
 
 /* الواجهة: شعار خافت كبير خلفها، والمنصات في أسفلها */
@@ -20,12 +20,14 @@
 .nh-sec:last-child { padding-bottom: 72px; }
 .nh-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 24px; min-height: 44px; }
 .nh-head h2 { font: 700 1.6rem/1.35 var(--font-head); color: var(--ink); padding-inline-start: 16px; border-inline-start: 5px solid var(--gold); }
-.nh-all { display: inline-flex; align-items: center; gap: 7px; padding: 8px 0 8px 10px; color: #96600a; font-weight: 500; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+.nh-all { display: inline-flex; align-items: center; gap: 7px; padding: 8px 0 8px 10px; color: #96600a; font-weight: 500; text-decoration: none; -webkit-tap-highlight-color: transparent; transition: color .3s; }
+.nh-all:hover, .nh-all:focus-visible, .nh-all:active { color: var(--ink); }
 .nh-all .btn__icon { width: 19px; height: 19px; margin: 0; transition: transform .4s var(--e); }
 .nh-all:hover .btn__icon, .nh-all:focus-visible .btn__icon { transform: translateX(-7px); }
 .nh-all:active .btn__icon { transform: translateX(-10px); transition-duration: .12s; }
 .nh-head .nh-all:not(:last-child) { margin-inline-start: auto; }
 .nh-band .nh-all { color: var(--gold); }
+.nh-band .nh-all:hover, .nh-band .nh-all:focus-visible, .nh-band .nh-all:active { color: #fff; }
 .nh-row { display: grid; gap: 24px; }
 .nh-row img { -webkit-user-drag: none; }
 
@@ -128,7 +130,7 @@ html.nh-playing { overflow: hidden; }
 	.nh-app { height: 640px; }
 }
 @media (max-width: 899px) {
-	.wqar-nh .site-header .wrap, .wqar-nh .hero .wrap, .wqar-nh .nh-main .wrap, .wqar-nh .nh-page .wrap { width: calc(100% - 40px); }
+	.wqar-nh-nav .site-header .wrap, .wqar-nh .hero .wrap, .wqar-nh .nh-main .wrap, .wqar-nh .nh-page .wrap { width: calc(100% - 40px); }
 	.nh-mark { width: 640px; top: -20px; }
 	.wqar-nh .hero .hero-logo { height: min(var(--hero-logo-h, 112px), 112px) !important; margin-bottom: .5rem; }
 	.wqar-nh .hero h1 { font-size: 1.75rem; }
