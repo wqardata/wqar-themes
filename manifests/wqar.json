@@ -1,9 +1,9 @@
 {
  "theme": "wqar",
- "version": "3.3",
- "package": "https://github.com/wqardata/wqar-themes/releases/download/wqar-v3.3/wqar-3.3.zip",
- "sha256": "53e9bfa32e8714cc9e7a843678f82a751011e1e6384ba84a42ea950c57617ec8",
+ "version": "3.4",
+ "package": "https://github.com/wqardata/wqar-themes/releases/download/wqar-v3.4/wqar-3.4.zip",
+ "sha256": "6e344a0f8e17c633a01fbdcfb3319e6b6e13913d9716186fd1615d159478ae67",
  "requires": "6.0",
  "requires_php": "7.4",
- "notes": "توسيط كلمة «جديد» و«لعبة مختارة» داخل الكبسولات"
+ "notes": "شريط المجموعة ونافذة التطبيقات على الجوال، ومتجر وقار ضمن التطبيقات، وصفحة الألعاب تُثبَّت وحدها، ولا يظهر عرض التثبيت لمن ثبّت، وتوسيط أيقونة القائمة."
 }
