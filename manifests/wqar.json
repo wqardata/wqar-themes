@@ -1,9 +1,9 @@
 {
  "theme": "wqar",
- "version": "3.4",
- "package": "https://github.com/wqardata/wqar-themes/releases/download/wqar-v3.4/wqar-3.4.zip",
- "sha256": "6e344a0f8e17c633a01fbdcfb3319e6b6e13913d9716186fd1615d159478ae67",
+ "version": "3.5",
+ "package": "https://github.com/wqardata/wqar-themes/releases/download/wqar-v3.5/wqar-3.5.zip",
+ "sha256": "b25e2a5ca34a2c43deed65f5740553cc44e1a8d100aaf33e249b5f983d6f11e8",
  "requires": "6.0",
  "requires_php": "7.4",
- "notes": "شريط المجموعة ونافذة التطبيقات على الجوال، ومتجر وقار ضمن التطبيقات، وصفحة الألعاب تُثبَّت وحدها، ولا يظهر عرض التثبيت لمن ثبّت، وتوسيط أيقونة القائمة."
+ "notes": "في التطبيق المثبّت: رواق والإذاعة يفتحان داخل وقار والشريط باقٍ، ولهما مفتاح في اللوحة."
 }
