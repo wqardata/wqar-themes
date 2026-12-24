@@ -201,7 +201,7 @@ main.page .cat-bar{flex-wrap:wrap;overflow:visible;padding:0 0 18px}
 .ep h3{font-size:1rem;font-weight:700;margin:2px 0 0;line-height:1.5}
 .ep.is-current h3,.ep:hover h3{color:var(--accent-2)}
 /* شارة «جديد»: كبسولة على أسفل زر التشغيل، فلا تأخذ من مساحة العنوان والمدة شيئًا */
-.ep-new,.entry-new{border-radius:999px;background:var(--accent-2);color:#141111;font-weight:800;white-space:nowrap}
+.ep-new,.entry-new{border-radius:999px;background:#d92d20;color:#fff;font-weight:800;white-space:nowrap}
 .ep-new{
   position:absolute;top:calc(50% + 11px);inset-inline-start:38px;transform:translateX(50%);   /* 38px = منتصف الزر */
   max-width:72px;padding:0 7px;overflow:hidden;text-overflow:ellipsis;
