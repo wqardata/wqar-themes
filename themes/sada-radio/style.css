@@ -2,7 +2,7 @@
 Theme Name: Wqar Radio
 Author: Wqar Radio
 Description: قالب إذاعة وقار، إذاعة عربية من صفحة واحدة بلا بث مباشر، بتصميم داكن. الحلقات والبرامج والمقدمون تُضاف من لوحة التحكم، والنصوص من المخصص (Customizer).
-Version: 3.3
+Version: 3.4
 Update URI: https://themes.wqargroup.com/sada-radio
 Requires at least: 5.8
 Requires PHP: 7.4
@@ -481,6 +481,7 @@ main.page .player-sec{padding:0 0 28px}
 .sada-pwa__ios svg{width:18px;height:18px;vertical-align:-3px;fill:none;stroke:var(--accent);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .sada-pwa__act{display:grid;gap:8px}
 .sada-pwa__go{border:0;border-radius:14px;padding:13px 18px;font:inherit;font-weight:800;font-size:1rem;cursor:pointer;background:var(--accent);color:var(--on-accent);box-shadow:0 6px 16px rgba(32,188,228,.35)}
+.sada-pwa__later[hidden],[data-sada-install][hidden]{display:none}.sada-pwa .sada-pwa__had{color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:4px}
 .sada-pwa__go[hidden],.sada-pwa__ios[hidden]{display:none}
 .sada-pwa__later{border:0;background:transparent;font:inherit;color:var(--muted);padding:8px;cursor:pointer}
 .sada-pwa-lock{overflow:hidden}

@@ -13,7 +13,13 @@
 	/* وضع الفحص: أضف ‎?sada_pwa_test=1‎ إلى رابط الموقع لمسح الإخفاء وإظهار النافذة فورًا */
 	var TEST = /[?&]sada_pwa_test=1/.test(location.search);
 	var KEY = 'sadaPwaHideUntil', deferred = null, shown = false, pendingManual = '';
-	function store(set, v) { try { if (set) { localStorage.setItem(KEY, v); } else { return localStorage.getItem(KEY); } } catch (e) {} return null; }
+	var DAY = 86400000, EVER = 3650, DAYS_IOS = Math.max(1, num(box.getAttribute('data-days-ios'), 30));
+	/* الحفظ في مكانين: سفاري يمحو ما تحفظه الصفحة بعد 7 أيام، ويبقى ما يحفظه الموقع. و0 يلغيه */
+	function until() { try { return parseInt(localStorage.getItem(KEY), 10) || 0; } catch (e) { return 0; } }
+	function hide(days) {
+		try { localStorage.setItem(KEY, String(Date.now() + days * DAY)); } catch (e) {}
+		if (window.fetch) fetch(SCOPE + '?sada_pwa=hide&d=' + Math.min(days, 400), { cache: 'no-store', keepalive: true }).catch(function () {});
+	}
 	var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
 	var ua = navigator.userAgent || '';
 	var isIOS = /iphone|ipad|ipod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
@@ -21,11 +27,15 @@
 	var isSafari = /safari/i.test(ua) && !/chrome|crios|fxios|edg|opr|android/i.test(ua);
 	var isMacSafari = isSafari && !isIOS && /Macintosh/.test(ua);
 	var isDeskChromium = !isIOS && !isAndroid && !/mobile/i.test(ua) && /chrome|edg/i.test(ua) && !/opr\/|opera/i.test(ua);
-	if (standalone) { if (TEST && window.console) console.log('[sada-pwa] already running as installed app'); return; }
+	if (standalone) { /* فُتح من أيقونته: نحفظ أنه مثبّت ليُعرف في المتصفح أيضًا (أندرويد) */
+		if (until() < Date.now() + 1000 * DAY) hide(EVER);
+		if (TEST && window.console) console.log('[sada-pwa] already running as installed app');
+		return;
+	}
 
 	if ('serviceWorker' in navigator && SW) { navigator.serviceWorker.register(SW, { scope: SCOPE }).catch(function (err) { if (TEST && window.console) console.warn('SW register failed', err); }); }
 
-	function hidden() { var t = parseInt(store(false), 10); return t && Date.now() < t; }
+	function hidden() { return Date.now() < until() || ('; ' + document.cookie).indexOf('; sada_pwa_hide=1') > -1; }
 	var bk = window.wqBack ? wqBack.handle(function () { close(true); }) : { open: function () {}, release: function () {} };
 	function close(later) {
 		bk.release();
@@ -33,26 +43,36 @@
 		setTimeout(function () { box.hidden = true; }, 350);
 		document.documentElement.classList.remove('sada-pwa-lock');
 		shown = false;
-		if (later) store(true, String(Date.now() + DAYS * 86400000));
+		var d = isIOS || isMacSafari ? DAYS_IOS : DAYS;
+		if (later && until() < Date.now() + d * DAY) hide(d);
 	}
 	var links = document.querySelectorAll('[data-sada-install]');
 	function showLinks() { links.forEach(function (a) { a.hidden = false; }); }
+	function hideLinks() { links.forEach(function (a) { a.hidden = true; }); }
+	/* من رأى الخطوات فقد ثبّت غالبًا: لا تعود النافذة وحدها قبل 90 يومًا */
+	function steps() {
+		box.querySelector('[' + pendingManual + ']').hidden = false;
+		box.querySelector('[data-pwa-install]').hidden = true;
+		if (until() < Date.now() + 90 * DAY) hide(90);
+	}
 	function open(force) {
+		force = force === true;
 		if (shown || (!force && hidden())) return;
 		var ios = !deferred && (isIOS || isMacSafari);
 		var desk = !deferred && !ios && !isAndroid && isDeskChromium; /* حاسوب: لم يصل الحدث، نعرض الخطوات اليدوية */
 		var and = !deferred && !ios && isAndroid; /* أندرويد لم يُرسل المتصفح فيه حدث التثبيت: نعرض الخطوات اليدوية */
 		if (!deferred && !ios && !and && !desk) { if (!force) return; and = true; } /* متصفح لا يدعم التثبيت: نعرض الخطوات اليدوية فقط عند الطلب الصريح */
 		shown = true;
-		/* أندرويد وحاسوب كروم: يظهر زر «تثبيت التطبيق» دائمًا؛ فإن لم يوفّر المتصفح التثبيت المباشر تظهر الخطوات اليدوية عند الضغط عليه فقط.
-		   آيفون وماك سفاري لا يملكان تثبيتًا مباشرًا، فيعرضان الخطوات من البداية. */
-		pendingManual = and ? 'data-pwa-and' : (desk ? 'data-pwa-desk' : '');
+		/* يظهر زر «تثبيت التطبيق» دائمًا، وحيث لا تثبيت مباشر تظهر الخطوات عند الضغط عليه. ومن طلبها من الرابط يراها فورًا */
+		pendingManual = and ? 'data-pwa-and' : desk ? 'data-pwa-desk' : ios ? 'data-pwa-ios' : '';
 		var an = box.querySelector('[data-pwa-and]'); if (an) an.hidden = true;
 		var dk = box.querySelector('[data-pwa-desk]'); if (dk) dk.hidden = true;
-		box.querySelector('[data-pwa-ios]').hidden = !ios;
+		box.querySelector('[data-pwa-ios]').hidden = true;
 		box.querySelector('[data-pwa-mac]').hidden = !isMacSafari || isIOS;
 		box.querySelector('[data-pwa-iph]').hidden = !isIOS;
-		box.querySelector('[data-pwa-install]').hidden = ios;
+		box.querySelector('[data-pwa-install]').hidden = false;
+		box.querySelector('[data-pwa-had]').hidden = !pendingManual || force;
+		if (pendingManual && force) steps();
 		box.hidden = false;
 		document.documentElement.classList.add('sada-pwa-lock');
 		bk.open();
@@ -61,21 +81,30 @@
 		/* وصل حدث التثبيت: إن كانت النافذة ظاهرة بالخطوات اليدوية (وصل الحدث متأخرًا) نحوّلها فورًا إلى زر التثبيت المباشر */
 	function toInstall() {
 		['data-pwa-and', 'data-pwa-desk', 'data-pwa-ios'].forEach(function (a) { var n = box.querySelector('[' + a + ']'); if (n) n.hidden = true; });
-		pendingManual = ''; var b = box.querySelector('[data-pwa-install]'); if (b) b.hidden = false;
+		pendingManual = ''; var b = box.querySelector('[data-pwa-install]'); if (b) b.hidden = false; box.querySelector('[data-pwa-had]').hidden = true;
 	}
 	function onBIP(e) {
 		if (e === deferred) return;
 		if (e.preventDefault) e.preventDefault();
 		deferred = e; showLinks();
+		if (until() > Date.now() + 1000 * DAY) hide(0); /* الحدث لا يصل للمثبّت، فوصوله يعني أن التطبيق حُذف */
 		if (shown) { toInstall(); } else { setTimeout(open, DELAY); }
 	}
 	window.addEventListener('beforeinstallprompt', onBIP);
 	if (window.sadaBIP) onBIP(window.sadaBIP); /* الحدث وصل قبل تحميل هذا الملف */
 	window.sadaBIPcb = onBIP; /* يستدعيه المُلتقط المبكر إن وصل الحدث بين التقاطه وتشغيل هذا الملف */
 	if (isIOS || isMacSafari) { showLinks(); setTimeout(open, DELAY); }
-	/* أندرويد وسطح المكتب: إن لم يصل حدث التثبيت خلال مهلة قصيرة بعد التأخير المضبوط، تظهر النافذة بالخطوات اليدوية */
-	if (isAndroid) { setTimeout(function () { if (!deferred) { showLinks(); open(); } }, DELAY + 2500); }
-	if (isDeskChromium) { setTimeout(function () { if (!deferred) { showLinks(); open(); } }, DELAY + 3000); }
+	/* لم يصل الحدث: إما أنه مثبّت وإما أن المتصفح لا يثبّت مباشرة. فلا تظهر النافذة وحدها إلا لمتصفح لا يعرف الحدث أصلًا (فايرفوكس أندرويد)، ويبقى الرابط في الفوتر لغير المثبّت */
+	function late() {
+		if (deferred || until() > Date.now() + 1000 * DAY) return;
+		showLinks();
+		if (isAndroid && !('onbeforeinstallprompt' in window)) open();
+	}
+	var ask = navigator.getInstalledRelatedApps ? navigator.getInstalledRelatedApps().then(function (a) { return a.length > 0; }, function () { return false; }) : Promise.resolve(false);
+	ask.then(function (yes) {
+		if (yes && !TEST) { deferred = null; hideLinks(); hide(EVER); if (shown) close(false); return; }
+		if (isAndroid || isDeskChromium) setTimeout(late, DELAY + 2500);
+	});
 	var dbg = null;
 	function log(msg, bad) {
 		if (!TEST) return;
@@ -108,19 +137,18 @@
 		else { fetch(ml.href, { cache: 'no-store' }).then(function (r) { var ct = r.headers.get('content-type'); console.log('[sada-pwa] manifest', r.status, ct); return r.json(); }).then(function (m) { console.log('[sada-pwa] manifest json', m); (m.icons || []).forEach(function (ic) { fetch(ic.src).then(function (r) { console.log('[sada-pwa] icon', ic.sizes, ic.purpose, r.status); }); }); }).catch(function (err) { console.warn('[sada-pwa] manifest غير صالح', err); }); }
 		if (navigator.serviceWorker) navigator.serviceWorker.getRegistration(SCOPE).then(function (r) { console.log('[sada-pwa] service worker', r ? (r.active ? 'active' : 'registered') : 'غير مسجّل'); });
 	}
-	if (TEST) { store(true, '0'); if (window.console) console.log('[sada-pwa] test mode', { deferred: !!deferred, ios: isIOS, android: isAndroid, standalone: standalone }); setTimeout(function () { open(true); }, 600); }
+	if (TEST) { hide(0); if (window.console) console.log('[sada-pwa] test mode', { deferred: !!deferred, ios: isIOS, android: isAndroid, standalone: standalone }); setTimeout(function () { open(true); }, 600); }
 	document.addEventListener('click', function (e) {
 		if (e.target.closest('[data-sada-install]')) { e.preventDefault(); shown = false; box.hidden = true; open(true); }
 	});
-	window.addEventListener('appinstalled', function () { deferred = null; close(false); store(true, String(Date.now() + 3650 * 86400000)); });
+	window.addEventListener('appinstalled', function () { deferred = null; close(false); hideLinks(); hide(EVER); });
 
 	box.addEventListener('click', function (e) {
 		if (e.target === box) { close(true); return; }
 		if (e.target.closest('[data-pwa-close]')) { close(true); return; }
+		if (e.target.closest('[data-pwa-had]')) { close(false); hide(EVER); return; }
 		if (e.target.closest('[data-pwa-install]') && !deferred) {
-			/* لا تثبيت مباشر من هذا المتصفح الآن: نعرض الخطوات اليدوية مكان الزر */
-			var mn = pendingManual && box.querySelector('[' + pendingManual + ']');
-			if (mn) { mn.hidden = false; box.querySelector('[data-pwa-install]').hidden = true; }
+			if (pendingManual) steps(); /* لا تثبيت مباشر من هذا المتصفح: الخطوات مكان الزر */
 			return;
 		}
 		if (e.target.closest('[data-pwa-install]') && deferred) {

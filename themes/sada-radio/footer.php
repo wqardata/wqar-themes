@@ -16,6 +16,7 @@
         $tt = trim((string) get_theme_mod('sada_f_top_text', 'العودة للأعلى ↑')); ?>
       <a href="#top"><?php echo esc_html($tt !== '' ? $tt : 'العودة للأعلى ↑'); ?></a>
     <?php endif; ?>
+    <?php if (function_exists('sada_pwa_on') && sada_pwa_on() && get_theme_mod('sada_pwa_link', true)) : ?><a href="#sada-pwa" data-sada-install hidden>ثبّت التطبيق</a><?php endif; ?>
     <?php $fx = trim((string) get_theme_mod('sada_f_extra', '')); if ($fx !== '') : ?>
       <span class="footer-extra"><?php echo esc_html($fx); ?></span>
     <?php endif; ?>

@@ -45,6 +45,14 @@ function sada_pwa_icons() {
 add_action('template_redirect', function () {
     $w = isset($_GET['sada_pwa']) ? sanitize_key(wp_unslash($_GET['sada_pwa'])) : '';
     if ($w === '' || !sada_pwa_on()) return;
+    if ($w === 'hide') { /* سفاري يمحو ما تحفظه الصفحة بنفسها بعد 7 أيام، ولا يمحو ما يحفظه الموقع */
+        $d = isset($_GET['d']) ? min(400, absint($_GET['d'])) : 0;
+        status_header(204);
+        nocache_headers();
+        header('X-LiteSpeed-Cache-Control: no-cache');
+        setcookie('sada_pwa_hide', '1', ['expires' => $d ? time() + $d * DAY_IN_SECONDS : 1, 'path' => sada_pwa_base(), 'secure' => is_ssl(), 'samesite' => 'Lax']);
+        exit;
+    }
     header('Cache-Control: public, max-age=' . ($w === 'sw' ? 3600 : 86400));   /* لا يُشغَّل ووردبريس كاملًا من أجلهما مع كل زيارة */
     header('X-LiteSpeed-Cache-Control: public,max-age=86400');
     if ($w === 'manifest') {
@@ -63,6 +71,7 @@ add_action('template_redirect', function () {
             'background_color' => '#141111',
             'theme_color'      => '#141111',
             'prefer_related_applications' => false,
+            'related_applications' => [['platform' => 'webapp', 'url' => home_url('/') . '?sada_pwa=manifest']], /* يتيح سؤال المتصفح: هل التطبيق مثبّت؟ */
             'icons'            => sada_pwa_icons(),
         ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
         exit;
@@ -119,7 +128,7 @@ add_action('wp_footer', function () {
     $logo  = (string) get_site_icon_url(128);
     if ($logo === '') $logo = get_template_directory_uri() . '/assets/pwa-192.png';
     ?>
-<div class="sada-pwa" id="sada-pwa" role="dialog" aria-modal="true" aria-labelledby="sada-pwa-t" data-sw="<?php echo esc_url(sada_pwa_url('sw')); ?>" data-scope="<?php echo esc_attr(sada_pwa_base()); ?>" data-delay="<?php echo (int) max(0, (int) get_theme_mod('sada_pwa_delay', 4)) * 1000; ?>" data-days="<?php echo (int) max(1, (int) get_theme_mod('sada_pwa_days', 7)); ?>" hidden>
+<div class="sada-pwa" id="sada-pwa" role="dialog" aria-modal="true" aria-labelledby="sada-pwa-t" data-sw="<?php echo esc_url(sada_pwa_url('sw')); ?>" data-scope="<?php echo esc_attr(sada_pwa_base()); ?>" data-days-ios="<?php echo (int) max(1, (int) get_theme_mod('sada_pwa_days_ios', 30)); ?>" data-delay="<?php echo (int) max(0, (int) get_theme_mod('sada_pwa_delay', 4)) * 1000; ?>" data-days="<?php echo (int) max(1, (int) get_theme_mod('sada_pwa_days', 7)); ?>" hidden>
   <div class="sada-pwa__card">
     <button type="button" class="sada-pwa__x" data-pwa-close aria-label="إغلاق">&times;</button>
     <img class="sada-pwa__logo" src="<?php echo esc_url($logo); ?>" alt="" width="64" height="64">
@@ -157,6 +166,7 @@ add_action('wp_footer', function () {
     </div>
     <div class="sada-pwa__act">
       <button type="button" class="sada-pwa__go" data-pwa-install>تثبيت التطبيق</button>
+      <button type="button" class="sada-pwa__later sada-pwa__had" data-pwa-had hidden>ثبّته من قبل</button>
       <button type="button" class="sada-pwa__later" data-pwa-close>ليس الآن</button>
     </div>
   </div>
@@ -175,4 +185,6 @@ add_action('customize_register', function ($wp) {
     $add('sada_pwa_text', 'استمع إلى الحلقات بسرعة من شاشتك الرئيسية، وبتجربة أنسب بملء الشاشة.', 'sanitize_textarea_field', ['type' => 'textarea', 'label' => 'النص']);
     $add('sada_pwa_delay', 4, 'absint', ['type' => 'number', 'label' => 'تظهر بعد كم ثانية']);
     $add('sada_pwa_days', 7, 'absint', ['type' => 'number', 'label' => 'عند الضغط على «ليس الآن» تُخفى كم يومًا']);
+    $add('sada_pwa_days_ios', 30, 'absint', ['type' => 'number', 'label' => 'وعلى آيفون وسفاري كم يومًا (لا يخبران الموقع أن التطبيق مثبّت)']);
+    $add('sada_pwa_link', true, function ($v) { return (bool) $v; }, ['type' => 'checkbox', 'label' => 'رابط «ثبّت التطبيق» في أسفل الموقع لمن لم يثبّت']);
 });
