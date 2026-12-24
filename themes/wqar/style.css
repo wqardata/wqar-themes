@@ -4,7 +4,7 @@ Theme URI: https://www.wqargroup.com/
 Author: مجموعة وقار
 Author URI: https://www.wqargroup.com/
 Description: قالب خفيف لموقع مجموعة وقار للمعرفة. يعرض الإصدارات (ملفات PDF مجانية) تلقائيًا في الصفحة الرئيسية.
-Version: 3.3
+Version: 3.4
 Update URI: https://themes.wqargroup.com/wqar
 Text Domain: wqar
 Requires at least: 6.0
@@ -698,7 +698,7 @@ html.smodal-open { overflow: hidden; }
 	.wqar-nh-nav .nav-toggle[aria-expanded="true"] { background: rgba(255,255,255,.26); }
 	.wqar-nh-nav .nav-search .btn__icon { width: 22px; height: 22px; margin: 0; }
 	.wqar-nh-nav .nav-toggle__icon path { stroke-width: 2.5; }
-	.wqar-nh-nav .nav-toggle__icon .l2 { stroke: var(--gold); d: path("M7 12h13"); }
+	.wqar-nh-nav .nav-toggle__icon .l2 { stroke: var(--gold); transform: scaleX(.65); }
 	.wqar-nh-nav .site-header .site-nav { display: grid; inset: calc(100% + 4px) auto auto 16px; width: max-content; max-width: calc(100% - 32px); gap: 0; padding: 6px 20px; border-radius: 18px; background: var(--ink); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 26px 40px -18px rgba(0,30,36,.6); visibility: hidden; opacity: 0; transform: translateY(-6px) scale(.96); transform-origin: top left; transition: opacity .2s, transform .25s, visibility .25s; }
 	.wqar-nh-nav .site-header .site-nav.is-open { visibility: visible; opacity: 1; transform: none; }
 	.wqar-nh-nav .site-nav ul { display: block; }
