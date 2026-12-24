@@ -14,7 +14,7 @@
           <div class="entry-content"><?php the_content(); ?></div>
         <?php else : ?>
           <h2><a href="<?php the_permalink(); ?>"><?php the_title(); ?></a></h2>
-          <div class="entry-meta"><?php echo esc_html(get_the_date()); ?></div>
+          <div class="entry-meta"><?php echo sada_new_badge(get_the_ID(), 'entry-new') . esc_html(get_the_date()); ?></div>
           <div class="entry-content"><?php the_excerpt(); ?></div>
         <?php endif; ?>
       </article>

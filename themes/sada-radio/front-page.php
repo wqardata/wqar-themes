@@ -29,9 +29,11 @@ $is_editor = current_user_can('edit_posts');
         <?php echo esc_html(sada_opt('hero_post')); ?>
       </h1>
       <p><?php echo esc_html(sada_opt('hero_text')); ?></p>
+      <?php if (sada_opt('listen_btn') !== '') : ?>
       <div class="actions">
-        <a href="#episodes" class="btn btn-primary" data-sada-start>▶ ابدأ الاستماع</a>
+        <a href="#episodes" class="btn btn-primary" data-sada-start>▶ <?php echo esc_html(sada_opt('listen_btn')); ?></a>
       </div>
+      <?php endif; ?>
     </div>
     <div class="visual" aria-hidden="true">
       <div class="ring"></div><div class="ring"></div><div class="ring"></div>
@@ -42,8 +44,8 @@ $is_editor = current_user_can('edit_posts');
         <?php get_template_part('player'); ?>
         <?php if ($episodes->have_posts()) : ?>
           <div class="pcard-list">
-            <?php if (sada_cat_terms()) : sada_cat_bar(); else : ?>
-              <div class="pcard-head"><strong>القائمة الصوتية</strong><small>اضغط لتستمع</small></div>
+            <?php if (sada_cat_terms()) : sada_cat_bar(); elseif (sada_opt('list_title') !== '' || sada_opt('list_hint') !== '') : ?>
+              <div class="pcard-head"><?php if (sada_opt('list_title') !== '') : ?><strong><?php echo esc_html(sada_opt('list_title')); ?></strong><?php endif; if (sada_opt('list_hint') !== '') : ?><small><?php echo esc_html(sada_opt('list_hint')); ?></small><?php endif; ?></div>
             <?php endif; ?>
             <div class="ep-scroll" tabindex="0" role="region" aria-label="قائمة كل الحلقات">
               <div class="episodes" data-shuffle>
@@ -66,7 +68,7 @@ if ($mp) : ?>
 <section class="mushaf-promo">
   <a class="mushaf-card" href="<?php echo esc_url(get_permalink($mp[0])); ?>">
     <svg class="mushaf-card-ic" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5C10.3 5.2 7.9 4.6 4 4.6v13.2c3.9 0 6.3.7 8 2 1.7-1.3 4.1-2 8-2V4.6c-3.9 0-6.3.6-8 1.9z"/><path d="M12 6.5v13.3"/><path d="M7 8.8h2.2M7 11.6h2.2M14.8 8.8H17M14.8 11.6H17"/></svg>
-    <span class="mushaf-card-txt"><strong><?php echo esc_html(get_the_title($mp[0])); ?></strong><small>استمع إلى التلاوات بأصوات القرّاء</small></span>
+    <span class="mushaf-card-txt"><strong><?php echo esc_html(get_the_title($mp[0])); ?></strong><?php if (sada_opt('mushaf_sub') !== '') : ?><small><?php echo esc_html(sada_opt('mushaf_sub')); ?></small><?php endif; ?></span>
     <span class="mushaf-card-go" aria-hidden="true">←</span>
   </a>
 </section>
@@ -89,10 +91,7 @@ if ($mp) : ?>
 <!-- Programs -->
 <section id="programs" class="alt">
   <div class="wrap">
-    <div class="head">
-      <div class="eyebrow">برامجنا</div>
-      <h2>اختر ما يناسب مزاجك</h2>
-    </div>
+    <?php sada_section_head('prog'); ?>
     <div class="cards">
       <?php while ($programs->have_posts()) : $programs->the_post();
           $icon = get_post_meta(get_the_ID(), '_sada_icon', true) ?: '🎙';
@@ -114,10 +113,7 @@ if ($mp) : ?>
 <!-- Hosts -->
 <section id="hosts">
   <div class="wrap">
-    <div class="head">
-      <div class="eyebrow">فريقنا</div>
-      <h2>الأصوات التي تعرفها</h2>
-    </div>
+    <?php sada_section_head('host'); ?>
     <div class="host-grid">
       <?php while ($hosts->have_posts()) : $hosts->the_post(); ?>
         <div class="host">
@@ -138,10 +134,7 @@ if ($mp) : ?>
 <!-- Partners -->
 <section id="platforms" class="alt">
   <div class="wrap">
-    <div class="head">
-      <?php if (sada_opt('plat_eyebrow') !== '') : ?><div class="eyebrow"><?php echo esc_html(sada_opt('plat_eyebrow')); ?></div><?php endif; ?>
-      <h2><?php echo esc_html(sada_opt('plat_title')); ?></h2>
-    </div>
+    <?php sada_section_head('plat'); ?>
     <?php if ($platforms->have_posts()) : ?>
       <div class="platforms">
         <?php while ($platforms->have_posts()) : $platforms->the_post();
@@ -150,7 +143,7 @@ if ($mp) : ?>
           $plabel = trim((string) get_post_meta(get_the_ID(), '_sada_label', true));
           if ($plabel === '') $plabel = get_the_title();
           $tag   = $purl ? 'a' : 'div';
-          $attrs = $purl ? ' href="' . esc_url($purl) . '" target="_blank" rel="noopener"' : '';
+          $attrs = $purl ? ' href="' . esc_url($purl) . '"' . (sada_is_own_url($purl) ? '' : ' target="_blank" rel="noopener"') : '';
         ?>
           <<?php echo $tag . $attrs; ?> class="plat">
             <span class="plat-logo">

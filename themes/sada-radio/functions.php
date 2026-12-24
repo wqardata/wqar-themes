@@ -24,6 +24,7 @@ add_action('wp_head', function () {
 }, 1);
 
 require_once get_template_directory() . '/inc/mushaf.php'; /* المصاحف الصوتية: قسم مستقل تمامًا عن الحلقات */
+require_once get_template_directory() . '/inc/new-badge.php'; /* شارة «جديد» على الحلقات */
 require_once get_template_directory() . '/inc/footer-design.php'; /* تحكم كامل بالتذييل من التخصيص */
 require_once get_template_directory() . '/inc/google-settings.php'; /* مفتاح جوجل: صفحة الإعدادات في لوحة التحكم، ومفتاح المتصفح لبث درايف في الموقع */
 require_once get_template_directory() . '/inc/site-core.php'; /* التحديث والبريد وصفحة الإنقاذ وحماية الدخول */
@@ -137,14 +138,15 @@ function sada_cat_terms() {
 function sada_cat_bar($links = false, $current = 0) {
     $terms = sada_cat_terms();
     if (!$terms) return;
+    $all = sada_opt('cat_all') !== '' ? sada_opt('cat_all') : sada_defaults()['cat_all'][0];   /* زر لا يُستغنى عنه: الفارغ يعيد كلمته */
     echo '<div class="cat-bar" role="group" aria-label="تصنيفات الأصوات">';
     if ($links) {
-        printf('<a class="cat%s" href="%s">الكل</a>', $current ? '' : ' is-on', esc_url(get_post_type_archive_link('episode')));
+        printf('<a class="cat%s" href="%s">%s</a>', $current ? '' : ' is-on', esc_url(get_post_type_archive_link('episode')), esc_html($all));
         foreach ($terms as $t) {
             printf('<a class="cat%s" href="%s">%s</a>', ((int) $t->term_id === (int) $current) ? ' is-on' : '', esc_url(get_term_link($t)), esc_html($t->name));
         }
     } else {
-        echo '<button type="button" class="cat" data-cat="" aria-pressed="true">الكل</button>';
+        echo '<button type="button" class="cat" data-cat="" aria-pressed="true">' . esc_html($all) . '</button>';
         foreach ($terms as $t) {
             printf('<button type="button" class="cat" data-cat="%d" aria-pressed="false">%s</button>', (int) $t->term_id, esc_html($t->name));
         }
@@ -261,12 +263,21 @@ function sada_defaults() {
         'hero_accent' => ['تحكي', 'العنوان الرئيسي: الكلمة الملونة', 'text'],
         'hero_post'   => ['ما يستحق أن يُسمع', 'العنوان الرئيسي: الجزء الأخير', 'text'],
         'hero_text'   => ['برامج وحلقات صوتية مسجلة، تستمع إليها متى شئت وأينما كنت، بلا انتظار موعد بث.', 'الوصف تحت العنوان', 'textarea'],
+        'listen_btn'  => ['ابدأ الاستماع', 'زر الاستماع في الواجهة (اتركه فارغًا لإخفائه)', 'text'],
+        'cat_all'     => ['الكل', 'قائمة الحلقات: أول زر في أزرار التصنيفات (إن تُرك فارغًا كُتب «الكل»)', 'text'],
+        'list_title'  => ['القائمة الصوتية', 'قائمة الحلقات: العنوان (يظهر إن لم تكن هناك تصنيفات)', 'text'],
+        'list_hint'   => ['اضغط لتستمع', 'قائمة الحلقات: العبارة الصغيرة بجانب العنوان (اتركها فارغة لإخفائها)', 'text'],
+        'mushaf_sub'  => ['استمع إلى التلاوات بأصوات القرّاء', 'بطاقة المصحف الصوتي: السطر تحت الاسم (اتركه فارغًا لإخفائه)', 'text'],
         'stat1_n' => ['120+', 'رقم 1', 'text'],        'stat1_l' => ['حلقة صوتية', 'وصف الرقم 1', 'text'],
         'stat2_n' => ['8', 'رقم 2', 'text'],           'stat2_l' => ['برامج أسبوعية', 'وصف الرقم 2', 'text'],
         'stat3_n' => ['50 ألف', 'رقم 3', 'text'],      'stat3_l' => ['مستمع شهريًا', 'وصف الرقم 3', 'text'],
         'stat4_n' => ['24/7', 'رقم 4', 'text'],        'stat4_l' => ['متاحة في أي وقت', 'وصف الرقم 4', 'text'],
+        'prog_eyebrow' => ['برامجنا', 'قسم البرامج: الكلمة الصغيرة فوق العنوان (اتركها فارغة لإخفائها)', 'text'],
+        'prog_title'   => ['اختر ما يناسب مزاجك', 'قسم البرامج: العنوان (اتركه فارغًا لإخفائه)', 'text'],
+        'host_eyebrow' => ['فريقنا', 'قسم المقدمين: الكلمة الصغيرة فوق العنوان (اتركها فارغة لإخفائها)', 'text'],
+        'host_title'   => ['الأصوات التي تعرفها', 'قسم المقدمين: العنوان (اتركه فارغًا لإخفائه)', 'text'],
         'plat_eyebrow' => ['منصات صديقة', 'قسم الشركاء: الكلمة الصغيرة فوق العنوان (اتركها فارغة لإخفائها)', 'text'],
-        'plat_title'   => ['شركاؤنا', 'قسم الشركاء: العنوان', 'text'],
+        'plat_title'   => ['شركاؤنا', 'قسم الشركاء: العنوان (اتركه فارغًا لإخفائه)', 'text'],
         'email'   => ['', 'بريد التواصل', 'email'],
         'footer'  => ['', 'نص التذييل (اتركه فارغًا للنص التلقائي)', 'text'],
     ];
@@ -300,6 +311,24 @@ function sada_customize($wp) {
 add_action('customize_register', 'sada_customize');
 
 /* ---------- دوال مساعدة للقوالب ---------- */
+
+/* عنوان قسم في الرئيسية: الكلمة الصغيرة والعنوان من اللوحة، والفارغ منهما لا يترك أثرًا */
+function sada_section_head($key) {
+    $small = sada_opt($key . '_eyebrow');
+    $title = sada_opt($key . '_title');
+    if ($small === '' && $title === '') return;
+    echo '<div class="head">';
+    if ($small !== '') echo '<div class="eyebrow">' . esc_html($small) . '</div>';
+    if ($title !== '') echo '<h2>' . esc_html($title) . '</h2>';
+    echo '</div>';
+}
+
+/* رابط داخل مواقعنا؟ (النطاق الأب المشترك وكل ما تحته) فيُفتح في الشاشة نفسها، والخارجي وحده في تبويب جديد */
+function sada_is_own_url($url) {
+    $host = strtolower((string) wp_parse_url((string) $url, PHP_URL_HOST));
+    if ($host === '' || $host === strtolower((string) wp_parse_url(home_url(), PHP_URL_HOST))) return true;
+    return (bool) preg_match('/(^|\.)wqargroup\.com$/', $host);
+}
 
 /* هل تحتاج هذه الصفحة إلى المشغّل؟ (لا نطبع شيئًا في الصفحات الأخرى) */
 function sada_has_player() {
@@ -422,7 +451,7 @@ function sada_episode_card($id = null) {
     $title = get_the_title($id);
     ?>
     <article class="ep"<?php echo sada_track_attrs($id); ?>>
-        <?php echo sada_play_button((bool) $audio, $title); ?>
+        <?php echo sada_play_button((bool) $audio, $title) . sada_new_badge($id); ?>
         <div class="ep-body">
             <?php if ($meta) : ?><div class="meta"><?php echo esc_html($meta); ?></div><?php endif; ?>
             <h3><?php echo esc_html($title); ?></h3>

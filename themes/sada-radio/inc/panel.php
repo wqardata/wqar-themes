@@ -76,6 +76,7 @@ function sdp_sections() {
 			array( 'cz_section', 'static_front_page', array( 'title' => 'ما تعرضه الصفحة الرئيسية' ) ),
 			array( 'cz_section', 'sada', array( 'title' => 'الواجهة والنصوص والأرقام' ) ),
 			array( 'cz_section', 'sada_blocks' ),
+			array( 'cz_section', 'sada_new' ),
 		) ),
 
 		'features' => array( 'أدوات الموقع', 'admin-generic', 'edit_theme_options', 'الإعدادات', array( array( 'cz_section', 'sada_pwa' ) ) ),

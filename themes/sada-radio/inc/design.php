@@ -110,6 +110,7 @@ add_action('customize_register', function ($wp) {
     $map = [
         'sada'            => ['الواجهة والنصوص والأرقام', 10],
         'sada_blocks'     => ['أقسام الصفحة الرئيسية', 20],
+        'sada_new'        => ['شارة «جديد» على الحلقات', 25],
         'sada_colors'     => ['الألوان', 30],
         'sada_sizes'      => ['الأحجام والأشكال', 40],
         'sada_footer_sec' => ['التذييل', 50],
