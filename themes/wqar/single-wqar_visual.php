@@ -76,10 +76,11 @@ while (have_posts()) : the_post();
 				<span class="yt-item__thumb">
 					<?php if ($wqar_sth !== '') : ?><img src="<?php echo esc_url($wqar_sth); ?>" alt="" loading="lazy" referrerpolicy="no-referrer"><?php endif; ?>
 					<?php if ($wqar_sd !== '') : ?><span class="vcard__dur"><?php echo esc_html($wqar_sd); ?></span><?php endif; ?>
+					<?php echo wqar_views_pill($wqar_sid); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 				</span>
 				<span class="yt-item__body">
 					<span class="yt-item__title"><?php the_title(); ?></span>
-					<span class="yt-item__meta"><?php echo wqar_views_meta($wqar_sid, $wqar_sm); // phpcs:ignore WordPress.Security.EscapeOutput ?></span>
+					<span class="yt-item__meta"><?php echo esc_html(wqar_digits(implode(' • ', $wqar_sm))); ?></span>
 				</span>
 			</a>
 			<?php endwhile; wp_reset_postdata(); ?>

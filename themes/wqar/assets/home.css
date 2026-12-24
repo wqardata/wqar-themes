@@ -70,11 +70,23 @@
 
 /* صفحتا الألعاب والتطبيقات: الترويسة والتبويبات والعناوين من صفحة الإصدارات (style.css) */
 .nh-page { min-height: 50vh; }
-.nh-page--games .rhero__latest { grid-template-columns: minmax(0, 13rem) minmax(0, 1fr); }
-.nh-page--games .rhero__cover { aspect-ratio: 1200 / 630; }
+/* اللعبة المختارة: غلافها بعرض البطاقة، وتحته الاسم وزر اللعب */
+.nh-page--games .rhero__latest { position: relative; display: block; padding: 0; overflow: hidden; border: 0; background: #0c2a33; box-shadow: 0 14px 34px rgba(0, 0, 0, .3); }
+.nh-page--games .rhero__latest:hover { background: #0f343f; transform: none; }
+.nh-page--games .rhero__latest:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.nh-page--games .rhero__cover { aspect-ratio: 1200 / 630; border-radius: 0; box-shadow: none; }
+.nh-page--games .rhero__cover img { transition: transform .5s ease; }
+.nh-page--games .rhero__latest:hover .rhero__cover img { transform: scale(1.04); }
+.nh-page--games .rhero__info { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 1rem; align-items: center; padding: .85rem 1rem; }
+.nh-page--games .rhero__badge { position: absolute; top: .75rem; inset-inline-start: .75rem; padding: .2em .9em; box-shadow: 0 2px 8px rgba(0, 0, 0, .3); }
+.nh-page--games .rhero__name { grid-column: 1; font-size: 1.2rem; -webkit-line-clamp: 2; }
+.nh-page--games .rhero__meta { grid-column: 1; }
+.nh-page--games .rhero__cta { grid-column: 2; grid-row: 1 / span 2; display: inline-flex; align-items: center; gap: .55rem; margin: 0; min-height: 44px; padding: .4rem 1.15rem; border-radius: 99px; background: #edb900; color: #10201f; font-size: 1rem; text-decoration: none; white-space: nowrap; transition: background .2s ease; }
+.nh-page--games .rhero__cta::before { content: ""; width: .7em; height: .85em; background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.nh-page--games .rhero__latest:hover .rhero__cta { background: #ffcf26; }
+@media (prefers-reduced-motion: reduce) { .nh-page--games .rhero__cover img { transition: none; } }
+@media (max-width: 599px) { .nh-page--games .rhero__info { padding: .7rem .8rem; } .nh-page--games .rhero__name { font-size: 1.08rem; } }
 .nh-page .rhero__badge { white-space: nowrap; }
-@media (max-width: 599px) { .nh-page--games .rhero__latest { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: .8rem; } }
-@media (max-width: 359px) { .nh-page--games .rhero__latest { grid-template-columns: 1fr; } }
 .nh-page--apps .rhero__cover { aspect-ratio: 1; border-radius: 22%; }
 .nh-grid { display: grid; gap: 30px 24px; }
 .nh-grid.nh-games { grid-auto-flow: row; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-columns: auto; overflow: visible; }

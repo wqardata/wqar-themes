@@ -718,3 +718,5 @@ html.smodal-open { overflow: hidden; }
 /* المشاهدات على بطاقة المرئي: أيقونة وعدد */
 .views { display: inline-flex; align-items: center; gap: .3em; vertical-align: bottom; font-variant-numeric: lining-nums; }
 .views svg { width: 1.2em; height: 1.2em; flex: none; }
+.vpill { position: absolute; bottom: .45rem; inset-inline-start: .45rem; z-index: 1; display: inline-flex; padding: .16rem .6rem; border-radius: 99px; background: var(--ink); color: #fff; font-size: .78rem; font-weight: 700; line-height: 1.4; box-shadow: 0 1px 4px rgba(0, 0, 0, .3); }
+.rmini .vpill, .yt-item .vpill { bottom: 4px; inset-inline-start: 4px; padding: .05rem .45rem; font-size: .72rem; }

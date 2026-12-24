@@ -168,6 +168,9 @@ function wqar_views_meta($id, $rest = []) {
 		. ($rest ? ' • ' . esc_html(wqar_digits(implode(' • ', $rest))) : '');
 }
 
+/* كبسولة المشاهدات على غلاف المرئي: يمينًا، والمدة يسارًا */
+function wqar_views_pill($id) { return '<span class="vpill">' . wqar_views_meta($id) . '</span>'; }
+
 /* عمود المشاهدات والمؤلف في قائمة الكتب والكراسات بلوحة التحكم */
 foreach (wqar_book_types() as $wqar_t) {
 	add_filter('manage_' . $wqar_t . '_posts_columns', function ($cols) {
