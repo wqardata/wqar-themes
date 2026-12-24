@@ -50,12 +50,12 @@
 .nh-splash b { font: 700 1.4rem/1.4 var(--font-head); padding-inline: 10px; }
 
 /* شارة «جديد»: في طرف الغلاف المقابل لشارة «لعبة مختارة»، وفي التطبيق على حافة الهاتف العليا */
-.card__badge.nh-new { position: absolute; top: 10px; inset-inline: auto 10px; padding: .2em .9em; border-radius: 99px; font-size: .78rem; font-weight: 800; line-height: 1.7; white-space: nowrap; box-shadow: 0 2px 8px rgba(0, 0, 0, .3); }
+.card__badge.nh-new { position: absolute; top: 10px; inset-inline: auto 10px; padding: 0 .9em .4em; border-radius: 99px; font-size: .78rem; font-weight: 800; line-height: 1.7; white-space: nowrap; box-shadow: 0 2px 8px rgba(0, 0, 0, .3); }
 .nh-app .card__badge.nh-new { position: relative; top: auto; inset-inline: auto; grid-column: 1 / -1; grid-row: 3; align-self: start; justify-self: center; margin-top: 10px; }
 .nh-tags { display: flex; flex-wrap: wrap; gap: 6px; }
 .nh-page--games .nh-tags { display: contents; }
 .nh-page--games .rhero__latest .nh-new { top: .75rem; inset-inline-end: .75rem; font-size: .8rem; }
-.nh-page--apps .rhero__latest .nh-new { position: static; padding: .1em .75em; font-size: .8rem; line-height: inherit; box-shadow: none; }
+.nh-page--apps .rhero__latest .nh-new { position: static; padding: 0 .75em .2em; font-size: .8rem; line-height: inherit; box-shadow: none; }
 
 /* الألعاب: سطر واحد دائمًا */
 .nh-games { grid-auto-flow: column; grid-auto-columns: calc((100% - 72px) / 4); overflow-x: auto; scrollbar-width: none; padding-block: 4px; }
@@ -77,7 +77,7 @@
 .nh-row .nh-game__t { min-width: 0; padding: 13px 14px 13px 0; }
 .nh-row .nh-game__t b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .nh-row .nh-game__t small { color: rgba(255, 255, 255, .8); }
-.nh-game__badge { position: absolute; top: 10px; inset-inline-start: 10px; padding: .2em .9em; border-radius: 99px; background: #d92d20; color: #fff; font-size: .78rem; font-weight: 800; box-shadow: 0 2px 8px rgba(0, 0, 0, .3); }
+.nh-game__badge { position: absolute; top: 10px; inset-inline-start: 10px; padding: 0 .9em .4em; border-radius: 99px; background: #d92d20; color: #fff; font-size: .78rem; font-weight: 800; box-shadow: 0 2px 8px rgba(0, 0, 0, .3); }
 .nh-game__b { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; margin-inline-end: 12px; padding: 4px 14px; border-radius: 99px; background: var(--gold); color: #10201f; font-size: .92rem; font-weight: 700; white-space: nowrap; transition: background .2s ease; }
 .nh-game__b::before { content: ""; width: .65em; height: .8em; background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); }
 .nh-game:hover .nh-game__b { background: color-mix(in srgb, var(--gold) 85%, #fff); }
@@ -99,7 +99,7 @@
 .nh-page--games .rhero__cover img { transition: transform .5s ease; }
 .nh-page--games .rhero__latest:hover .rhero__cover img { transform: scale(1.04); }
 .nh-page--games .rhero__info { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 1rem; align-items: center; padding: .85rem 1rem; }
-.nh-page--games .rhero__badge { position: absolute; top: .75rem; inset-inline-start: .75rem; padding: .2em .9em; box-shadow: 0 2px 8px rgba(0, 0, 0, .3); }
+.nh-page--games .rhero__badge { position: absolute; top: .75rem; inset-inline-start: .75rem; padding: 0 .9em .4em; box-shadow: 0 2px 8px rgba(0, 0, 0, .3); }
 .nh-page--games .rhero__name { grid-column: 1; font-size: 1.2rem; -webkit-line-clamp: 2; }
 .nh-page--games .rhero__meta { grid-column: 1; }
 .nh-page--games .rhero__cta { grid-column: 2; grid-row: 1 / span 2; display: inline-flex; align-items: center; gap: .55rem; margin: 0; min-height: 44px; padding: .4rem 1.15rem; border-radius: 99px; background: var(--gold); color: #10201f; font-size: 1rem; text-decoration: none; white-space: nowrap; transition: background .2s ease; }

@@ -4,7 +4,7 @@ Theme URI: https://www.wqargroup.com/
 Author: مجموعة وقار
 Author URI: https://www.wqargroup.com/
 Description: قالب خفيف لموقع مجموعة وقار للمعرفة. يعرض الإصدارات (ملفات PDF مجانية) تلقائيًا في الصفحة الرئيسية.
-Version: 3.2
+Version: 3.3
 Update URI: https://themes.wqargroup.com/wqar
 Text Domain: wqar
 Requires at least: 6.0
@@ -271,9 +271,9 @@ html[dir="ltr"] .platforms--pos-left .platform { flex-direction: row; }
 
 /* بطاقات الإصدارات: شارة وتصنيف */
 .card__cover { position: relative; overflow: hidden; }
-.card__badge { position: absolute; top: .6rem; inset-inline-start: .6rem; background: #d92d20; color: #fff; font-size: .8rem; font-weight: 700; padding: .15em .75em; border-radius: 999px; z-index: 1; line-height: 1.6; }
+.card__badge { position: absolute; top: .6rem; inset-inline-start: .6rem; background: #d92d20; color: #fff; font-size: .8rem; font-weight: 700; padding: 0 .75em .3em; /* الحرف العربي ينزل عن المنتصف، فالحشو أسفله يوسّطه */ border-radius: 999px; z-index: 1; line-height: 1.6; }
 .card__badge { max-width: calc(100% - 1.2rem); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.card__badge--sm { top: 4px; inset-inline-start: 4px; max-width: calc(100% - 8px); padding: .05rem .5rem; font-size: .72rem; line-height: 1.4; }
+.card__badge--sm { top: 4px; inset-inline-start: 4px; max-width: calc(100% - 8px); padding: 0 .5rem .1rem; font-size: .72rem; line-height: 1.4; }
 .card__badge--inline { position: static; display: inline-block; margin-bottom: .5rem; align-self: flex-start; }
 .card__badge--sm.card__badge--inline { margin-bottom: 0; }
 /* المشاهدات أعلى يمين الغلاف الصغير، فالشارة يساره */
@@ -646,7 +646,7 @@ html.smodal-open { overflow: hidden; }
 .rhero__cover { display: block; aspect-ratio: 3 / 4; border-radius: 8px; overflow: hidden; background: rgba(255,255,255,.15); box-shadow: 0 6px 18px rgba(0,0,0,.3); }
 .rhero__cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .rhero__info { display: flex; flex-direction: column; align-items: flex-start; gap: .35rem; min-width: 0; }
-.rhero__badge { background: #d92d20; color: #fff; font-size: .8rem; font-weight: 800; padding: .1em .75em; border-radius: 999px; }
+.rhero__badge { background: #d92d20; color: #fff; font-size: .8rem; font-weight: 800; padding: 0 .75em .2em; border-radius: 999px; }
 .rhero__name { font-size: 1.08rem; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .rhero__meta { font-size: .85rem; color: rgba(255,255,255,.8); }
 .rhero__cta { margin-top: .2rem; font-size: .9rem; font-weight: 700; color: #fff; text-decoration: underline; text-underline-offset: .3em; text-decoration-color: rgba(255,255,255,.55); }
