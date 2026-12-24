@@ -18,6 +18,7 @@ add_action( 'send_headers', function () {
 } );
 /* صفحات الأعضاء وحدها (الدخول، التسجيل، الاستعادة، حسابي) لا تُعرض داخل إطار من موقع آخر: تمنع خداع النقر
    (مثل إطار شفاف فوق زر «إلغاء الاشتراك») وانتحال نموذج الدخول. بقية الموقع يبقى قابلًا للتضمين كما أراد التصميم.
+   موقع وقار وحده مسموح: تطبيقه يعرض رواق داخله (شريط المجموعة).
    لإضافة مواقع موثوقة: الفلتر rw_frame_ancestors (مثال: "'self' https://app.example.com"). */
 add_action( 'template_redirect', function () {
 	if ( headers_sent() || ! is_singular() ) { return; }
@@ -25,7 +26,7 @@ add_action( 'template_redirect', function () {
 	if ( ! $p || empty( $p->post_content ) ) { return; }
 	foreach ( array( 'rw_login', 'rw_register', 'rw_recover', 'rw_profile' ) as $sc ) {
 		if ( has_shortcode( $p->post_content, $sc ) ) {
-			header( 'Content-Security-Policy: frame-ancestors ' . apply_filters( 'rw_frame_ancestors', "'self'" ) );
+			header( 'Content-Security-Policy: frame-ancestors ' . apply_filters( 'rw_frame_ancestors', "'self' https://www.wqargroup.com" ) );
 			return;
 		}
 	}

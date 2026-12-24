@@ -90,7 +90,7 @@
 		}
 		function initTips() {
 			if (tipsDone) return; tipsDone = true;
-			var li = root.querySelector('[data-tip=install]'); if (!li || !cfg.pwa) return;
+			var li = root.querySelector('[data-tip=install]'); if (!li || !cfg.pwa || window.self !== window.top) return; /* لا تثبيت من داخل تطبيق وقار */
 			li.hidden = false;
 			if (installed()) markInstalled();
 		}

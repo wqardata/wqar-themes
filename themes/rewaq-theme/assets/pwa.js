@@ -3,6 +3,8 @@
 	function boot() {
 	var box = document.getElementById('rw-pwa');
 	if (!box || !window.RWPWA) return;
+	/* معروض داخل تطبيق وقار: لا عرض تثبيت، ولا يُحفظ أنه مثبّت */
+	if (window.self !== window.top) return;
 	var KEY = 'rwPwaHideUntil', deferred = null, shown = false, manual = '';
 	var DAY = 86400000, EVER = 3650, DELAY = Number(RWPWA.delay) || 0; /* تصل القيمة نصًا، فالجمع عليها بلا تحويل يصير 40002500 */
 	/* الحفظ في مكانين: سفاري يمحو ما تحفظه الصفحة بعد 7 أيام، ويبقى ما يحفظه الموقع. و0 يلغيه */
