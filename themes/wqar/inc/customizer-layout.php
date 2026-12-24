@@ -115,9 +115,10 @@ function wqar_customizer_layout() {
 
 		/* ================= 3) الصفحة الرئيسية ================= */
 		'wqar_home_panel' => ['وقار: الصفحة الرئيسية', 32, 'الأقسام بترتيب ظهورها في الصفحة.', [
-			'wqar_home_new' => ['شكل الرئيسية', 'الشكل الجديد أو السابق، وعناوين الأقسام في الشكل الجديد. الألعاب والتطبيقات نفسها من قسميهما في اللوحة.', [
-				['الشكل والقائمة',              ['wqar_nh_look', 'wqar_nh_nav', 'wqar_nh_store_hide', 'wqar_nh_pf_label']],
-				['العناوين',                    ['wqar_nh_books_title', 'wqar_nh_books_all', 'wqar_nh_vis_title', 'wqar_nh_vis_all', 'wqar_nh_apps_title', 'wqar_nh_apps_all', 'wqar_nh_apps_btn', 'wqar_nh_games_title', 'wqar_nh_games_all']],
+			'wqar_home_new' => ['التطبيقات والألعاب وقائمة الرئيسية', 'إظهار القسمين وعناوينهما وقائمة الرئيسية. التطبيقات والألعاب نفسها تُضاف من قسميهما في اللوحة.', [
+				['التطبيقات',                   ['wqar_nh_apps_show', 'wqar_nh_apps_title', 'wqar_nh_apps_all', 'wqar_nh_apps_btn']],
+				['ألعاب الصغار',                ['wqar_nh_games_show', 'wqar_nh_games_title', 'wqar_nh_games_all']],
+				['القائمة العلوية في الرئيسية', ['wqar_nh_nav', 'wqar_nh_nav_pf', 'wqar_nh_nav_books', 'wqar_nh_nav_vis']],
 			]],
 			'wqar_home_order' => ['ترتيب الأقسام والمسافات', 'ترتيب أقسام الصفحة، وخط عناوين الأقسام (يشمل صفحة الأرشيف)، والمسافة بينها.', [
 				['ترتيب الأقسام',               ['wqar_home_slot1', 'wqar_home_slot2', 'wqar_home_slot3', 'wqar_home_slot4']],

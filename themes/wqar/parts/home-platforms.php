@@ -1,7 +1,7 @@
 <?php $wqar_items = wqar_platform_items();
 if (get_theme_mod('wqar_pf_show', true) && $wqar_items) :
 	$wqar_pt = get_theme_mod('wqar_pf_title', 'منصاتنا'); ?>
-<section class="section section--mist section--platforms section--home">
+<section id="platforms" class="section section--mist section--platforms section--home">
 	<div class="wrap">
 		<?php if ($wqar_pt !== '') : ?><h2 class="section__title"><?php echo esc_html($wqar_pt); ?></h2><?php endif; ?>
 		<div class="platforms platforms--<?php echo esc_attr(get_theme_mod('wqar_pf_style', 'light')); ?> platforms--pos-<?php echo esc_attr(get_theme_mod('wqar_pf_pos', 'right')); ?>">

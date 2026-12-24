@@ -1,7 +1,7 @@
 /* الرئيسية بالشكل الجديد: سحب الصفوف وفتح الألعاب */
 // سحب ناعم: البطاقات تتبع الإصبع، ثم تنزلق ببطء إلى مكانها
 (()=>{const calm=matchMedia('(prefers-reduced-motion:reduce)'),ease=t=>1-Math.pow(1-t,4);
-document.querySelectorAll('.nh-row').forEach(r=>{let d=null,raf=0,drag=false;
+document.querySelectorAll('.nh-row,.section--home-releases .grid').forEach(r=>{let d=null,raf=0,drag=false;
 const max=()=>r.scrollWidth-r.clientWidth,pos=()=>Math.abs(r.scrollLeft),set=v=>{r.scrollLeft=-v},lim=v=>Math.max(0,Math.min(max(),v));
 const stops=()=>{const R=r.getBoundingClientRect(),p=parseFloat(getComputedStyle(r).paddingRight),a=[...r.children].filter(c=>c.offsetWidth).map(c=>lim(Math.round(pos()+R.right-p-c.getBoundingClientRect().right)));return[...new Set(a)].sort((x,y)=>x-y)};
 const glide=to=>{cancelAnimationFrame(raf);const from=pos(),n=to-from;if(calm.matches||Math.abs(n)<1)return set(to);const ms=Math.min(1100,650+Math.abs(n)*.5);let t0;const f=t=>{t0??=t;const k=Math.min(1,(t-t0)/ms);set(from+n*ease(k));if(k<1)raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)};

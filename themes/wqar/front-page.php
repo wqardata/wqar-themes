@@ -3,8 +3,7 @@ get_header();
 $l = wqar_links();
 $wqar_hero_on  = (bool) get_theme_mod('wqar_hero_show', true);
 $wqar_layout   = get_theme_mod('wqar_hero_layout', 'split');
-$wqar_new      = wqar_nh_on();
-$wqar_card_on  = !$wqar_new && $wqar_hero_on && $wqar_layout === 'split' && get_theme_mod('wqar_hero_card_show', true);
+$wqar_card_on  = $wqar_hero_on && $wqar_layout === 'split' && get_theme_mod('wqar_hero_card_show', true);
 $featured = null;
 if ($wqar_card_on) {
 	$wqar_fq  = wqar_releases(['posts_per_page' => 1]);
@@ -40,10 +39,8 @@ $GLOBALS['wqar_home'] = ['posts' => $wqar_q->posts];
 	$wqar_b2 = get_theme_mod('wqar_hero_b2_url', '') ?: $l['telegram']; ?>
 <?php $wqar_bstyle = get_theme_mod('wqar_hero_btn_style', 'pill') === 'soft' ? ' hero--btn-soft' : '';
 $wqar_lanim = get_theme_mod('wqar_hero_logo_anim', 'none');
-if ($wqar_new) $wqar_layout = 'center';
 if (in_array($wqar_lanim, ['float', 'pulse'], true)) $wqar_bstyle .= ' hero--logo-' . $wqar_lanim; ?>
 <section class="hero hero--<?php echo esc_attr($wqar_layout); ?><?php echo $wqar_bstyle; ?>"<?php echo $wqar_style; ?>>
-	<?php if ($wqar_new) echo str_replace('hero-logo', 'nh-mark', preg_replace('#</?a\b[^>]*>#', '', (string) wqar_logo_img('wqar_hero_logo', 'hero-logo'))); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 	<div class="wrap hero__in">
 		<div class="hero__text">
 			<?php $wqar_hlogo = wqar_logo_img('wqar_hero_logo', 'hero-logo');
@@ -79,9 +76,17 @@ if (in_array($wqar_lanim, ['float', 'pulse'], true)) $wqar_bstyle .= ' hero--log
 			</article>
 		<?php wp_reset_postdata(); endif; ?>
 	</div>
-	<?php if ($wqar_new) get_template_part('parts/home-new-platforms'); ?>
 </section>
 <?php endif; ?>
 
-<?php if ($wqar_new) { get_template_part('parts/home-new'); } else { foreach (wqar_home_slots() as $wqar_sec) { get_template_part('parts/home-' . $wqar_sec); } } ?>
+<?php
+/* الأقسام الأصلية بترتيبها، والتطبيقات والألعاب بعد آخر قسم من المنصات والإصدارات */
+$wqar_slots = array_values(wqar_home_slots());
+$wqar_main  = array_keys(array_intersect($wqar_slots, ['releases', 'platforms']));
+$wqar_after = $wqar_main ? max($wqar_main) : -1;
+if ($wqar_after < 0) get_template_part('parts/home-new');
+foreach ($wqar_slots as $wqar_i => $wqar_sec) {
+	get_template_part('parts/home-' . $wqar_sec);
+	if ($wqar_i === $wqar_after) get_template_part('parts/home-new');
+} ?>
 <?php get_footer(); ?>
