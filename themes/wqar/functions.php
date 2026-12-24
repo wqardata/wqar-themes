@@ -990,6 +990,8 @@ require_once get_template_directory() . '/inc/releases-tabs.php';
 
 /* التحكم في الصفحة الرئيسية */
 require_once get_template_directory() . '/inc/home-controls.php';
+require_once get_template_directory() . '/inc/launch.php';
+require_once get_template_directory() . '/inc/home-new.php';
 
 /* التحكم في بطاقات الإصدارات */
 require_once get_template_directory() . '/inc/card-controls.php';

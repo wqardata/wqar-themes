@@ -4,7 +4,7 @@ Theme URI: https://www.wqargroup.com/
 Author: مجموعة وقار
 Author URI: https://www.wqargroup.com/
 Description: قالب خفيف لموقع مجموعة وقار للمعرفة. يعرض الإصدارات (ملفات PDF مجانية) تلقائيًا في الصفحة الرئيسية.
-Version: 3.0
+Version: 3.1
 Update URI: https://themes.wqargroup.com/wqar
 Text Domain: wqar
 Requires at least: 6.0
@@ -677,3 +677,20 @@ html.smodal-open { overflow: hidden; }
 
 /* مدة الفيديو على غلاف عرض الفيديو (الصفحة المفردة) */
 .yt__player .media-embed .vcard__dur, .media-facade .vcard__dur { bottom: .8rem; inset-inline-end: .8rem; padding: .2rem .6rem; font-size: .92rem; border-radius: 8px; }
+
+/* القائمة من أقسام الرئيسية: في الجوال زرّان زجاجيان وقائمة بعرض أطول اسم فيها */
+.nav-search { display: none; }
+@media (max-width: 767px) {
+	.wqar-nh-nav .site-header__in { gap: 8px; }
+	.wqar-nh-nav .brand { margin-inline-end: auto; }
+	.wqar-nh-nav .nav-search, .wqar-nh-nav .nav-toggle { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 14px; background: rgba(255,255,255,.13); color: var(--header-text, #fff); cursor: pointer; transition: background .25s; }
+	.wqar-nh-nav .nav-toggle[aria-expanded="true"] { background: rgba(255,255,255,.26); }
+	.wqar-nh-nav .nav-search .btn__icon { width: 22px; height: 22px; margin: 0; }
+	.wqar-nh-nav .nav-toggle__icon path { stroke-width: 2.5; }
+	.wqar-nh-nav .nav-toggle__icon .l2 { stroke: var(--gold); d: path("M7 12h13"); }
+	.wqar-nh-nav .site-header .site-nav { display: grid; inset: calc(100% + 4px) auto auto 16px; width: max-content; max-width: calc(100% - 32px); gap: 0; padding: 6px 20px; border-radius: 18px; background: var(--ink); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 26px 40px -18px rgba(0,30,36,.6); visibility: hidden; opacity: 0; transform: translateY(-6px) scale(.96); transform-origin: top left; transition: opacity .2s, transform .25s, visibility .25s; }
+	.wqar-nh-nav .site-header .site-nav.is-open { visibility: visible; opacity: 1; transform: none; }
+	.wqar-nh-nav .site-nav ul { display: block; }
+	.wqar-nh-nav .site-nav li + li { border-top: 1px solid rgba(255,255,255,.16); }
+	.wqar-nh-nav .site-nav li > a, .wqar-nh-nav .site-nav li > a:hover, .wqar-nh-nav .site-nav li > a:focus-visible { padding: 12px 0; background: none; color: #fff; font: 600 1.12rem/1.9 var(--font-head); white-space: nowrap; }
+}

@@ -16,11 +16,14 @@
 				<a class="brand__name" href="<?php echo esc_url(home_url('/')); ?>"><?php echo esc_html(get_bloginfo('name')); ?></a>
 			<?php endif; ?>
 		</div>
+		<?php if (wqar_nh_nav_on()) : ?><button class="nav-search" type="button" data-search-open aria-label="بحث"><?php echo wqar_hero_btn_icon('search'); // phpcs:ignore WordPress.Security.EscapeOutput ?></button><?php endif; ?>
 		<button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="القائمة"><svg class="nav-toggle__icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path class="l1" d="M4 6h16"/><path class="l2" d="M4 12h16"/><path class="l3" d="M4 18h16"/></svg></button>
 		<nav id="site-nav" class="site-nav" aria-label="القائمة الرئيسية">
 			<?php
 			$l = wqar_links();
-			if (has_nav_menu('primary')) {
+			if (wqar_nh_nav_on()) {
+				echo wqar_nh_nav_html(); // phpcs:ignore WordPress.Security.EscapeOutput
+			} elseif (has_nav_menu('primary')) {
 				wp_nav_menu(['theme_location' => 'primary', 'container' => false, 'depth' => 1]);
 			} else { ?>
 				<ul>

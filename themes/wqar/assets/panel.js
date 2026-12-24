@@ -141,6 +141,11 @@
 		if (a && !window.confirm(a.getAttribute('data-wqp-confirm'))) { e.preventDefault(); }
 	});
 
+	/* الجلب من الرابط يأخذ ثواني: زر واحد وحالة واضحة */
+	document.querySelectorAll('[data-wqp-wait]').forEach(function (f) {
+		f.addEventListener('submit', function () { var b = f.querySelector('button[type=submit]'); setTimeout(function () { b.disabled = true; b.textContent = 'جارٍ جلب المعلومات…'; }, 0); });
+	});
+
 	/* صفحة القالب: اسم الملف المختار، والسحب والإفلات، ومنع الضغط مرتين أثناء التثبيت */
 	document.querySelectorAll('[data-wqp-upload]').forEach(function (f) {
 		var drop = f.querySelector('.wqp-drop'), inp = f.querySelector('input[type=file]'), nm = f.querySelector('[data-wqp-fname]');

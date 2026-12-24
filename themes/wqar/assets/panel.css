@@ -311,3 +311,31 @@ body.wqp--frame .wqp-main { max-width: none; padding: 12px 14px 0; }
 	.wqp-brand, .wqp-brand span { min-width: 0; }
 	.wqp-brand b { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 }
+
+/* الألعاب والتطبيقات */
+.wqp-ladd { display: flex; flex-wrap: wrap; gap: 10px; }
+.wqp-ladd input { flex: 1 1 260px; min-width: 0; padding: 10px 12px; border: 1px solid #c9ced4; border-radius: 8px; font: inherit; }
+.wqp-llist { list-style: none; margin: 0; padding: 0; }
+.wqp-llist li { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--wqp-line); }
+.wqp-llist li:first-child { border-top: 0; }
+.wqp-llist li.is-off .wqp-lth, .wqp-llist li.is-off .wqp-lname { opacity: .5; }
+.wqp-lth { flex: none; display: grid; place-items: center; width: 84px; height: 46px; border-radius: 8px; overflow: hidden; background: var(--wqp-soft); }
+.wqp-lth--apps { width: 46px; border-radius: 12px; }
+.wqp-lth img { width: 100%; height: 100%; object-fit: cover; }
+.wqp-lth--apps img { object-fit: contain; }
+.wqp-lname { flex: 1 1 140px; min-width: 0; text-decoration: none; color: var(--wqp-ink) !important; }
+.wqp-lname b, .wqp-lname small { display: block; }
+.wqp-lname small { color: var(--wqp-mute); }
+.wqp-lacts { display: flex; gap: 6px; }
+.wqp-lacts form { margin: 0; }
+.wqp-lbtn { width: 38px; height: 38px; padding: 0; justify-content: center; }
+.wqp-lbtn:disabled { opacity: .35; cursor: default; }
+.wqp-lprev { display: block; margin-bottom: 8px; border-radius: 10px; background: var(--wqp-acc2); }
+.wqp-lprev--img { width: 220px; aspect-ratio: 1200 / 630; object-fit: cover; }
+.wqp-lprev--icon { width: 84px; height: 84px; object-fit: contain; }
+.wqp-lprev--shot { width: 100px; height: 180px; object-fit: cover; object-position: top; }
+.wqp-lchk { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
+.wqp-field small { display: block; color: var(--wqp-mute); font-size: 13px; margin-top: 4px; }
+.wqp-field input[type=color] { width: 72px; height: 42px; padding: 3px; }
+.wqp-lsave { margin: 16px 0 0; }
+.wqp-lre { margin: 12px 0 0; padding-top: 12px; border-top: 1px solid var(--wqp-line); }

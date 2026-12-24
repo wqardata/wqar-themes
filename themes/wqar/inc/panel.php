@@ -13,6 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 require_once get_template_directory() . '/inc/panel-fields.php';
 require_once get_template_directory() . '/inc/panel-theme.php';
 require_once get_template_directory() . '/inc/panel-mail.php';
+require_once get_template_directory() . '/inc/panel-launch.php';
 require_once get_template_directory() . '/inc/panel-wp.php';
 require_once get_template_directory() . '/inc/panel-inspect.php';
 require_once get_template_directory() . '/inc/pdf-pages.php';
@@ -58,6 +59,12 @@ function wqp_sections() {
 		if ( ! $o ) { continue; }
 		$s[ 'c_' . $pt ] = array( $t['plural'], $t['icon'], $o->cap->edit_posts, in_array( $pt, $rel, true ) ? 'الإصدارات' : 'المحتوى', array( array( 'editor', $pt ) ) );
 	}
+	/* الألعاب والتطبيقات (inc/panel-launch.php): بعد الإصدارات مباشرة */
+	$own = array();
+	foreach ( wqar_launch_kinds() as $k => $x ) { $own[ $k ] = array( $x['title'], $x['icon'], WQP_LAUNCH_CAP, 'الألعاب والتطبيقات', array( array( 'launch', $k ) ) ); }
+	$groups = array_column( $s, 3 );
+	$at     = in_array( 'الإصدارات', $groups, true ) ? max( array_keys( $groups, 'الإصدارات', true ) ) + 1 : 1;
+	$s      = array_slice( $s, 0, $at, true ) + $own + array_slice( $s, $at, null, true );
 	$plat = array( 'wqar_h_wqar_links_1', 'wqar_link_releases', 'wqar_link_edu', 'wqar_link_kids', 'wqar_link_anasheed' );
 	$prot = array( 'wqar_h_wqar_1', 'wqar_img_protect', 'wqar_block_longpress' );
 	return $s + array(
@@ -112,6 +119,8 @@ function wqp_section_desc( $k ) {
 	$d = array(
 		'overview' => 'ما ينتظرك، وأعداد المحتوى، وآخر ما عُدِّل.',
 		'members'  => 'حسابات فريق الموقع وصلاحياتهم.',
+		'games'    => 'ما يظهر في الرئيسية وفي صفحة الألعاب. تُفتح اللعبة بملء الشاشة داخل الموقع.',
+		'apps'     => 'ما يظهر في الرئيسية وفي صفحة التطبيقات.',
 		'organize' => 'التصنيفات والصفحات والقوائم ومكتبة الوسائط.',
 		'identity' => 'اسم الموقع وشعاره وأيقونته وما يظهر عند مشاركة روابطه.',
 		'design'   => 'ألوان الموقع وخطوطه ومقاساته.',
@@ -451,6 +460,9 @@ function wqp_section( $cur, $blocks ) {
 				break;
 			case 'theme':
 				wqp_theme_page();
+				break;
+			case 'launch':
+				wqp_launch_page( $b[1] );
 				break;
 			case 'mail':
 				wqp_mail_page();
