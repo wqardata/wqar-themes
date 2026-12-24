@@ -1536,19 +1536,19 @@ html.rw-gm-open{overflow:hidden}
 .rw-quiz__acts .rw-btn svg{flex:0 0 auto}
 
 /* ===== شارة «جديد» (inc/new-badge.php): أعلى يمين الغلاف؛ وإن كان المساق «متجددًا» فتحت شارته ===== */
-.rw-new{position:absolute;top:10px;inset-inline-start:10px;z-index:2;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;height:28px;max-width:calc(100% - 20px);padding:0 .95em;border-radius:999px;background:#d92d20;color:#fff;font-size:.85rem;font-weight:800;line-height:1;white-space:nowrap;box-shadow:0 0 0 1px rgba(255,255,255,.7),0 1px 4px rgba(0,0,0,.2);pointer-events:none}
+.rw-new{position:absolute;top:10px;inset-inline-start:10px;z-index:2;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;height:28px;max-width:calc(100% - 20px);padding:0 .95em .42em;border-radius:999px;background:#d92d20;color:#fff;font-size:.85rem;font-weight:800;line-height:1;white-space:nowrap;box-shadow:0 0 0 1px rgba(255,255,255,.7),0 1px 4px rgba(0,0,0,.2);pointer-events:none}
 .rw-new>span{overflow:hidden;text-overflow:ellipsis;line-height:1.6}
 .rw-card__badge+.rw-new{top:46px}
-.rw-item__thumb .rw-new{top:6px;inset-inline-start:6px;height:22px;font-size:.74rem;padding:0 .75em}
-.rw-new--in{position:static;flex:none;height:22px;margin-inline-start:auto;padding:0 .75em;font-size:.74rem;box-shadow:none}
+.rw-item__thumb .rw-new{top:6px;inset-inline-start:6px;height:22px;font-size:.74rem;padding:0 .75em .42em}
+.rw-new--in{position:static;flex:none;height:22px;margin-inline-start:auto;padding:0 .75em .42em;font-size:.74rem;box-shadow:none}
 /* الأغلفة الضيقة (عمودان أو ثلاثة على الجوال): شارة أصغر لا تلامس كبسولة الصفحات ولا زر التشغيل */
 .rw-card:is(.type-rw_course,.type-rw_book,.type-rw_video)>a:first-child,.rw-vcard__thumb{container-type:inline-size}
 @container (max-width:200px){
-  .rw-new{top:6px;inset-inline-start:6px;height:20px;padding:0 .7em;font-size:.7rem}
+  .rw-new{top:6px;inset-inline-start:6px;height:20px;padding:0 .7em .42em;font-size:.7rem}
   .rw-card__badge+.rw-new{top:42px}
 }
 @container (max-width:135px){
-  .rw-new{top:3px;inset-inline-start:3px;height:16px;padding:0 .55em;font-size:.62rem}
+  .rw-new{top:3px;inset-inline-start:3px;height:16px;padding:0 .55em .42em;font-size:.62rem}
   .rw-card__pages+.rw-new{top:42px}
   .rw-card__badge+.rw-new{top:39px;height:14px}
   .rw-vcard__play{width:28px;height:28px}
