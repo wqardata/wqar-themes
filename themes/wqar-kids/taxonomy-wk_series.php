@@ -27,7 +27,7 @@ if ($eps && wk_look() === 'play') :
     </header>
     <ol class="eps"<?php echo $shuf; ?>><?php foreach ($eps as $k => $e) : ?>
         <li><a href="<?php echo esc_url($e['url']); ?>" class="ep"><span class="ep__n" aria-hidden="true"></span>
-            <span class="thumb" style="--h:<?php echo ($k * 47) % 360; ?>"><?php if ($e['thumb']) : ?><img src="<?php echo esc_url($e['thumb']); ?>" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none'"><?php endif; ?><?php if ($e['duration']) : ?><span class="dur"><?php echo esc_html(wk_clock($e['duration'])); ?></span><?php endif; ?></span>
+            <span class="thumb" style="--h:<?php echo ($k * 47) % 360; ?>"><?php if ($e['thumb']) : ?><img src="<?php echo esc_url($e['thumb']); ?>" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none'"><?php endif; ?><?php if ($e['duration']) : ?><span class="dur"><?php echo esc_html(wk_clock($e['duration'])); ?></span><?php endif; ?><?php echo wk_new_badge((int) $e['time']); // phpcs:ignore ?></span>
             <span class="ep__text"><strong><?php echo esc_html($e['title']); ?></strong><small class="card-sub"><?php echo wk_stats((int) $e['views'], (int) $e['time']); // phpcs:ignore ?></small></span></a></li>
     <?php endforeach; ?></ol>
 </div>

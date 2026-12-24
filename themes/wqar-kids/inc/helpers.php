@@ -179,11 +179,11 @@ function wk_term_first_videos(): array {
     return $map;
 }
 
-/** «1٫2 ألف مشاهدة» بأرقام عربية. */
+/** «1.2 ألف مشاهدة» بأرقام إنجليزية أيًّا كانت لغة ووردبريس. */
 function wk_views_label(int $n): string {
-    if ($n >= 1000000) $s = rtrim(rtrim(number_format_i18n($n / 1000000, 1), '0'), '٫.') . ' مليون';
-    elseif ($n >= 1000) $s = rtrim(rtrim(number_format_i18n($n / 1000, 1), '0'), '٫.') . ' ألف';
-    else $s = number_format_i18n($n);
+    if ($n >= 1000000) $s = rtrim(rtrim(number_format($n / 1000000, 1, '.', ','), '0'), '.') . ' مليون';
+    elseif ($n >= 1000) $s = rtrim(rtrim(number_format($n / 1000, 1, '.', ','), '0'), '.') . ' ألف';
+    else $s = wk_ar($n);
     return $n === 1 ? 'مشاهدة واحدة' : $s . ' مشاهدة';
 }
 
@@ -272,13 +272,29 @@ function wk_s_avatar(?WP_Term $t, int $size = 36): string {
         $size, (int) round($size * 0.46), $h, $img ? '<img src="' . esc_url($img) . '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display=\'none\'">' : '', esc_html($first));
 }
 
+/**
+ * شارة «جديد» على غلاف الفيديو (display.newBadge وnewBadgeDays وnewBadgeText). $time وقت النشر بتوقيت UTC.
+ * data-new يجعل المتصفح يزيلها بعد انتهاء مدتها إن كانت الصفحة مخزّنة (app.js). لا تُستعمل على المجموعات.
+ */
+function wk_new_badge(int $time): string {
+    $d = wk_settings()['display'];
+    if (!$d['newBadge'] || $time <= 0 || time() - $time >= $d['newBadgeDays'] * DAY_IN_SECONDS) return '';
+    return '<span class="new-tag" data-new="' . $time . '">' . esc_html($d['newBadgeText']) . '</span>';
+}
+/** الصفحة المحفوظة في ذاكرة الاستضافة تنتهي عند منتصف الليل، فلا تبقى فيها شارة منتهية. */
+add_action('template_redirect', function () {
+    if (is_admin() || is_feed() || is_robots() || is_404() || !wk_setting('display', 'newBadge', true)) return;
+    $n = new DateTimeImmutable('now', wp_timezone());
+    do_action('litespeed_control_set_ttl', max(60, $n->modify('tomorrow')->getTimestamp() - $n->getTimestamp()), 'wk new badge');
+});
+
 /** بطاقة فيديو داخل <ul class="grid"> (VideoGrid + VideoCaption). */
 function wk_card(array $v, string $variant = '', int $i = 0): void {
     $hue = ($i * 47) % 360;
     echo '<li><a href="' . esc_url($v['url']) . '" class="card"><div class="thumb" style="--h:' . $hue . '">';
     if ($v['thumb']) echo '<img src="' . esc_url($v['thumb']) . '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display=\'none\'">';
     if ($v['duration']) echo '<span class="dur">' . esc_html(wk_clock($v['duration'])) . '</span>';
-    echo '</div><div class="card-row">' . wk_s_avatar($v['series'], $variant === 'short' ? 28 : 36) . '<div class="card-text"><h3>' . esc_html($v['title']) . '</h3><p class="card-sub">';
+    echo wk_new_badge((int) $v['time']) . '</div><div class="card-row">' . wk_s_avatar($v['series'], $variant === 'short' ? 28 : 36) . '<div class="card-text"><h3>' . esc_html($v['title']) . '</h3><p class="card-sub">';
     if ($v['series']) echo '<span class="card-series">' . esc_html($v['series']->name) . '</span>';
     echo wk_stats((int) $v['views'], (int) $v['time']) . '</p></div></div></a></li>';
 }
@@ -374,11 +390,19 @@ function wk_icon(string $name, int $size = 24): string {
     return '<svg class="icon" width="' . $size . '" height="' . $size . '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="' . ($p[$name] ?? '') . '"/></svg>';
 }
 
+/** نطاق مواقع المالك: روابطه وروابط هذا الموقع تفتح في الشاشة نفسها، وما عداها في تبويب جديد (وapp.js للإشعارات). */
+const WK_OWN_DOMAIN = 'wqargroup.com';
+function wk_is_own_url(string $url): bool {
+    $host = strtolower((string) wp_parse_url($url, PHP_URL_HOST));
+    if ($host === '' || $host === strtolower((string) wp_parse_url(home_url(), PHP_URL_HOST))) return true;
+    return $host === WK_OWN_DOMAIN || str_ends_with($host, '.' . WK_OWN_DOMAIN);
+}
+
 /** روابط القائمة بصيغة NavLinks القديمة: [الأيقونة، النص، الرابط، نشط]. */
 function wk_navlinks(array $items, ?int $size = null): void {
     foreach ($items as [$icon, $label, $url, $active]) {
         printf('<a href="%s" class="%s" data-ic="' . esc_attr($icon) . '"%s%s>%s<span>%s</span></a>', esc_url($url), $active ? 'navlink on' : 'navlink', $active ? ' aria-current="page"' : '',
-            preg_match('#^(https?:)?//#', $url) && !str_starts_with($url, home_url()) ? ' target="_blank" rel="noopener"' : '', wk_icon($icon, $size ?? 24), esc_html($label));
+            !wk_is_own_url($url) ? ' target="_blank" rel="noopener"' : '', wk_icon($icon, $size ?? 24), esc_html($label));
     }
 }
 

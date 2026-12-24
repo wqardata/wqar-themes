@@ -12,7 +12,7 @@
   var watch = W.watch || {};
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var esc = function (s) { var d = document.createElement("div"); d.textContent = s == null ? "" : String(s); return d.innerHTML.replace(/"/g, "&quot;").replace(/'/g, "&#39;"); };
-  var num = new Intl.NumberFormat("ar-EG");
+  var num = new Intl.NumberFormat("en-US");
   var ls = {
     get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
     set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} },

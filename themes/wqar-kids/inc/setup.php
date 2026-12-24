@@ -76,6 +76,9 @@ add_action('wp_enqueue_scripts', function () {
         'siteName'  => get_bloginfo('name'),
         'pages'     => array_map(fn($t) => wk_page_url($t), array_combine(array_keys(wk_required_pages()), array_keys(wk_required_pages()))),
         'mosque'    => WK_URI . '/assets/images/mosque.svg',
+        // شارة «جديد» في البطاقات التي يرسمها المتصفح: يحسبها من وقت نشر الفيديو، فتنتهي في موعدها ولو كانت البيانات مخزّنة.
+        'fresh'     => $s['display']['newBadge'] ? ['days' => $s['display']['newBadgeDays'], 'text' => $s['display']['newBadgeText']] : null,
+        'ownDomain' => WK_OWN_DOMAIN,
         'postId'    => is_singular('wk_video') ? get_queried_object_id() : 0,
         // للمشغّل المصغّر (lib/miniPlayer.tsx في الموقع القديم): بيانات الفيديو الحالي، وصفحات لها مشغّلها الخاص فيُغلق عندها.
         'video'     => is_singular('wk_video') ? (function () { $v = wk_video(get_queried_object()); return ['id' => $v['id'], 'title' => $v['title'], 'series' => $v['series'] ? $v['series']->name : '', 'drive' => $v['driveId'], 'yt' => $v['youtubeId'], 'url' => $v['url'], 'custom' => (bool) wk_setting('site', 'customPlayer', true)]; })() : null,

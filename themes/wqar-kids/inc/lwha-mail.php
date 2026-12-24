@@ -41,7 +41,7 @@ function wkl_mail_page() {
 	if ( $st === 'error' ) { echo '<p class="wkl-mail__err">' . esc_html( wp_date( 'j F، H:i', (int) $err[0] ) ) . ' — <span dir="auto">' . esc_html( $err[1] ) . '</span></p>'; }
 	echo '</div></section>';
 
-	echo '<section class="wkl-card"><header class="wkl-card__head"><h2>١. أرسل رسالة تجربة</h2><p>يُحفظ المرسل عند الإرسال، ويظهر هذا الاسم والعنوان في رسائل الموقع.</p></header>';
+	echo '<section class="wkl-card"><header class="wkl-card__head"><h2>1. أرسل رسالة تجربة</h2><p>يُحفظ المرسل عند الإرسال، ويظهر هذا الاسم والعنوان في رسائل الموقع.</p></header>';
 	wkl_mail_form();
 	echo '<div class="wkl-grid">';
 	echo '<div class="wkl-field"><label for="wkl-m-name">اسم المرسل</label><input type="text" id="wkl-m-name" name="name" maxlength="80" value="' . esc_attr( wq_mail_name() ) . '"></div>';
@@ -49,7 +49,7 @@ function wkl_mail_page() {
 	echo '<div class="wkl-field"><label for="wkl-m-to">أرسل التجربة إلى</label><input type="email" id="wkl-m-to" name="to" dir="ltr" required value="' . esc_attr( wp_get_current_user()->user_email ) . '"></div>';
 	echo '</div><p class="wkl-mail__do"><button type="submit" class="wkl-btn wkl-btn--primary" name="do" value="test">' . ( $sent ? 'إرسال رسالة تجربة أخرى' : 'حفظ وإرسال رسالة تجربة' ) . '</button></p></form></section>';
 
-	echo '<section class="wkl-card"><header class="wkl-card__head"><h2>٢. أكّد وصولها</h2>';
+	echo '<section class="wkl-card"><header class="wkl-card__head"><h2>2. أكّد وصولها</h2>';
 	if ( wq_mail_ready() ) {
 		echo '<p>مؤكد. الرسائل تُرسل من <b dir="ltr">' . esc_html( $from ) . '</b>. إن غيّرت العنوان فأعد التجربة.</p></header>';
 	} elseif ( $sent ) {

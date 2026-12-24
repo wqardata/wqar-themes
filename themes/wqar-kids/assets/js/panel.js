@@ -11,7 +11,7 @@
   var esc = function (s) { var d = document.createElement("div"); d.textContent = s == null ? "" : String(s); return d.innerHTML.replace(/"/g, "&quot;").replace(/'/g, "&#39;"); };
   var $ = function (s, r) { return (r || root).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || root).querySelectorAll(s)); };
-  var nf = new Intl.NumberFormat("ar-EG");
+  var nf = new Intl.NumberFormat("en-US");
   var clone = function (o) { return JSON.parse(JSON.stringify(o)); };
   var uid = function (p) { return p + "-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); };
   function call(action, data) {
@@ -72,9 +72,9 @@
   }
   function fmtStep(v, unit) {
     v = Number(v) || 0;
-    if (unit === "adj") return v === 0 ? "في وقته" : (v > 0 ? "+" : "−") + nf.format(Math.abs(v)) + " د";
+    if (unit === "adj") return v === 0 ? "في وقته" : "\u2066" + (v > 0 ? "+" : "−") + nf.format(Math.abs(v)) + "\u2069 د";
     if (unit === "min") return v === 0 ? "بلا" : nf.format(v) + " د";
-    if (unit === "x") return "×" + nf.format(v);
+    if (unit === "x") return "\u2066×" + nf.format(v) + "\u2069";
     return nf.format(v);
   }
   /** قراءة/كتابة مسار مثل "prayers.fajr" داخل كائن. */
@@ -389,7 +389,7 @@
     C.slotsAround(now, c.lat, c.lng).forEach(function (s) { if (s.at >= start && s.at < new Date(start.getTime() + 864e5)) out[s.id] = s.at; });
     return out;
   }
-  var tf = new Intl.DateTimeFormat("ar-EG", { hour: "numeric", minute: "2-digit" });
+  var tf = new Intl.DateTimeFormat("ar-EG-u-nu-latn", { hour: "numeric", minute: "2-digit" });
   function renderAdhan() {
     var a = state, times = todayTimes();
     var timeOf = function (id) { var t = times[id]; return t ? tf.format(new Date(t.getTime() + (a.adjust[id] || 0) * 60000)) : "—"; };
@@ -416,7 +416,7 @@
         '<section class="wkp-card"><h2>الصوت</h2>' +
           '<div class="wkp-audio"><label class="wkp-field"><span>صوت التكبيرات</span><input dir="ltr" data-k="audioUrl" value="' + esc(a.audioUrl) + '"></label><button type="button" class="wkp-play wkp-play--lg" data-try="audioUrl" aria-label="تجربة">' + svg("play", 18) + "</button></div>" +
           '<div class="wkp-audio"><label class="wkp-field"><span>أذان الفجر <em>فارغ = صوت التكبيرات</em></span><input dir="ltr" data-k="fajrAudioUrl" value="' + esc(a.fajrAudioUrl) + '"></label><button type="button" class="wkp-play wkp-play--lg" data-try="fajrAudioUrl" aria-label="تجربة">' + svg("play", 18) + "</button></div>" +
-          '<label class="wkp-field"><span>مستوى الصوت <output data-vol>' + nf.format(a.volume) + '٪</output></span><input type="range" min="0" max="100" data-k="volume" value="' + a.volume + '"></label></section>' +
+          '<label class="wkp-field"><span>مستوى الصوت <output data-vol>' + nf.format(a.volume) + '%</output></span><input type="range" min="0" max="100" data-k="volume" value="' + a.volume + '"></label></section>' +
         '<section class="wkp-card"><div class="wkp-card__head"><h2>توجيه الوالدين</h2><button type="button" class="wkp-btn wkp-btn--ghost wkp-btn--sm" data-padd>' + svg("plus", 18) + "<span>خيار</span></button></div>" +
           '<p class="wkp-hint">خيارات تظهر عند ضغط «توجيه الوالدين» في النافذة. قائمة فارغة = يُخفى الزر.</p><ol class="wkp-list" data-plist></ol></section>' +
       '</div><aside class="wkp-col wkp-col--side"><section class="wkp-card wkp-card--sticky"><h2>معاينة النافذة</h2><div class="wkp-adhan" data-prev></div></section></aside></div>');
@@ -426,7 +426,7 @@
         $('[data-time="' + m[2] + '"]').textContent = timeOf(m[2]);
         $('[data-p="' + m[2] + '"]').classList.toggle("is-off", !a.prayers[m[2]]);
       }
-      if (path === "volume") $("[data-vol]").textContent = nf.format(a.volume) + "٪";
+      if (path === "volume") $("[data-vol]").textContent = nf.format(a.volume) + "%";
       preview();
     });
     var audio = null;
@@ -486,8 +486,8 @@
       '<section class="wkp-card"><h2>الإشعارات المرسلة <span class="wkp-count" data-ncount></span></h2><ol class="wkp-notices" data-nlist></ol></section>');
     var f = function (n) { return $('[data-n="' + n + '"]'); };
     function prev() {
-      $('[data-c="t"]').textContent = nf.format(f("title").value.length) + "/٨٠";
-      $('[data-c="b"]').textContent = nf.format(f("body").value.length) + "/٥٠٠";
+      $('[data-c="t"]').textContent = nf.format(f("title").value.length) + "/80";
+      $('[data-c="b"]').textContent = nf.format(f("body").value.length) + "/500";
       $("[data-np]").innerHTML = "<h3>" + esc(f("title").value || "عنوان الإشعار") + "</h3>" + (f("body").value ? "<p>" + esc(f("body").value) + "</p>" : "") + (f("link").value ? "<a>فتح الرابط</a>" : "") + "<time>الآن</time>";
     }
     ["title", "body", "link"].forEach(function (n) { f(n).addEventListener("input", prev); });
@@ -496,7 +496,7 @@
       $("[data-nlist]").innerHTML = notices.map(function (n) {
         return '<li class="wkp-notice"><span class="wkp-aud-chip" title="' + esc(auds[n.audience] || "") + '">' + AUD_ICON[n.audience] + " " + esc(auds[n.audience] || "") + "</span>" +
           '<div><h3>' + esc(n.title) + "</h3>" + (n.body ? "<p>" + esc(n.body) + "</p>" : "") + (n.link ? '<a href="' + esc(n.link) + '" target="_blank" rel="noopener" dir="ltr">' + esc(n.link) + "</a>" : "") + "</div>" +
-          '<time>' + new Date(n.at).toLocaleDateString("ar-EG", { day: "numeric", month: "long", year: "numeric" }) + "</time>" +
+          '<time>' + new Date(n.at).toLocaleDateString("ar-EG-u-nu-latn", { day: "numeric", month: "long", year: "numeric" }) + "</time>" +
           '<button type="button" class="wkp-icon wkp-icon--danger" data-ndel="' + n.id + '" aria-label="حذف">' + svg("trash", 18) + "</button></li>";
       }).join("") || '<li class="wkp-empty">لم تُرسل إشعارات بعد.</li>';
       $$("[data-ndel]").forEach(function (b) {

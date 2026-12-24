@@ -30,7 +30,7 @@ $shortsRow = function () use ($shorts, $d) {
         <div class="home-shorts-head"><?php echo $d['shortsTitle'] !== '' ? '<h2 class="row-title"><span>' . esc_html($d['shortsTitle']) . '</span></h2>' : '<span></span>'; ?><a href="<?php echo esc_url(wk_page_url('shorts')); ?>">عرض المزيد</a></div>
         <ul class="home-shorts-row">
         <?php $i = 0; while ($shorts->have_posts()) : $shorts->the_post(); $v = wk_video(); ?>
-            <li><a href="<?php echo esc_url(add_query_arg('v', $v['id'], wk_page_url('shorts'))); ?>" class="card"><div class="thumb" style="--h:<?php echo (mb_strlen($v['title']) * 47) % 360; ?>"><?php if ($v['thumb']) : ?><img src="<?php echo esc_url($v['thumb']); ?>" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none'"><?php endif; ?></div>
+            <li><a href="<?php echo esc_url(add_query_arg('v', $v['id'], wk_page_url('shorts'))); ?>" class="card"><div class="thumb" style="--h:<?php echo (mb_strlen($v['title']) * 47) % 360; ?>"><?php if ($v['thumb']) : ?><img src="<?php echo esc_url($v['thumb']); ?>" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none'"><?php endif; ?><?php echo wk_new_badge((int) $v['time']); // phpcs:ignore ?></div>
             <div class="card-row"><?php echo wk_s_avatar($v['series'], 28); ?><div class="card-text"><h3><?php echo esc_html($v['title']); ?></h3><p class="card-sub"><?php if ($v['series']) echo '<span class="card-series">' . esc_html($v['series']->name) . '</span>'; ?><?php echo wk_stats((int) $v['views'], (int) $v['time']); ?></p></div></div></a></li>
         <?php $i++; endwhile; wp_reset_postdata(); ?>
         </ul>

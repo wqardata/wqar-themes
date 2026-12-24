@@ -27,7 +27,7 @@ $labels = ['morning' => 'أذكار الصباح', 'evening' => 'أذكار ال
                     <article class="dhikr" data-id="<?php echo esc_attr($d['id']); ?>" data-repeat="<?php echo esc_attr($d['repeat']); ?>">
                         <p class="dhikr__text"><?php echo nl2br(esc_html($d['text'])); ?></p>
                         <?php if ($d['note']) : ?><p class="dhikr__note"><?php echo esc_html($d['note']); ?></p><?php endif; ?>
-                        <button class="dhikr__count" type="button" aria-label="اضغط مع كل مرة"><span data-left><?php echo esc_html(number_format_i18n($d['repeat'])); ?></span><small>اضغط مع كل مرة</small></button>
+                        <button class="dhikr__count" type="button" aria-label="اضغط مع كل مرة"><span data-left><?php echo esc_html(wk_ar($d['repeat'])); ?></span><small>اضغط مع كل مرة</small></button>
                     </article>
                 <?php endforeach; ?>
                 <p class="adhkar__done" data-wk-adhkar-done hidden>أتممت <?php echo esc_html($label); ?>. تقبّل الله منك.</p>

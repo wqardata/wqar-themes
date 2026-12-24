@@ -60,6 +60,7 @@ add_action('admin_post_wk_save_settings', function () {
     }
     update_option('wk_settings', wk_clean_settings(wk_settings_merge(wk_settings(), $posted, $page)));
     if ($page === 'identity') wk_save_wp_options();
+    do_action('litespeed_purge_all'); // الصفحات المحفوظة في ذاكرة الاستضافة: يظهر التغيير فورًا
     wk_done('حُفظت الإعدادات.', $page);
 });
 
@@ -232,7 +233,7 @@ function wk_page_home(array $s): void {
     wkl_card('shorts', 'صف المقاطع القصيرة');
     wkl_check("{$n}[shortsShow]", $v['shortsShow'], 'إظهار صف المقاطع القصيرة في الرئيسية');
     $pos = ['0' => 'أعلى الصفحة'];
-    for ($i = 1; $i <= 10; $i++) $pos[(string) $i] = 'بعد الصف ' . number_format_i18n($i);
+    for ($i = 1; $i <= 10; $i++) $pos[(string) $i] = 'بعد الصف ' . $i;
     wkl_select("{$n}[shortsPos]", (string) $v['shortsPos'], 'موضعه', $pos + ['99' => 'في النهاية']);
     wkl_text("{$n}[shortsTitle]", $v['shortsTitle'], 'عنوانه');
     wkl_card_end();
@@ -240,6 +241,11 @@ function wk_page_home(array $s): void {
     wkl_check("{$n}[continueShow]", $v['continueShow'], 'إظهار صف «تابع المشاهدة» (من سجل متصفح الزائر)');
     wkl_text("{$n}[continueCount]", $v['continueCount'], 'عدد فيديوهات «تابع المشاهدة»', 'number', '', ['min' => 1, 'max' => 12]);
     wkl_text("{$n}[continueTitle]", $v['continueTitle'], 'عنوان الصف');
+    wkl_card_end();
+    wkl_card('newbadge', 'شارة «جديد»', 'تظهر على غلاف كل فيديو أو مقطع قصير حديث في الموقع كله، ثم تختفي وحدها. لا تظهر على أغلفة المجموعات.');
+    wkl_check("{$n}[newBadge]", $v['newBadge'], 'إظهار الشارة');
+    wkl_text("{$n}[newBadgeDays]", $v['newBadgeDays'], 'تبقى بعد النشر (أيام)', 'number', 'من 1 إلى 365', ['min' => 1, 'max' => 365]);
+    wkl_text("{$n}[newBadgeText]", $v['newBadgeText'], 'نص الشارة', 'text', 'فارغ = «جديد»', ['maxlength' => 16]);
     wkl_card_end();
     wkl_card('groups', 'صفحات المجموعات');
     wkl_select("{$n}[groupOrder]", $v['groupOrder'], 'ترتيب الفيديوهات داخل صفحة المجموعة', ['newest' => 'من الأحدث إلى الأقدم', 'oldest' => 'من الأقدم إلى الأحدث', 'random' => 'عشوائي (يتغيّر مع كل زيارة)']);
@@ -281,7 +287,7 @@ function wk_page_watch(array $s): void {
     $n = 'wk[site]';
     $wn = 'wk[watchPage]';
     wkl_card('player', 'المشغّل');
-    wkl_check("{$n}[customPlayer]", $v['customPlayer'], 'المشغّل الخاص لفيديوهات درايف', 'أزرار الموقع: تقديم وتأخير ١٠ ثوانٍ، والسرعة، وملء الشاشة، والمتابعة من حيث توقّف. إن رفض درايف التشغيل المباشر يظهر مشغّل درايف الأصلي تلقائيًا.');
+    wkl_check("{$n}[customPlayer]", $v['customPlayer'], 'المشغّل الخاص لفيديوهات درايف', 'أزرار الموقع: تقديم وتأخير 10 ثوانٍ، والسرعة، وملء الشاشة، والمتابعة من حيث توقّف. إن رفض درايف التشغيل المباشر يظهر مشغّل درايف الأصلي تلقائيًا.');
     wkl_check("{$n}[autoplay]", $v['autoplay'], 'تشغيل فيديوهات يوتيوب تلقائيًا عند فتح صفحتها');
     wkl_check("{$n}[downloads]", $v['downloads'], 'إظهار زر التنزيل وصفحة التنزيلات (لفيديوهات درايف)');
     wkl_text("{$wn}[driveBtnScale]", $w['driveBtnScale'], 'حجم أزرار مشغّل درايف الأصلي على الجوال (%)', 'number', 'أقل = أزرار أصغر', ['min' => 50, 'max' => 100]);

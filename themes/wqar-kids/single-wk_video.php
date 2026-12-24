@@ -49,7 +49,7 @@ $se = trim(($v['season'] !== '' && (int) $v['season'] > 0 ? 'الموسم ' . wk
         <div class="actions" role="group" aria-label="إجراءات الفيديو">
         <?php foreach (wk_setting('site', 'watchButtons', []) as $btn) {
             if (empty($btn['show'])) continue;
-            if (($btn['kind'] ?? '') === 'link') { if (!empty($btn['href'])) printf('<a class="ibtn ibtn--text" href="%s" target="_blank" rel="noopener noreferrer">%s%s</a>', esc_url($btn['href']), wk_icon($btn['icon'] ?: 'link', 20), esc_html($btn['label'])); continue; }
+            if (($btn['kind'] ?? '') === 'link') { if (!empty($btn['href'])) printf('<a class="ibtn ibtn--text" href="%s"%s>%s%s</a>', esc_url($btn['href']), wk_is_own_url($btn['href']) ? '' : ' target="_blank" rel="noopener noreferrer"', wk_icon($btn['icon'] ?: 'link', 20), esc_html($btn['label'])); continue; }
             switch ($btn['id']) {
                 case 'favorite': printf('<button type="button" class="ibtn" data-wk-like="%d" aria-pressed="false" aria-label="المفضلة" title="المفضلة">%s<span class="ibtn-count" data-wk-likes>%s</span></button>', $v['id'], wk_icon('heart', 20), esc_html(wk_ar($v['likes']))); break;
                 // رابط يتجاوز صفحة «لا يمكن فحص الملف من الفيروسات» في الملفات الكبيرة (كما في الإذاعة).
@@ -70,7 +70,7 @@ $se = trim(($v['season'] !== '' && (int) $v['season'] > 0 ? 'الموسم ' . wk
             <ul class="suggest-list suggest-list--list" data-wk-sug data-total="<?php echo (int) $sugTotal; ?>" data-cat-n="<?php echo (int) $sugCat; ?>" data-cat="<?php echo esc_attr(wp_json_encode(array_slice($catPool, 0, 200))); ?>" data-all="<?php echo esc_attr(wp_json_encode($allPool)); ?>">
             <?php foreach ($sug as $s) : ?>
                 <li><a href="<?php echo esc_url($s['url']); ?>" class="sug">
-                    <span class="sug-thumb"><?php if ($s['thumb']) : ?><img src="<?php echo esc_url($s['thumb']); ?>" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none'"><?php endif; ?><?php if ($s['duration']) : ?><span class="dur"><?php echo esc_html(wk_clock($s['duration'])); ?></span><?php endif; ?></span>
+                    <span class="sug-thumb"><?php if ($s['thumb']) : ?><img src="<?php echo esc_url($s['thumb']); ?>" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none'"><?php endif; ?><?php if ($s['duration']) : ?><span class="dur"><?php echo esc_html(wk_clock($s['duration'])); ?></span><?php endif; ?><?php echo wk_new_badge((int) $s['time']); // phpcs:ignore ?></span>
                     <span class="sug-info"><strong><?php echo esc_html($s['title']); ?></strong><small class="card-sub"><?php if ($s['series']) echo '<span class="card-series">' . esc_html($s['series']->name) . '</span>'; ?><?php echo wk_stats((int) $s['views'], (int) $s['time']); ?></small></span>
                 </a></li>
             <?php endforeach; ?>

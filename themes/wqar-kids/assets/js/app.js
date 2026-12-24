@@ -9,7 +9,8 @@
     get: function (k, fb) { try { var v = localStorage.getItem(k); return v === null ? fb : JSON.parse(v); } catch (e) { return fb; } },
     set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* التخزين غير متاح */ } },
   };
-  var nf = new Intl.NumberFormat("ar-EG");
+  // أرقام الموقع كلها إنجليزية بفواصل الآلاف، مثل wk_ar في PHP.
+  var nf = new Intl.NumberFormat("en-US");
   var esc = function (s) { var d = document.createElement("div"); d.textContent = s == null ? "" : String(s); return d.innerHTML.replace(/"/g, "&quot;").replace(/'/g, "&#39;"); };
   function api(path, opts) {
     opts = opts || {};
@@ -83,6 +84,14 @@
   });
   paintSide();
 
+  /** روابط هذا الموقع ومواقع المالك تفتح في الشاشة نفسها، والخارجية في تبويب جديد (مثل wk_is_own_url في PHP). */
+  function tabAttrs(url) {
+    var h; try { h = new URL(url, location.href).hostname.toLowerCase(); } catch (e) { return ""; }
+    var own = W.ownDomain || "";
+    if (!h || h === location.hostname || (own && (h === own || h.slice(-own.length - 1) === "." + own))) return "";
+    return ' target="_blank" rel="noopener noreferrer"';
+  }
+
   /* ───────── الإشعارات (NotificationBell القديم) ───────── */
   var bellBtn = $("[data-wk-bell]");
   if (bellBtn) {
@@ -104,7 +113,7 @@
       $(".notif-list", bellLayer).innerHTML = list.length ? list.map(function (n) {
         var when = new Date(n.at).toLocaleDateString("ar-EG-u-nu-latn", { day: "numeric", month: "long" });
         return '<li class="' + (mark.indexOf(n.id) >= 0 ? "notif-item new" : "notif-item") + '"><strong>' + esc(n.title) + "</strong>" + (n.body ? "<p>" + esc(n.body) + "</p>" : "") +
-          (n.link ? '<a href="' + esc(n.link) + '" class="notif-more" target="_blank" rel="noopener noreferrer">فتح الرابط</a>' : "") + "<small>" + esc(when) + "</small>" +
+          (n.link ? '<a href="' + esc(n.link) + '" class="notif-more"' + tabAttrs(n.link) + '>فتح الرابط</a>' : "") + "<small>" + esc(when) + "</small>" +
           '<button type="button" class="notif-del" data-del="' + n.id + '" aria-label="إزالة الإشعار: ' + esc(n.title) + '" title="إزالة">' + "<svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg></button></li>";
       }).join("") : '<li class="empty-note">' + (failed ? "تعذّر تحميل الإشعارات حاليًا." : "لا توجد إشعارات حاليًا.") + "</li>";
     };
@@ -163,13 +172,12 @@
     addHistory(W.postId);
     setTimeout(function () { countView(W.postId); }, 5000);
   }
-  var nfl = new Intl.NumberFormat("ar-u-nu-latn");
   function ageShort(ms) {
     if (!ms) return "";
     var sec = Math.max(0, Math.floor(Date.now() / 1000 - ms));
     if (sec < 45) return "الآن";
     var U = [[31536000, "سنة", "سنتين", "سنوات", "سنة"], [2592000, "شهر", "شهرين", "أشهر", "شهرًا"], [604800, "أسبوع", "أسبوعين", "أسابيع", "أسبوعًا"], [86400, "يوم", "يومين", "أيام", "يومًا"], [3600, "ساعة", "ساعتين", "ساعات", "ساعة"], [60, "دقيقة", "دقيقتين", "دقائق", "دقيقة"]];
-    for (var i = 0; i < U.length; i++) { var n = Math.floor(sec / U[i][0]); if (n < 1) continue; return n === 1 ? U[i][1] : n === 2 ? U[i][2] : nfl.format(n) + " " + (n <= 10 ? U[i][3] : U[i][4]); }
+    for (var i = 0; i < U.length; i++) { var n = Math.floor(sec / U[i][0]); if (n < 1) continue; return n === 1 ? U[i][1] : n === 2 ? U[i][2] : nf.format(n) + " " + (n <= 10 ? U[i][3] : U[i][4]); }
     return "الآن";
   }
   /** «منذ…» المكتوبة في الصفحة من الخادم تُعاد بساعة جهاز الزائر (الصفحة قد تكون مخزّنة منذ ساعات). */
@@ -186,9 +194,14 @@
     });
   }
   refreshAges(document);
+  /** شارة «جديد» (مثل wk_new_badge في PHP): تُحسب من وقت النشر لحظة الرسم، فلا تطيل البيانات المخزّنة عمرها. */
+  function isNew(time) { return !!(W.fresh && time && Date.now() / 1000 - time < W.fresh.days * 86400); }
+  function newHTML(time) { return isNew(time) ? '<span class="new-tag" data-new="' + Number(time) + '">' + esc(W.fresh.text) + "</span>" : ""; }
+  // صفحة مخزّنة منذ مدة: نزيل ما انتهى من شاراتها.
+  $$("[data-new]").forEach(function (el) { if (!isNew(Number(el.getAttribute("data-new")))) el.remove(); });
   var SI = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">';
   function statsHTML(views, time) {
-    var v = nfl.format(views || 0), age = ageShort(time);
+    var v = nf.format(views || 0), age = ageShort(time);
     return '<span class="card-stats"><span class="stat" title="المشاهدات">' + SI + '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>' + v + "</span>" +
       (age ? '<span class="stat" title="مدة الإضافة">' + SI + '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>' + esc(age) + "</span>" : "") + "</span>";
   }
@@ -201,7 +214,7 @@
   function miniCard(v, i) {
     return '<li><a href="' + esc(v.url) + '" class="card"><div class="thumb" style="--h:' + (((i || 0) * 47) % 360) + '">' +
       (v.thumb ? '<img src="' + esc(v.thumb) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display=\'none\'">' : "") +
-      (v.duration ? '<span class="dur">' + clock(v.duration) + "</span>" : "") + '</div><div class="card-row">' + avatarHTML(v.series, v.seriesCover, 36) +
+      (v.duration ? '<span class="dur">' + clock(v.duration) + "</span>" : "") + newHTML(v.time) + '</div><div class="card-row">' + avatarHTML(v.series, v.seriesCover, 36) +
       '<div class="card-text"><h3>' + esc(v.title) + '</h3><p class="card-sub">' + (v.series ? '<span class="card-series">' + esc(v.series) + "</span>" : "") + statsHTML(v.viewsN, v.time) + "</p></div></div></a></li>";
   }
   function loadCards(ids, box, done) {
@@ -436,7 +449,7 @@
       api("like", { method: "POST", body: { id: id, delta: on ? 1 : -1 } }).then(function (r) {
         if (on) liked[id] = 1; else delete liked[id];
         store.set("wk-liked", liked);
-        span.textContent = nfl.format(r.likes);
+        span.textContent = nf.format(r.likes);
       }).catch(function () { b.setAttribute("aria-pressed", String(!on)); b.classList.toggle("on", !on); toast("تعذّر تسجيل الإعجاب، حاول بعد قليل."); })
         .finally(function () { b.disabled = false; });
     });
@@ -448,7 +461,7 @@
     if (n === 0) return "لا مشاهدات";
     if (n === 1) return "مشاهدة واحدة";
     if (n === 2) return "مشاهدتان";
-    return nfl.format(n) + (n <= 10 ? " مشاهدات" : " مشاهدة");
+    return nf.format(n) + (n <= 10 ? " مشاهدات" : " مشاهدة");
   }
   /**
    * الفيديوهات المقترحة: ٨ — أول اثنين عشوائيًا من التصنيف نفسه، والستة الباقية عشوائية من الموقع.
@@ -473,7 +486,7 @@
         var v = by[id];
         return '<li><a href="' + esc(v.url) + '" class="sug"><span class="sug-thumb">' +
           (v.thumb ? '<img src="' + esc(v.thumb) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display=\'none\'">' : "") +
-          (v.duration ? '<span class="dur">' + clock(v.duration) + "</span>" : "") + "</span>" +
+          (v.duration ? '<span class="dur">' + clock(v.duration) + "</span>" : "") + newHTML(v.time) + "</span>" +
           '<span class="sug-info"><strong>' + esc(v.title) + '</strong><small class="card-sub">' + (v.series ? '<span class="card-series">' + esc(v.series) + "</span>" : "") + statsHTML(v.viewsN, v.time) + "</small></span></a></li>";
       }).join("");
       if (html) sugList.innerHTML = html;
@@ -489,7 +502,7 @@
       if (vEl && typeof it.viewsN === "number") vEl.textContent = viewsOld(it.viewsN);
       $$("[data-wk-like=\"" + W.postId + "\"] [data-wk-likes]").forEach(function (s) {
         // لا نكتب فوق رقم أحدث جاء للتو من ضغطة إعجاب.
-        if (typeof it.likes === "number" && !s.closest("[data-wk-like]").disabled) s.textContent = nfl.format(it.likes);
+        if (typeof it.likes === "number" && !s.closest("[data-wk-like]").disabled) s.textContent = nf.format(it.likes);
       });
     }).catch(function () {});
   }
@@ -1000,13 +1013,12 @@
   }
 
   /* ───────── تنبيه الأذكار وقارئها بملء الشاشة (components/AdhkarPrompt.tsx و AdhkarReader.tsx في الموقع القديم) ───────── */
-  var nfAr = new Intl.NumberFormat("ar-EG");
   function kindInfo(kind) {
     var k = C && C.ADHKAR_KINDS ? C.ADHKAR_KINDS.find(function (x) { return x.id === kind; }) : null;
     return k || { id: kind, label: kind === "morning" ? "أذكار الصباح" : "أذكار المساء", icon: kind === "morning" ? "🌅" : "🌇" };
   }
-  /** مرة واحدة / مرتان / ٣ مرات / ١٠٠ مرة. */
-  function repeatLabel(n) { return n <= 1 ? "مرة واحدة" : n === 2 ? "مرتان" : n <= 10 ? nfAr.format(n) + " مرات" : nfAr.format(n) + " مرة"; }
+  /** مرة واحدة / مرتان / 3 مرات / 100 مرة. */
+  function repeatLabel(n) { return n <= 1 ? "مرة واحدة" : n === 2 ? "مرتان" : nf.format(n) + (n % 100 >= 3 && n % 100 <= 10 ? " مرات" : " مرة"); }
 
   function showAdhkarPrompt(w, acfg) {
     var k = kindInfo(w.kind);
@@ -1059,7 +1071,7 @@
       '<footer class="adhkar-foot"><button type="button" class="adhkar-done" data-x="done" hidden>تم — تقبّل الله منك ✓</button>' +
         (items.length > 1 ? '<div class="adhkar-swipe"><button type="button" class="adhkar-swipe-side adhkar-swipe-side--next" data-x="next" aria-label="الذكر التالي">' + arrowNext + "<span>التالي</span></button>" +
           '<button type="button" class="adhkar-swipe-side adhkar-swipe-side--prev" data-x="prev" aria-label="الذكر السابق"><span>السابق</span>' + arrowPrev + "</button></div>" : "") +
-        (items.length > 1 && items.length <= 14 ? '<div class="adhkar-dots" role="tablist" aria-label="الأذكار">' + items.map(function (x, n) { return '<button type="button" role="tab" data-dot="' + n + '" aria-label="الذكر ' + nfAr.format(n + 1) + '"></button>'; }).join("") + "</div>" : "") +
+        (items.length > 1 && items.length <= 14 ? '<div class="adhkar-dots" role="tablist" aria-label="الأذكار">' + items.map(function (x, n) { return '<button type="button" role="tab" data-dot="' + n + '" aria-label="الذكر ' + nf.format(n + 1) + '"></button>'; }).join("") + "</div>" : "") +
       "</footer>";
     // ما خلف القارئ لا يُتصفَّح (كقفل نافذة الأذان).
     var prevOverflow = document.documentElement.style.overflow;
@@ -1080,7 +1092,7 @@
       wrap.innerHTML = "";
       wrap.appendChild(c);
       card = c;
-      $(".adhkar-count", root).textContent = nfAr.format(i + 1) + " / " + nfAr.format(items.length);
+      $(".adhkar-count", root).textContent = nf.format(i + 1) + " / " + nf.format(items.length);
       $(".adhkar-bar i", root).style.width = (items.length > 1 ? (i / last) * 100 : 100) + "%";
       $$('[data-x="prev"]', root).forEach(function (b) { b.disabled = i <= 0; b.classList.toggle("off", i <= 0); });
       $$('[data-x="next"]', root).forEach(function (b) { b.disabled = i >= last; b.classList.toggle("off", i >= last); });

@@ -27,6 +27,7 @@ function wk_defaults(): array {
         'continueShow' => true, 'continueCount' => 2, 'continueTitle' => 'تابع المشاهدة',
         'groupOrder' => 'random', 'seriesShowDuration' => true,
         'homeTabsCustom' => false, 'homeTabs' => [],
+        'newBadge' => true, 'newBadgeDays' => 14, 'newBadgeText' => 'جديد', // 4.8: شارة على الفيديوهات الحديثة
     ];
     $d = array_merge($json, [
         'site' => [
@@ -190,10 +191,11 @@ function wk_clean_settings($raw): array {
     unset($wp);
     $ds = &$out['display'];
     $ds['homeRowSizes'] = array_map(fn($n) => max(1, min(6, (int) $n)), $ds['homeRowSizes']) ?: [3, 3, 3];
-    foreach (['newCount' => [0, 40], 'popularCount' => [0, 40], 'homeRows' => [0, 100], 'continueCount' => [1, 12]] as $k => [$lo, $hi]) $ds[$k] = max($lo, min($hi, (int) $ds[$k]));
+    foreach (['newCount' => [0, 40], 'popularCount' => [0, 40], 'homeRows' => [0, 100], 'continueCount' => [1, 12], 'newBadgeDays' => [1, 365]] as $k => [$lo, $hi]) $ds[$k] = max($lo, min($hi, (int) $ds[$k]));
     $ds['shortsPos'] = (int) $ds['shortsPos'] > 10 ? 99 : max(0, (int) $ds['shortsPos']);
     if (!in_array($ds['homeOrder'], ['random', 'ordered'], true)) $ds['homeOrder'] = 'random';
     if (!in_array($ds['groupOrder'], ['newest', 'oldest', 'random'], true)) $ds['groupOrder'] = 'random';
+    $ds['newBadgeText'] = trim(mb_substr($ds['newBadgeText'], 0, 16)) ?: 'جديد';
     $ds['homeTabs'] = array_values(array_filter($ds['homeTabs'], fn($t) => preg_match('/^(all|new|cat:[A-Za-z0-9_-]{1,60})$/', $t['id'])));
     unset($ds);
     return $out;

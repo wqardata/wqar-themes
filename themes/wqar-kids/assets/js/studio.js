@@ -14,7 +14,7 @@
   var esc = function (s) { var d = document.createElement("div"); d.textContent = s == null ? "" : String(s); return d.innerHTML.replace(/"/g, "&quot;").replace(/'/g, "&#39;"); };
   var $ = function (sel, r) { return (r || root).querySelector(sel); };
   var $$ = function (sel, r) { return Array.prototype.slice.call((r || root).querySelectorAll(sel)); };
-  var nf = new Intl.NumberFormat("ar-EG");
+  var nf = new Intl.NumberFormat("en-US");
   function clock(sec) {
     sec = Math.max(0, Math.floor(Number(sec) || 0));
     if (!sec) return "";
