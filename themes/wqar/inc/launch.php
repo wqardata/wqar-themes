@@ -3,7 +3,7 @@ if (!defined('ABSPATH')) exit;
 
 /* ===== الألعاب والتطبيقات في الرئيسية =====
    خياران: wqar_games وwqar_apps. تُدار من اللوحة (inc/panel-launch.php)، وتُعرض في parts/home-new.php.
-   العنصر: id، name، url، desc (وصف التطبيق أو نوع اللعبة)، img (صورة اللعبة)، icon، shot (شاشة التطبيق)، color، ext (صفحة مستقلة)، hide، pf (منصة من منصات الموقع)، added (وقت الإضافة لشارة «جديد»، و0 لما كان قبلها).
+   العنصر: id، name، url، desc (وصف التطبيق أو نوع اللعبة)، img (صورة اللعبة)، icon، shot (شاشة التطبيق)، color، ext (صفحة مستقلة)، hide، nowin (لا يظهر في نافذة شريط المجموعة)، pf (منصة من منصات الموقع)، added (وقت الإضافة لشارة «جديد»، و0 لما كان قبلها).
    اللعبة المختارة: خيار wqar_games_pick (انظر wqar_launch_list).
    الصورة: رقم مرفق في مكتبة الوسائط، أو «seed:اسم» لصورة مرفقة بالقالب. */
 
@@ -26,6 +26,7 @@ function wqar_launch_seed($kind) {
 		] as $a) {
 			$out[] = ['id' => $a[0], 'name' => $a[1], 'url' => $a[2], 'desc' => $a[3], 'color' => $a[4], 'icon' => 'seed:' . $a[5], 'shot' => 'seed:s-' . $a[0], 'pf' => $a[6]];
 		}
+		$out[] = wqar_launch_store();
 		return $out;
 	}
 	foreach ([
@@ -38,6 +39,21 @@ function wqar_launch_seed($kind) {
 	return $out;
 }
 
+/* متجر وقار: أُضيف في 3.4 */
+function wqar_launch_store() {
+	return ['id' => 'store', 'name' => 'متجر وقار', 'url' => 'https://store.wqargroup.com/', 'desc' => 'تطبيقات وألعاب مجموعة وقار', 'color' => '#0b5a6e', 'icon' => 'seed:i-store', 'shot' => '', 'pf' => ''];
+}
+/* من عدّل قائمته من اللوحة قبل 3.4 يُضاف المتجر إلى آخرها مرة واحدة، وإن حذفه بعدها لم يعد */
+add_action('init', function () {
+	if (get_option('wqar_apps_store')) return;
+	update_option('wqar_apps_store', 1, true);
+	$v = get_option('wqar_apps', null);
+	if (!is_array($v)) return;
+	foreach ($v as $it) { if (is_array($it) && !empty($it['url']) && wp_parse_url($it['url'], PHP_URL_HOST) === 'store.wqargroup.com') return; }
+	$v[] = wqar_launch_store();
+	wqar_launch_save('apps', $v);
+}, 20);
+
 function wqar_launch_items($kind, $all = false) {
 	if (!isset(wqar_launch_kinds()[$kind])) return [];
 	$v = get_option('wqar_' . $kind, null);
@@ -45,7 +61,7 @@ function wqar_launch_items($kind, $all = false) {
 	$out = [];
 	foreach ($v as $it) {
 		if (!is_array($it) || empty($it['id'])) continue;
-		$it += ['name' => '', 'url' => '', 'desc' => '', 'img' => '', 'icon' => '', 'shot' => '', 'color' => '', 'ext' => false, 'hide' => false, 'pf' => '', 'added' => 0];
+		$it += ['name' => '', 'url' => '', 'desc' => '', 'img' => '', 'icon' => '', 'shot' => '', 'color' => '', 'ext' => false, 'hide' => false, 'nowin' => false, 'pf' => '', 'added' => 0];
 		if (!$all && ($it['hide'] || $it['url'] === '' || wqar_launch_name($it) === '')) continue;
 		$out[] = $it;
 	}

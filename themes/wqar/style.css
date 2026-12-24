@@ -716,6 +716,8 @@ html.smodal-open { overflow: hidden; }
 .pwa-bar__in { display: flex; align-items: center; gap: 10px; min-height: 54px; }
 .pwa-bar img { width: 34px; height: 34px; padding: 3px; border-radius: 9px; background: #fff; object-fit: contain; flex: none; }
 .pwa-bar__t { font: 700 1rem/1.4 var(--font-head); }
+.pwa-link[hidden] { display: none; }
+@media (min-width: 768px) { .site-nav .pwa-link { display: none; } }
 .pwa-bar button { display: grid; place-items: center; flex: none; padding: 0; border: 0; cursor: pointer; }
 .pwa-bar__go { width: 44px; height: 38px; margin-inline-start: auto; border-radius: 12px; background: var(--gold); color: #10201f; transition: background .25s; }
 .pwa-bar__go:hover { background: #fff; }
@@ -723,6 +725,8 @@ html.smodal-open { overflow: hidden; }
 .pwa-bar__x { width: 34px; height: 44px; background: none; color: inherit; font-size: 1.5rem; line-height: 1; opacity: .8; }
 .pwa-bar__x:hover { opacity: 1; }
 .pwa-bar__how { margin-block: 0; padding: 2px 0 12px; font-size: .95rem; line-height: 1.8; }
+.pwa-bar .pwa-bar__had { min-height: 26px; font: 600 .82rem/1.5 var(--font-head); background: none; color: inherit; text-decoration: underline; text-underline-offset: 4px; }
+.pwa-bar .pwa-bar__had[hidden] { display: none; }
 @media print { .pwa-bar { display: none; } }
 
 /* المشاهدات على بطاقة المرئي: أيقونة وعدد */

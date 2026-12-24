@@ -109,7 +109,7 @@ function wqar_nh_nav_html() {
 		$cur = $own && !is_front_page() && untrailingslashit(isset($q['path']) ? $q['path'] : '/') === $here && (!wqar_rt_ctx() || $vis === (strpos(isset($q['query']) ? $q['query'] : '', 'rtype=visual') !== false));
 		$o  .= '<li><a href="' . (is_front_page() && $s[0] !== '' ? esc_attr('#' . $s[0]) : esc_url($s[2])) . '"' . ($cur ? ' aria-current="page"' : '') . '>' . esc_html($s[1]) . '</a></li>';
 	}
-	return $o . '</ul>';
+	return $o . (function_exists('wqar_pwa_menu_link') ? wqar_pwa_menu_link() : '') . '</ul>';
 }
 
 add_filter('body_class', function ($c) {
