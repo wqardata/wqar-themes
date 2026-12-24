@@ -720,3 +720,7 @@ html.smodal-open { overflow: hidden; }
 .views svg { width: 1.2em; height: 1.2em; flex: none; }
 .vpill { position: absolute; bottom: .45rem; inset-inline-start: .45rem; z-index: 1; display: inline-flex; padding: .16rem .6rem; border-radius: 99px; background: var(--ink); color: #fff; font-size: .78rem; font-weight: 700; line-height: 1.4; box-shadow: 0 1px 4px rgba(0, 0, 0, .3); }
 .rmini .vpill, .yt-item .vpill { bottom: 4px; inset-inline-start: 4px; padding: .05rem .45rem; font-size: .72rem; }
+/* المدة اتجاهها من اليسار (ltr)، فبدايتها يسار الغلاف مقابل كبسولة المشاهدات */
+.vcard__thumb .vcard__dur, .yt-item__thumb .vcard__dur { inset-inline: .45rem auto; }
+.yt-item__thumb .vcard__dur { inset-inline-start: 4px; bottom: 4px; font-size: .72rem; }
+@media (max-width: 374px) { .rmini .vpill { top: 4px; bottom: auto; } }

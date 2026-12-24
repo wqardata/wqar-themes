@@ -60,6 +60,18 @@
 .nh-game__t small { display: block; color: #53666a; font-size: .88rem; line-height: 1.4; }
 .nh-game > i { width: 40px; height: 40px; border-radius: 50%; background: var(--gold) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2317130a'%3E%3Cpath d='M9 6.5v11l9-5.5z'/%3E%3C/svg%3E") center/25px no-repeat; }
 .nh-game[hidden] { display: none; }
+/* في الرئيسية: بشكل بطاقة «لعبة مختارة» في صفحة الألعاب */
+.nh-row .nh-game { position: relative; grid-template-rows: auto 1fr; gap: 0 10px; align-items: center; align-content: stretch; border-radius: 16px; overflow: hidden; background: #0c2a33; color: #fff; transition: background .2s ease; }
+.nh-row .nh-game:hover { background: #0f343f; }
+.nh-row .nh-game:focus-visible { outline: 3px solid var(--gold); outline-offset: -3px; }
+.nh-row .nh-game__c { border-radius: 0; }
+.nh-row .nh-game__t { min-width: 0; padding: 13px 14px 13px 0; }
+.nh-row .nh-game__t b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.nh-row .nh-game__t small { color: rgba(255, 255, 255, .8); }
+.nh-game__badge { position: absolute; top: 10px; inset-inline-start: 10px; padding: .2em .9em; border-radius: 99px; background: #d92d20; color: #fff; font-size: .78rem; font-weight: 800; box-shadow: 0 2px 8px rgba(0, 0, 0, .3); }
+.nh-game__b { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; margin-inline-end: 12px; padding: 4px 14px; border-radius: 99px; background: #edb900; color: #10201f; font-size: .92rem; font-weight: 700; white-space: nowrap; transition: background .2s ease; }
+.nh-game__b::before { content: ""; width: .65em; height: .8em; background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.nh-game:hover .nh-game__b { background: #ffcf26; }
 .nh-types[hidden] { display: none; }
 .nh-types button { font-family: inherit; cursor: pointer; }
 .nh-ar { display: flex; gap: 10px; }
@@ -135,7 +147,7 @@ html.nh-playing { overflow: hidden; }
 	.nh-app__t small { font-size: .82rem; }
 	.nh-app__b { grid-column: auto; margin: 0; padding: 6px 15px; border-radius: 99px; font-size: .92rem; }
 	.nh-app__p { margin-top: 18px; }
-	.nh-games { grid-auto-columns: min(66vw, 280px); }
+	.nh-games { grid-auto-columns: min(78vw, 300px); }
 	.nh-game__t b { font-size: 1rem; }
 }
 @media (max-width: 899px) {

@@ -11,7 +11,7 @@ if (!$wqar_items) return; ?>
 			<?php if ($wqar_kind === 'games' && count($wqar_items) > 4) : ?><div class="nh-ar"><button type="button" aria-label="السابق" data-d="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button><button type="button" aria-label="التالي" data-d="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button></div><?php endif; ?>
 		</div>
 		<div class="nh-row nh-<?php echo esc_attr($wqar_kind); ?>">
-			<?php foreach ($wqar_items as $wqar_it) get_template_part('parts/launch-' . ($wqar_kind === 'games' ? 'game' : 'app'), null, $wqar_it); ?>
+			<?php foreach (array_values($wqar_items) as $wqar_i => $wqar_it) get_template_part('parts/launch-' . ($wqar_kind === 'games' ? 'game' : 'app'), null, $wqar_it + ['row' => true, 'top' => $wqar_i === 0]); ?>
 		</div>
 	</div>
 </section>
