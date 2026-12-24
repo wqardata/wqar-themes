@@ -1,9 +1,9 @@
 {
  "theme": "rewaq-theme",
- "version": "3.3",
- "package": "https://github.com/wqardata/wqar-themes/releases/download/rewaq-theme-v3.3/rewaq-theme-3.3.zip",
- "sha256": "d0709b4bab8a3f1c3021524125b8b8a914f6524f9fa0b5d510f2b665614b787d",
+ "version": "3.4",
+ "package": "https://github.com/wqardata/wqar-themes/releases/download/rewaq-theme-v3.4/rewaq-theme-3.4.zip",
+ "sha256": "ba4fac1155880c7b4a8b84f75f64b7d7d8113f745fef15e34ab8a28a25f43bd6",
  "requires": "6.0",
  "requires_php": "7.4",
- "notes": "لا يظهر عرض التثبيت لمن ثبّت التطبيق، وزر «ثبّته من قبل» على الآيفون، وإصلاح ظهور رابط التثبيت."
+ "notes": "يعمل رواق داخل تطبيق وقار المثبّت، بلا عرض تثبيت فيه."
 }
