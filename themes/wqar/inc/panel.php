@@ -617,6 +617,7 @@ html{margin-top:32px!important}
 .wqp-bar__home{font-weight:700}
 .wqp-bar__home .dashicons{color:var(--wqp-gold)}
 .wqp-bar__gap{flex:1}
+.wqp-bar__gap~.wqp-bar__dd ul{inset-inline:auto 0}
 .wqp-upd__n{min-width:18px;padding:2px 5px;border-radius:9px;background:var(--wqp-gold);color:#1b1b1b;font-size:11px;line-height:14px;text-align:center}
 .wqp-bar__dd{position:relative}
 .wqp-bar__dd ul{display:none;position:absolute;top:32px;inset-inline-start:0;min-width:180px;margin:0;padding:6px 0;list-style:none;background:var(--wqp-acc2);box-shadow:0 8px 20px rgba(0,0,0,.25);border-radius:0 0 8px 8px}
