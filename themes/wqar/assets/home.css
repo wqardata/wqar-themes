@@ -61,17 +61,17 @@
 .nh-game > i { width: 40px; height: 40px; border-radius: 50%; background: var(--gold) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2317130a'%3E%3Cpath d='M9 6.5v11l9-5.5z'/%3E%3C/svg%3E") center/25px no-repeat; }
 .nh-game[hidden] { display: none; }
 /* في الرئيسية: بشكل بطاقة «لعبة مختارة» في صفحة الألعاب */
-.nh-row .nh-game { position: relative; grid-template-rows: auto 1fr; gap: 0 10px; align-items: center; align-content: stretch; border-radius: 16px; overflow: hidden; background: #0c2a33; color: #fff; transition: background .2s ease; }
-.nh-row .nh-game:hover { background: #0f343f; }
+.nh-row .nh-game { position: relative; grid-template-rows: auto 1fr; gap: 0 10px; align-items: center; align-content: stretch; border-radius: 16px; overflow: hidden; background: var(--ink); color: #fff; transition: background .2s ease; }
+.nh-row .nh-game:hover { background: color-mix(in srgb, var(--ink) 88%, #000); }
 .nh-row .nh-game:focus-visible { outline: 3px solid var(--gold); outline-offset: -3px; }
 .nh-row .nh-game__c { border-radius: 0; }
 .nh-row .nh-game__t { min-width: 0; padding: 13px 14px 13px 0; }
 .nh-row .nh-game__t b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .nh-row .nh-game__t small { color: rgba(255, 255, 255, .8); }
 .nh-game__badge { position: absolute; top: 10px; inset-inline-start: 10px; padding: .2em .9em; border-radius: 99px; background: #d92d20; color: #fff; font-size: .78rem; font-weight: 800; box-shadow: 0 2px 8px rgba(0, 0, 0, .3); }
-.nh-game__b { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; margin-inline-end: 12px; padding: 4px 14px; border-radius: 99px; background: #edb900; color: #10201f; font-size: .92rem; font-weight: 700; white-space: nowrap; transition: background .2s ease; }
+.nh-game__b { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; margin-inline-end: 12px; padding: 4px 14px; border-radius: 99px; background: var(--gold); color: #10201f; font-size: .92rem; font-weight: 700; white-space: nowrap; transition: background .2s ease; }
 .nh-game__b::before { content: ""; width: .65em; height: .8em; background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); }
-.nh-game:hover .nh-game__b { background: #ffcf26; }
+.nh-game:hover .nh-game__b { background: color-mix(in srgb, var(--gold) 85%, #fff); }
 .nh-types[hidden] { display: none; }
 .nh-types button { font-family: inherit; cursor: pointer; }
 .nh-ar { display: flex; gap: 10px; }
@@ -83,8 +83,8 @@
 /* صفحتا الألعاب والتطبيقات: الترويسة والتبويبات والعناوين من صفحة الإصدارات (style.css) */
 .nh-page { min-height: 50vh; }
 /* اللعبة المختارة: غلافها بعرض البطاقة، وتحته الاسم وزر اللعب */
-.nh-page--games .rhero__latest { position: relative; display: block; padding: 0; overflow: hidden; border: 0; background: #0c2a33; box-shadow: 0 14px 34px rgba(0, 0, 0, .3); }
-.nh-page--games .rhero__latest:hover { background: #0f343f; transform: none; }
+.nh-page--games .rhero__latest { position: relative; display: block; padding: 0; overflow: hidden; border: 0; background: var(--ink); box-shadow: 0 14px 34px rgba(0, 0, 0, .3); }
+.nh-page--games .rhero__latest:hover { background: color-mix(in srgb, var(--ink) 88%, #000); transform: none; }
 .nh-page--games .rhero__latest:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .nh-page--games .rhero__cover { aspect-ratio: 1200 / 630; border-radius: 0; box-shadow: none; }
 .nh-page--games .rhero__cover img { transition: transform .5s ease; }
@@ -93,9 +93,9 @@
 .nh-page--games .rhero__badge { position: absolute; top: .75rem; inset-inline-start: .75rem; padding: .2em .9em; box-shadow: 0 2px 8px rgba(0, 0, 0, .3); }
 .nh-page--games .rhero__name { grid-column: 1; font-size: 1.2rem; -webkit-line-clamp: 2; }
 .nh-page--games .rhero__meta { grid-column: 1; }
-.nh-page--games .rhero__cta { grid-column: 2; grid-row: 1 / span 2; display: inline-flex; align-items: center; gap: .55rem; margin: 0; min-height: 44px; padding: .4rem 1.15rem; border-radius: 99px; background: #edb900; color: #10201f; font-size: 1rem; text-decoration: none; white-space: nowrap; transition: background .2s ease; }
+.nh-page--games .rhero__cta { grid-column: 2; grid-row: 1 / span 2; display: inline-flex; align-items: center; gap: .55rem; margin: 0; min-height: 44px; padding: .4rem 1.15rem; border-radius: 99px; background: var(--gold); color: #10201f; font-size: 1rem; text-decoration: none; white-space: nowrap; transition: background .2s ease; }
 .nh-page--games .rhero__cta::before { content: ""; width: .7em; height: .85em; background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); }
-.nh-page--games .rhero__latest:hover .rhero__cta { background: #ffcf26; }
+.nh-page--games .rhero__latest:hover .rhero__cta { background: color-mix(in srgb, var(--gold) 85%, #fff); }
 @media (prefers-reduced-motion: reduce) { .nh-page--games .rhero__cover img { transition: none; } }
 @media (max-width: 599px) { .nh-page--games .rhero__info { padding: .7rem .8rem; } .nh-page--games .rhero__name { font-size: 1.08rem; } }
 .nh-page .rhero__badge { white-space: nowrap; }
