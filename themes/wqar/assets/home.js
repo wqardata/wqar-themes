@@ -19,11 +19,13 @@ r.addEventListener('click',e=>{if(drag){e.preventDefault();e.stopPropagation();d
 /* تصفية الألعاب بالنوع */
 document.querySelectorAll('.nh-types').forEach(function (g) {
 	var row = g.parentNode.querySelector('.nh-games');
+	var ttl = g.parentNode.querySelector('.rsub .section__subtitle'), all = ttl ? ttl.textContent : '';
 	g.hidden = false;
 	g.addEventListener('click', function (e) {
 		var b = e.target.closest('button'); if (!b) return;
-		g.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+		g.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); x.classList.toggle('is-on', x === b); });
 		[].forEach.call(row.children, function (c) { c.hidden = !!b.dataset.type && c.dataset.type !== b.dataset.type; });
+		if (ttl) ttl.textContent = b.dataset.type ? 'ألعاب: ' + b.textContent : all;
 		row.scrollLeft = 0;
 		window.dispatchEvent(new Event('resize')); /* تحديث السهمين والسحب بعد تغيّر العدد */
 	});

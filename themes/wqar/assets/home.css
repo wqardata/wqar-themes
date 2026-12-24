@@ -1,5 +1,5 @@
 /* أقسام التطبيقات والألعاب، وصفحتاهما. تُحمَّل في الرئيسية وهاتين الصفحتين وحدها.
-   الواجهة والمنصات والكتب والمرئيات بتصميمها الأصلي: لا قاعدة هنا تمس شكلها، إلا حركة السحب وحركة رابط «عرض …». */
+   الكتب والمرئيات بتصميمها الأصلي: لا قاعدة هنا تمس شكلها، إلا حركة السحب وحركة رابط «عرض …». */
 :root { --nh-e: cubic-bezier(.2, .7, .2, 1); }
 .section--home { scroll-margin-top: calc(var(--hdr-h, 68px) - 10px); }
 .section--home .section__all { transition: color .3s; }
@@ -10,6 +10,19 @@
 .nh-sec .section__all:not(:last-child) { margin-inline-start: auto; }
 .nh-row { display: grid; gap: 24px; }
 .nh-row img { -webkit-user-drag: none; }
+
+/* الواجهة: شعار خافت كبير خلفها، والمنصات في أسفلها */
+.wqar-nh .hero { position: relative; overflow: hidden; display: block; min-height: 0; padding-bottom: 0; }
+.wqar-nh .hero > .wrap { position: relative; }
+.nh-mark { position: absolute; width: 880px; max-width: none; left: 50%; top: -110px; transform: translateX(-50%); opacity: .045; filter: brightness(0) invert(1); pointer-events: none; }
+.wqar-nh .hero__in { padding-block: .4rem 2.4rem; }
+.wqar-nh .hero__text p { margin-top: .3rem; }
+.nh-pf { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 20px; padding-bottom: 52px; scroll-margin-top: 90px; }
+.nh-pf a { display: flex; align-items: center; gap: 20px; padding: 22px; border-radius: 16px; background: rgba(255, 255, 255, .1); box-shadow: inset -6px 0 0 var(--gold); color: #fff; text-decoration: none; transition: background .25s; }
+.nh-pf a:hover { background: rgba(255, 255, 255, .18); }
+.nh-pf img { width: 96px; height: 96px; object-fit: contain; flex: none; }
+.nh-pf b { display: block; font: 700 1.36rem/1.4 var(--font-head); }
+.nh-pf small { display: block; font-size: .97rem; line-height: 1.7; opacity: .92; }
 
 /* التطبيقات */
 .nh-sec--apps { background: linear-gradient(225deg, #004f3a, #00485e); color: #fff; }
@@ -47,21 +60,35 @@
 .nh-game__t small { display: block; color: #53666a; font-size: .88rem; line-height: 1.4; }
 .nh-game > i { width: 40px; height: 40px; border-radius: 50%; background: var(--gold) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2317130a'%3E%3Cpath d='M9 6.5v11l9-5.5z'/%3E%3C/svg%3E") center/25px no-repeat; }
 .nh-game[hidden] { display: none; }
-.nh-types { display: flex; flex-wrap: wrap; gap: 8px; margin: -8px 0 18px; }
 .nh-types[hidden] { display: none; }
-.nh-types button { min-height: 40px; padding: 5px 18px; border: 0; border-radius: 99px; background: var(--mist); color: var(--ink); font: 500 1rem/1.6 var(--font-body); cursor: pointer; transition: background .25s, color .25s; }
-.nh-types button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.nh-types button { font-family: inherit; cursor: pointer; }
 .nh-ar { display: flex; gap: 10px; }
 .nh-ar button { width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: var(--mist); color: var(--ink); display: grid; place-items: center; cursor: pointer; transition: background .2s, opacity .2s; }
 .nh-ar button:hover { background: var(--gold); color: #17130a; }
 .nh-ar button:disabled { opacity: .35; pointer-events: none; }
 .nh-ar svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
-/* صفحتا العرض الكامل */
+/* صفحتا الألعاب والتطبيقات: الترويسة والتبويبات والعناوين من صفحة الإصدارات (style.css) */
 .nh-page { min-height: 50vh; }
-.nh-page h1 { margin-bottom: 1.6rem; }
+.nh-page--games .rhero__latest { grid-template-columns: minmax(0, 13rem) minmax(0, 1fr); }
+.nh-page--games .rhero__cover { aspect-ratio: 1200 / 630; }
+.nh-page .rhero__badge { white-space: nowrap; }
+@media (max-width: 599px) { .nh-page--games .rhero__latest { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: .8rem; } }
+@media (max-width: 359px) { .nh-page--games .rhero__latest { grid-template-columns: 1fr; } }
+.nh-page--apps .rhero__cover { aspect-ratio: 1; border-radius: 22%; }
 .nh-grid { display: grid; gap: 30px 24px; }
 .nh-grid.nh-games { grid-auto-flow: row; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-columns: auto; overflow: visible; }
+/* التطبيقات: بطاقة عريضة، المعلومات والزر يمينًا والهاتف يسارًا */
+@media (min-width: 900px) {
+	.nh-grid.nh-apps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	.nh-grid .nh-app { height: 400px; grid-template: 1fr auto auto auto 1fr / minmax(0, 1fr) minmax(0, 250px); gap: 0 28px; padding: 0 32px; }
+	.nh-grid .nh-app__i { grid-area: 2 / 1; width: 84px; height: 84px; border-radius: 22px; }
+	.nh-grid .nh-app__t { grid-area: 3 / 1; min-height: 0; margin-top: 16px; }
+	.nh-grid .nh-app__t b { font-size: 1.6rem; }
+	.nh-grid .nh-app__t small { font-size: 1.02rem; line-height: 1.7; -webkit-line-clamp: 3; }
+	.nh-grid .nh-app__b { grid-area: 4 / 1; justify-self: start; margin-top: 20px; padding: 10px 34px; }
+	.nh-grid .nh-app__p { grid-area: 1 / 2 / -1 / 3; align-self: start; width: 100%; margin-top: 34px; }
+}
 
 /* السحب: الصف يتبع اليد (home.js)، وبلا سكربت يبقى التمرير العادي */
 .can-drag.can-drag { scroll-snap-type: none !important; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; }
@@ -83,7 +110,6 @@ html.nh-playing { overflow: hidden; }
 	.nh-app__i { width: 48px; height: 48px; border-radius: 13px; }
 	.nh-app__t b { font-size: 1.02rem; }
 	.nh-app__t small { font-size: .84rem; }
-
 }
 @media (max-width: 899px) {
 	.nh-ar { display: none; }
@@ -98,8 +124,6 @@ html.nh-playing { overflow: hidden; }
 	.nh-app__b { grid-column: auto; margin: 0; padding: 6px 15px; border-radius: 99px; font-size: .92rem; }
 	.nh-app__p { margin-top: 18px; }
 	.nh-games { grid-auto-columns: min(66vw, 280px); }
-	.nh-types { gap: 6px; margin: 0 0 14px; }
-	.nh-types button { padding: 5px clamp(9px, 3.4vw, 16px); font-size: .92rem; }
 	.nh-game__t b { font-size: 1rem; }
 }
 @media (max-width: 899px) {
@@ -109,3 +133,24 @@ html.nh-playing { overflow: hidden; }
 	.nh-grid.nh-apps { grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
 }
 @media (prefers-reduced-motion: reduce) { .nh-sec *, .nh-page *, .section--home .section__all * { transition: none !important; } }
+
+/* الواجهة والمنصات على الشاشات الأصغر */
+@media (min-width: 900px) and (max-width: 1199px) {
+	.nh-pf a { gap: 14px; padding: 18px 16px; }
+	.nh-pf img { width: 72px; height: 72px; }
+	.nh-pf b { font-size: 1.15rem; }
+	.nh-pf small { font-size: .88rem; }
+}
+@media (max-width: 899px) {
+	.nh-mark { width: 640px; top: -20px; }
+	.wqar-nh .hero .hero-logo { height: min(var(--hero-logo-h, 112px), 112px) !important; margin-bottom: .5rem; }
+	.wqar-nh .hero h1 { font-size: 1.75rem; }
+	.wqar-nh .hero__in { padding-block: .8rem 1.6rem; }
+	.wqar-nh .hero .hero__text .actions { grid-auto-flow: column; margin-top: 1rem; }
+	.nh-pf { grid-template-columns: repeat(var(--m), minmax(0, 1fr)); gap: 10px; padding-bottom: 28px; }
+	.nh-pf a { flex-direction: column; justify-content: flex-start; gap: 10px; padding: 18px 6px 14px; text-align: center; box-shadow: inset 0 -4px 0 var(--gold); }
+	.nh-pf img { width: 66px; height: 66px; }
+	.nh-pf b { font-size: clamp(.86rem, 3.9vw, 1.15rem); }
+	.nh-pf small { display: none; }
+}
+@media (min-width: 600px) and (max-width: 899px) { .nh-pf small { display: block; font-size: .88rem; padding-inline: 8px; } }

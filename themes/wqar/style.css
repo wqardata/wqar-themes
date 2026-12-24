@@ -694,3 +694,6 @@ html.smodal-open { overflow: hidden; }
 	.wqar-nh-nav .site-nav li + li { border-top: 1px solid rgba(255,255,255,.16); }
 	.wqar-nh-nav .site-nav li > a, .wqar-nh-nav .site-nav li > a:hover, .wqar-nh-nav .site-nav li > a:focus-visible { padding: 12px 0; background: none; color: #fff; font: 600 1.12rem/1.9 var(--font-head); white-space: nowrap; }
 }
+.wqar-nh-nav .site-nav li > a[aria-current="page"] { color: var(--gold); }
+.wqar-nh-nav .site-nav li > a[aria-current="page"]:hover { color: var(--menu-hover-text, var(--ink)); }
+@media (max-width: 767px) { .wqar-nh-nav .site-nav li > a[aria-current="page"], .wqar-nh-nav .site-nav li > a[aria-current="page"]:hover { color: var(--gold); } }

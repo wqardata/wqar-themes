@@ -1,14 +1,45 @@
 <?php
-/* صفحة عرض الألعاب أو التطبيقات كاملة (inc/launch.php) */
+/* صفحة الألعاب أو التطبيقات، بأسلوب «مكتبة الإصدارات»: ترويسة فيها أول عنصر، ثم التبويبات، ثم الكل (inc/launch.php) */
 get_header();
-$wqar_kind = wqar_launch_view();
-$wqar_all  = wqar_launch_items($wqar_kind); ?>
-<main id="main" class="section nh-page"><div class="wrap">
-	<h1 class="section__subtitle"><?php echo esc_html(wqar_nh($wqar_kind . '_title')); ?></h1>
-	<?php if ($wqar_kind === 'games') get_template_part('parts/launch-types', null, $wqar_all); ?>
-	<div class="nh-grid nh-<?php echo esc_attr($wqar_kind); ?>">
-		<?php foreach ($wqar_all as $wqar_it) get_template_part('parts/launch-' . ($wqar_kind === 'games' ? 'game' : 'app'), null, $wqar_it); ?>
+$wqar_kind  = wqar_launch_view();
+$wqar_games = $wqar_kind === 'games';
+$wqar_all   = wqar_launch_items($wqar_kind);
+$wqar_types = $wqar_games ? array_values(array_unique(array_filter(array_column($wqar_all, 'desc'), 'strlen'))) : [];
+$wqar_top   = $wqar_all ? $wqar_all[0] : null; ?>
+<main id="main">
+<section class="section section--archive nh-page nh-page--<?php echo esc_attr($wqar_kind); ?>">
+	<div class="wrap">
+		<section class="rhero<?php echo $wqar_top ? '' : ' rhero--solo'; ?>">
+			<div class="rhero__text">
+				<h1 class="rhero__title"><?php echo esc_html(wqar_nh($wqar_kind . '_title')); ?></h1>
+				<p class="rhero__sub"><?php echo esc_html(wqar_nh($wqar_kind . '_sub')); ?></p>
+			</div>
+			<?php if ($wqar_top) :
+				$wqar_nm  = wqar_launch_name($wqar_top);
+				$wqar_src = wqar_launch_src($wqar_games ? $wqar_top['img'] : $wqar_top['icon'], 'medium_large'); ?>
+			<a class="rhero__latest" href="<?php echo esc_url($wqar_top['url']); ?>" target="_blank" rel="noopener"<?php echo $wqar_games && !$wqar_top['ext'] ? ' data-game' : ''; ?> data-track="<?php echo $wqar_games ? 'game' : 'app'; ?>" data-item="<?php echo esc_attr($wqar_nm); ?>">
+				<span class="rhero__cover"<?php echo $wqar_games ? '' : ' style="background:' . esc_attr($wqar_top['pf'] !== '' ? wqar_launch_color($wqar_top['color']) : '#fff') . '"'; ?>><?php if ($wqar_src !== '') : ?><img src="<?php echo esc_url($wqar_src); ?>" alt=""><?php endif; ?></span>
+				<span class="rhero__info">
+					<span class="rhero__badge"><?php echo $wqar_games ? 'لعبة مختارة' : 'تطبيق مختار'; ?></span>
+					<strong class="rhero__name"><?php echo esc_html($wqar_nm); ?></strong>
+					<?php if ($wqar_top['desc'] !== '') : ?><span class="rhero__meta"><?php echo esc_html($wqar_top['desc']); ?></span><?php endif; ?>
+					<span class="rhero__cta"><?php echo esc_html($wqar_games ? 'العب الآن' : wqar_nh('apps_btn')); ?></span>
+				</span>
+			</a>
+			<?php endif; ?>
+		</section>
+		<?php if (count($wqar_types) > 1) : ?>
+		<div class="rtabs nh-types" role="group" aria-label="نوع اللعبة" hidden>
+			<button type="button" class="rtabs__tab is-on" aria-pressed="true" data-type="">الكل</button>
+			<?php foreach ($wqar_types as $wqar_t) : ?><button type="button" class="rtabs__tab" aria-pressed="false" data-type="<?php echo esc_attr($wqar_t); ?>"><?php echo esc_html($wqar_t); ?></button><?php endforeach; ?>
+		</div>
+		<?php endif; ?>
+		<div class="section__sub rsub"><h2 class="section__subtitle"><?php echo $wqar_games ? 'كل الألعاب' : 'كل التطبيقات'; ?></h2></div>
+		<div class="nh-grid nh-<?php echo esc_attr($wqar_kind); ?>">
+			<?php foreach ($wqar_all as $wqar_it) get_template_part('parts/launch-' . ($wqar_games ? 'game' : 'app'), null, $wqar_it); ?>
+		</div>
+		<?php if (!$wqar_all) : ?><p>لا شيء هنا بعد.</p><?php endif; ?>
 	</div>
-	<?php if (!$wqar_all) : ?><p>لا شيء هنا بعد.</p><?php endif; ?>
-</div></main>
+</section>
+</main>
 <?php get_footer();
