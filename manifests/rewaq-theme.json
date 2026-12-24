@@ -1,9 +1,9 @@
 {
  "theme": "rewaq-theme",
- "version": "3.2",
- "package": "https://github.com/wqardata/wqar-themes/releases/download/rewaq-theme-v3.2/rewaq-theme-3.2.zip",
- "sha256": "10d4b5c9968a95bce96a1f021ab51fb1650ba634039c1d9785ad20123f895a04",
+ "version": "3.3",
+ "package": "https://github.com/wqardata/wqar-themes/releases/download/rewaq-theme-v3.3/rewaq-theme-3.3.zip",
+ "sha256": "d0709b4bab8a3f1c3021524125b8b8a914f6524f9fa0b5d510f2b665614b787d",
  "requires": "6.0",
  "requires_php": "7.4",
- "notes": "شارة «جديد» الحمراء على المساقات والكتب والدقائق الحديثة مع ضبطها من اللوحة، وغلاف تلقائي لفيديوهات يوتيوب، وسحب أنعم على الجوال، وتكبير ناعم للأغلفة"
+ "notes": "لا يظهر عرض التثبيت لمن ثبّت التطبيق، وزر «ثبّته من قبل» على الآيفون، وإصلاح ظهور رابط التثبيت."
 }
