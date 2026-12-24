@@ -260,6 +260,9 @@ function wqarBack(fn) { return window.wqBack ? wqBack.handle(fn) : { open: funct
 			while (ot.nextSibling) wrap.removeChild(ot.nextSibling);
 			for (var n = nt.nextSibling; n; n = n.nextSibling) wrap.appendChild(document.importNode(n, true));
 		}
+		/* القسم المميَّز في القائمة العلوية يتبع التبويب */
+		var on = document.querySelectorAll('.site-nav a'), nn = doc.querySelectorAll('.site-nav a');
+		if (on.length === nn.length) on.forEach(function (a, i) { if (nn[i].hasAttribute('aria-current')) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
 		if (doc.title) document.title = doc.title;
 		if (push) history.pushState({ rt: 1 }, '', url);
 		sec.classList.remove('is-loading');

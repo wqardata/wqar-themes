@@ -25,7 +25,7 @@ document.querySelectorAll('.nh-types').forEach(function (g) {
 		var b = e.target.closest('button'); if (!b) return;
 		g.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); x.classList.toggle('is-on', x === b); });
 		[].forEach.call(row.children, function (c) { c.hidden = !!b.dataset.type && c.dataset.type !== b.dataset.type; });
-		if (ttl) ttl.textContent = b.dataset.type ? 'ألعاب: ' + b.textContent : all;
+		if (ttl) ttl.textContent = b.dataset.type ? b.textContent : all;
 		row.scrollLeft = 0;
 		window.dispatchEvent(new Event('resize')); /* تحديث السهمين والسحب بعد تغيّر العدد */
 	});
@@ -50,7 +50,8 @@ document.querySelectorAll('.nh-types').forEach(function (g) {
 		if (!box) {
 			box = document.createElement('div');
 			box.className = 'nh-play'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
-			box.innerHTML = '<button type="button">خروج من اللعبة</button>';
+			box.innerHTML = '<button type="button"></button>';
+			box.firstChild.textContent = window.wqExit || 'خروج من اللعبة';
 			box.firstChild.addEventListener('click', shut);
 			document.body.appendChild(box);
 		}

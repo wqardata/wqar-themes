@@ -116,13 +116,13 @@ function wqar_customizer_layout() {
 		/* ================= 3) الصفحة الرئيسية ================= */
 		'wqar_home_panel' => ['وقار: الصفحة الرئيسية', 32, 'الأقسام بترتيب ظهورها في الصفحة.', [
 			'wqar_home_new' => ['الشكل الجديد والتطبيقات والألعاب', 'الواجهة والهيدر والفوتر، ثم القسمان وعناوينهما. التطبيقات والألعاب نفسها تُضاف من قسميهما في اللوحة.', [
-				['الشكل الجديد',                ['wqar_nh_hero', 'wqar_nh_store_hide', 'wqar_nh_colors']],
-				['التطبيقات',                   ['wqar_nh_apps_show', 'wqar_nh_apps_title', 'wqar_nh_apps_all', 'wqar_nh_apps_sub', 'wqar_nh_apps_btn']],
-				['ألعاب الصغار',                ['wqar_nh_games_show', 'wqar_nh_games_title', 'wqar_nh_games_all', 'wqar_nh_games_sub']],
-				['القائمة العلوية',             ['wqar_nh_nav', 'wqar_nh_nav_pf', 'wqar_nh_nav_books', 'wqar_nh_nav_vis']],
+				['الشكل الجديد',                ['wqar_nh_hero', 'wqar_nh_mark', 'wqar_nh_pf_bar', 'wqar_nh_store_hide', 'wqar_nh_colors']],
+				['التطبيقات',                   ['wqar_nh_apps_show', 'wqar_nh_apps_title', 'wqar_nh_apps_all', 'wqar_nh_apps_sub', 'wqar_nh_apps_btn', 'wqar_nh_apps_badge', 'wqar_nh_apps_head', 'wqar_nh_apps_bg', 'wqar_nh_apps_bg2']],
+				['ألعاب الصغار',                ['wqar_nh_games_show', 'wqar_nh_games_title', 'wqar_nh_games_all', 'wqar_nh_games_sub', 'wqar_nh_games_badge', 'wqar_nh_games_btn', 'wqar_nh_games_tab', 'wqar_nh_games_head', 'wqar_nh_games_exit']],
+				['القائمة العلوية',             ['wqar_nh_nav', 'wqar_nh_nav_rel', 'wqar_nh_nav_vis', 'wqar_nh_nav_apps', 'wqar_nh_nav_games', 'wqar_nh_nav_rewaq', 'wqar_nh_nav_radio', 'wqar_nh_nav_kids']],
 			]],
 			'wqar_home_order' => ['ترتيب الأقسام والمسافات', 'ترتيب أقسام الصفحة، وخط عناوين الأقسام (يشمل صفحة الأرشيف)، والمسافة بينها.', [
-				['ترتيب الأقسام',               ['wqar_home_slot1', 'wqar_home_slot2', 'wqar_home_slot3', 'wqar_home_slot4']],
+				['ترتيب الأقسام',               ['wqar_home_slot1', 'wqar_home_slot2', 'wqar_home_slot3', 'wqar_home_slot4', 'wqar_home_slot5', 'wqar_home_slot6']],
 				['عناوين الأقسام',              $fp('section_title')],
 				['المسافة بين الأقسام',         ['wqar_home_sec_padding']],
 			]],

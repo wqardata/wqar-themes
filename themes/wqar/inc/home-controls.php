@@ -6,7 +6,7 @@ if (!defined('ABSPATH')) exit;
 
 function wqar_home_defaults() {
 	return [
-		'slot1' => 'releases', 'slot2' => 'platforms', 'slot3' => 'follow', 'slot4' => 'none',
+		'slot1' => 'releases', 'slot2' => 'platforms', 'slot3' => 'follow', 'slot4' => 'none', 'slot5' => 'none', 'slot6' => 'none',
 		'sec_padding'      => 0,
 		'bar_show'         => false,
 		'bar_scope'        => 'home',
@@ -80,6 +80,8 @@ function wqar_home_section_choices() {
 		'platforms' => 'المنصات',
 		'follow'    => 'المتابعة',
 		'custom'    => 'القسم المخصص (نص وزر)',
+		'apps'      => 'التطبيقات',
+		'games'     => 'ألعاب الصغار',
 		'none'      => '— لا شيء —',
 	];
 }
@@ -88,7 +90,7 @@ function wqar_home_section_choices() {
 function wqar_home_slots() {
 	$ok  = array_keys(wqar_home_section_choices());
 	$out = [];
-	foreach ([1, 2, 3, 4] as $i) {
+	foreach ([1, 2, 3, 4, 5, 6] as $i) {
 		$k = wqar_home_text('slot' . $i);
 		if ($k === 'none' || !in_array($k, $ok, true) || in_array($k, $out, true)) continue;
 		$out[] = $k;
@@ -156,9 +158,9 @@ add_action('customize_register', function ($wp) {
 	]);
 
 	/* 1) ترتيب الأقسام */
-	$wp->add_section('wqar_home_order', ['title' => 'ترتيب الأقسام والمسافات', 'panel' => 'wqar_home_panel', 'priority' => 10, 'description' => 'اختر القسم الذي يظهر في كل خانة بعد الواجهة العلوية. اختر «لا شيء» لإخفاء خانة، ولا يتكرر القسم إن اخترته مرتين.']);
+	$wp->add_section('wqar_home_order', ['title' => 'ترتيب الأقسام والمسافات', 'panel' => 'wqar_home_panel', 'priority' => 10, 'description' => 'اختر القسم الذي يظهر في كل خانة بعد الواجهة العلوية. اختر «لا شيء» لإخفاء خانة، ولا يتكرر القسم إن اخترته مرتين. التطبيقات والألعاب إن لم تضعهما في خانة تظهران بعد الإصدارات والمنصات، وإخفاؤهما من «الشكل الجديد والتطبيقات والألعاب».']);
 	$choices = wqar_home_section_choices();
-	foreach ([1, 2, 3, 4] as $i) {
+	foreach ([1, 2, 3, 4, 5, 6] as $i) {
 		$k = 'slot' . $i;
 		$wp->add_setting('wqar_home_' . $k, ['default' => $defs[$k], 'sanitize_callback' => function ($v) { return isset(wqar_home_section_choices()[$v]) ? $v : 'none'; }]);
 		$wp->add_control('wqar_home_' . $k, ['section' => 'wqar_home_order', 'type' => 'select', 'label' => 'القسم رقم ' . $i, 'choices' => $choices]);

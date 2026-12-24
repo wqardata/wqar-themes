@@ -697,3 +697,4 @@ html.smodal-open { overflow: hidden; }
 .wqar-nh-nav .site-nav li > a[aria-current="page"] { color: var(--gold); }
 .wqar-nh-nav .site-nav li > a[aria-current="page"]:hover { color: var(--menu-hover-text, var(--ink)); }
 @media (max-width: 767px) { .wqar-nh-nav .site-nav li > a[aria-current="page"], .wqar-nh-nav .site-nav li > a[aria-current="page"]:hover { color: var(--gold); } }
+@media (min-width: 768px) and (max-width: 899px) { .wqar-nh-nav .site-nav ul { gap: 0; flex-wrap: nowrap; } .wqar-nh-nav .site-nav li > a { padding-inline: .6rem; white-space: nowrap; } }

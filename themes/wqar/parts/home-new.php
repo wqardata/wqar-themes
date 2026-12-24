@@ -1,8 +1,8 @@
 <?php
-/* قسما الرئيسية المضافان: التطبيقات وألعاب الصغار. العناوين والروابط من نمط الأقسام الأصلي. */
-foreach (['apps', 'games'] as $wqar_kind) :
-	$wqar_items = wqar_nh($wqar_kind . '_show') ? wqar_launch_items($wqar_kind) : [];
-	if (!$wqar_items) continue; ?>
+/* قسم التطبيقات أو ألعاب الصغار في الرئيسية. العنوان والرابط من نمط الأقسام الأصلي. */
+$wqar_kind  = $args['kind'];
+$wqar_items = wqar_nh($wqar_kind . '_show') ? wqar_launch_items($wqar_kind) : [];
+if (!$wqar_items) return; ?>
 <section id="<?php echo esc_attr($wqar_kind); ?>" class="section section--home nh-sec nh-sec--<?php echo esc_attr($wqar_kind); ?>">
 	<div class="wrap">
 		<div class="section__sub">
@@ -15,4 +15,3 @@ foreach (['apps', 'games'] as $wqar_kind) :
 		</div>
 	</div>
 </section>
-<?php endforeach;

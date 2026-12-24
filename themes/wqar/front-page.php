@@ -41,7 +41,7 @@ $GLOBALS['wqar_home'] = ['posts' => $wqar_q->posts];
 $wqar_lanim = get_theme_mod('wqar_hero_logo_anim', 'none');
 if (in_array($wqar_lanim, ['float', 'pulse'], true)) $wqar_bstyle .= ' hero--logo-' . $wqar_lanim; ?>
 <section class="hero hero--<?php echo esc_attr(wqar_nh_hero_on() ? 'center' : $wqar_layout); ?><?php echo $wqar_bstyle; ?>"<?php echo $wqar_style; ?>>
-	<?php if (wqar_nh_hero_on()) echo str_replace('hero-logo', 'nh-mark', preg_replace('#</?a\b[^>]*>#', '', (string) wqar_logo_img('wqar_hero_logo', 'hero-logo'))); // phpcs:ignore WordPress.Security.EscapeOutput -- الشعار نفسه خافتًا في الخلفية ?>
+	<?php if (wqar_nh_hero_on() && wqar_nh('mark')) echo str_replace('hero-logo', 'nh-mark', preg_replace('#</?a\b[^>]*>#', '', (string) wqar_logo_img('wqar_hero_logo', 'hero-logo'))); // phpcs:ignore WordPress.Security.EscapeOutput -- الشعار نفسه خافتًا في الخلفية ?>
 	<div class="wrap hero__in">
 		<div class="hero__text">
 			<?php $wqar_hlogo = wqar_logo_img('wqar_hero_logo', 'hero-logo');
@@ -82,13 +82,9 @@ if (in_array($wqar_lanim, ['float', 'pulse'], true)) $wqar_bstyle .= ' hero--log
 <?php endif; ?>
 
 <?php
-/* المنصات داخل الواجهة (الشكل الجديد) فلا تتكرر تحتها. الإصدارات والمرئيات بتصميمها الأصلي، والتطبيقات والألعاب بعد آخر قسم من المنصات والإصدارات */
-$wqar_slots = array_values(wqar_home_slots());
-$wqar_main  = array_keys(array_intersect($wqar_slots, ['releases', 'platforms']));
-$wqar_after = $wqar_main ? max($wqar_main) : -1;
-if ($wqar_after < 0) get_template_part('parts/home-new');
-foreach ($wqar_slots as $wqar_i => $wqar_sec) {
-	if ($wqar_sec !== 'platforms' || !wqar_nh_hero_on()) get_template_part('parts/home-' . $wqar_sec);
-	if ($wqar_i === $wqar_after) get_template_part('parts/home-new');
+/* المنصات داخل الواجهة (الشكل الجديد) فلا تتكرر تحتها. الإصدارات والمرئيات بتصميمها الأصلي */
+foreach (wqar_nh_order() as $wqar_sec) {
+	if (in_array($wqar_sec, ['apps', 'games'], true)) get_template_part('parts/home-new', null, ['kind' => $wqar_sec]);
+	elseif ($wqar_sec !== 'platforms' || !wqar_nh_hero_on()) get_template_part('parts/home-' . $wqar_sec);
 } ?>
 <?php get_footer(); ?>
