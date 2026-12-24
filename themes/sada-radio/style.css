@@ -204,10 +204,10 @@ main.page .cat-bar{flex-wrap:wrap;overflow:visible;padding:0 0 18px}
 .ep-new,.entry-new{border-radius:999px;background:#d92d20;color:#fff;font-weight:800;white-space:nowrap}
 .ep-new{
   position:absolute;top:calc(50% + 11px);inset-inline-start:38px;transform:translateX(50%);   /* 38px = منتصف الزر */
-  max-width:72px;padding:0 7px;overflow:hidden;text-overflow:ellipsis;
-  font-size:.66rem;line-height:1.55;box-shadow:0 0 0 2px var(--card);pointer-events:none
+  max-width:72px;padding:0 7px .45em;overflow:hidden;text-overflow:ellipsis;   /* الحرف العربي ينزل عن المنتصف، فالحشو أسفله يوسّطه */
+  font-size:.66rem;line-height:1.1;box-shadow:0 0 0 2px var(--card);pointer-events:none
 }
-.entry-new{display:inline-block;margin-inline-end:8px;padding:0 10px;font-size:.78rem;line-height:1.8}
+.entry-new{display:inline-block;margin-inline-end:8px;padding:0 10px .46em;font-size:.78rem;line-height:1.4}
 
 /* زر التشغيل مع حلقة التقدّم */
 .play{
