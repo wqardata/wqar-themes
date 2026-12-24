@@ -9,6 +9,7 @@ if (!defined('ABSPATH')) exit;
 /* الترتيب مهم: الأخص أولًا ثم الأعم. كل عنصر: [محدد CSS، معرّف القسم، الاسم الظاهر] */
 function wqar_click_map() {
 	return [
+		['.pwa-bar',                                               'wqar_pwa',            'تثبيت التطبيق'],
 		['.announce',                                              'wqar_home_bar',       'شريط الإعلان'],
 		['.hero .actions, .hero .hero__text, .hero .feature',      'wqar_hero',           'الواجهة العلوية: النصوص والأزرار'],
 		['.hero',                                                  'wqar_hero_style',     'الواجهة العلوية: الشكل والخلفية'],

@@ -76,7 +76,7 @@ function wqar_single_note_html($url) {
 	if (strpos($text, '{link}') === false) {
 		return esc_html($text);
 	}
-	$link  = '<a href="' . esc_url($url) . '" target="_blank" rel="noopener" data-track="follow" data-item="telegram-single">' . esc_html(wqar_single_text('note_link_text')) . '</a>';
+	$link  = '<a href="' . esc_url($url) . '" data-track="follow" data-item="telegram-single">' . esc_html(wqar_single_text('note_link_text')) . '</a>';
 	$parts = explode('{link}', $text, 2);
 	return esc_html($parts[0]) . $link . esc_html($parts[1]);
 }

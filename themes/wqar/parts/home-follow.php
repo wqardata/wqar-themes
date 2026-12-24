@@ -7,7 +7,7 @@
 		<?php if (get_theme_mod('wqar_social_follow_style', 'icons') === 'buttons') : ?>
 			<div class="actions actions--center">
 				<?php $wqar_first = true; foreach (wqar_social_items() as $wqar_it) : ?>
-					<a class="btn <?php echo $wqar_first ? 'btn--gold' : 'btn--sea'; ?>" href="<?php echo esc_url($wqar_it['url']); ?>"<?php if ($wqar_it['ext'] && get_theme_mod('wqar_sc_newtab', true)) echo ' target="_blank" rel="noopener"'; ?> data-track="follow" data-item="<?php echo esc_attr($wqar_it['track']); ?>"><?php echo esc_html($wqar_it['label']); ?></a>
+					<a class="btn <?php echo $wqar_first ? 'btn--gold' : 'btn--sea'; ?>" href="<?php echo esc_url($wqar_it['url']); ?>" data-track="follow" data-item="<?php echo esc_attr($wqar_it['track']); ?>"><?php echo esc_html($wqar_it['label']); ?></a>
 				<?php $wqar_first = false; endforeach; ?>
 			</div>
 		<?php else : echo wqar_social_html('follow', get_theme_mod('wqar_social_follow_style', 'icons') === 'both' ? 'both' : 'icons'); endif; ?>

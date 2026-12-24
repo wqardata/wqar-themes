@@ -6,7 +6,6 @@ while (have_posts()) : the_post();
 	$wqar_mtype  = get_post_type();
 	$wqar_audio  = $wqar_mtype === 'wqar_audio';
 	$wqar_view   = wqar_media_render($wqar_mid, true); /* تشغيل تلقائي عند فتح صفحة الفيديو */
-	$wqar_mviews = wqar_views($wqar_mid);
 	$wqar_mdur   = wqar_media_duration($wqar_mid);
 	$wqar_mth    = wqar_media_thumb($wqar_mid);
 	$wqar_murl   = wqar_locked($wqar_mid) ? '' : trim((string) get_post_meta($wqar_mid, '_wqar_media_url', true));
@@ -16,7 +15,6 @@ while (have_posts()) : the_post();
 	$wqar_can_dl = $wqar_murl !== '' && (wqar_drive_id($wqar_murl) !== '' || in_array($wqar_mext, ['mp4', 'webm', 'mov', 'm4v', 'mp3', 'm4a', 'ogg', 'wav'], true));
 	$wqar_likes  = wqar_likes($wqar_mid);
 	$wqar_info   = [];
-	if ($wqar_mviews > 0) $wqar_info[] = number_format_i18n($wqar_mviews) . ' مشاهدة';
 	$wqar_info[] = get_the_date();
 	$wqar_more = new WP_Query([
 		'post_type'           => $wqar_mtype,
@@ -40,10 +38,10 @@ while (have_posts()) : the_post();
 			</div><?php endif; ?>
 			<h1 class="yt__title"><?php the_title(); ?></h1>
 			<div class="yt__bar">
-				<p class="yt__info"><?php echo esc_html(implode(' • ', $wqar_info)); ?></p>
+				<p class="yt__info"><?php echo wqar_views_meta($wqar_mid, $wqar_info); // phpcs:ignore WordPress.Security.EscapeOutput ?></p>
 				<div class="yt__actions">
 					<button type="button" class="yt__btn yt__btn--like" id="yt-like" data-id="<?php echo (int) $wqar_mid; ?>" data-ajax="<?php echo esc_url(admin_url('admin-ajax.php')); ?>" data-count="<?php echo (int) $wqar_likes; ?>" aria-pressed="false">
-						<?php echo wqar_icon('heart'); ?><span class="yt__btn-t">إعجاب</span><span class="yt__count" id="yt-like-n"><?php echo $wqar_likes > 0 ? esc_html(number_format_i18n($wqar_likes)) : ''; ?></span>
+						<?php echo wqar_icon('heart'); ?><span class="yt__btn-t">إعجاب</span><span class="yt__count" id="yt-like-n"><?php echo $wqar_likes > 0 ? esc_html(wqar_num($wqar_likes)) : ''; ?></span>
 					</button>
 					<button type="button" class="yt__btn" id="yt-share" data-url="<?php echo esc_url(get_permalink()); ?>" data-title="<?php echo esc_attr(get_the_title()); ?>"><?php echo wqar_icon('share'); ?><span class="yt__btn-t">مشاركة</span></button>
 					<?php if ($wqar_can_dl) : ?>
@@ -73,9 +71,7 @@ while (have_posts()) : the_post();
 				$wqar_sid = get_the_ID();
 				$wqar_sth = wqar_media_thumb($wqar_sid);
 				$wqar_sd  = wqar_media_duration($wqar_sid);
-				$wqar_sv  = wqar_views($wqar_sid);
-				$wqar_sm  = [get_the_date()];
-				if ($wqar_sv > 0) array_unshift($wqar_sm, number_format_i18n($wqar_sv) . ' مشاهدة'); ?>
+				$wqar_sm  = [get_the_date()]; ?>
 			<a class="yt-item" href="<?php the_permalink(); ?>">
 				<span class="yt-item__thumb">
 					<?php if ($wqar_sth !== '') : ?><img src="<?php echo esc_url($wqar_sth); ?>" alt="" loading="lazy" referrerpolicy="no-referrer"><?php endif; ?>
@@ -83,7 +79,7 @@ while (have_posts()) : the_post();
 				</span>
 				<span class="yt-item__body">
 					<span class="yt-item__title"><?php the_title(); ?></span>
-					<span class="yt-item__meta"><?php echo esc_html(implode(' • ', $wqar_sm)); ?></span>
+					<span class="yt-item__meta"><?php echo wqar_views_meta($wqar_sid, $wqar_sm); // phpcs:ignore WordPress.Security.EscapeOutput ?></span>
 				</span>
 			</a>
 			<?php endwhile; wp_reset_postdata(); ?>

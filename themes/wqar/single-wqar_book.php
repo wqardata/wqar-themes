@@ -26,10 +26,10 @@ while (have_posts()) : the_post();
 
 	$wqar_rows = [
 		['calendar', 'تاريخ النشر', esc_html(get_the_date())],
-		['eye',      'المشاهدات',   esc_html(number_format_i18n($wqar_views))],
+		['eye',      'المشاهدات',   esc_html(wqar_num($wqar_views))],
 	];
 	if ($wqar_author !== '') $wqar_rows[] = ['user',  'المؤلف',       esc_html($wqar_author)];
-	if ($wqar_pages > 0)     $wqar_rows[] = ['pages', 'عدد الصفحات',  esc_html(number_format_i18n($wqar_pages))];
+	if ($wqar_pages > 0)     $wqar_rows[] = ['pages', 'عدد الصفحات',  esc_html(wqar_num($wqar_pages))];
 ?>
 <article class="book">
 	<div class="wrap book__grid<?php echo $wqar_cover_html ? '' : ' book__grid--solo'; ?>">
@@ -73,8 +73,8 @@ while (have_posts()) : the_post();
 						}
 						$wqar_tags = [];
 						if ($wqar_titled && $wqar_e['age'] !== '') $wqar_tags[] = $wqar_e['age'];
-						if ($wqar_learn && (int) $wqar_e['pages'] > 0) $wqar_tags[] = number_format_i18n((int) $wqar_e['pages']) . ' ورقة';
-						if (!$wqar_learn && (int) $wqar_e['pages'] > 0) $wqar_tags[] = number_format_i18n((int) $wqar_e['pages']) . ' صفحة'; ?>
+						if ($wqar_learn && (int) $wqar_e['pages'] > 0) $wqar_tags[] = wqar_num((int) $wqar_e['pages']) . ' ورقة';
+						if (!$wqar_learn && (int) $wqar_e['pages'] > 0) $wqar_tags[] = wqar_num((int) $wqar_e['pages']) . ' صفحة'; ?>
 					<div class="ed">
 						<div class="ed__head"><?php if ($wqar_e['age'] !== '' && !$wqar_titled) echo wqar_icon('user'); ?><span><?php echo esc_html($wqar_name); ?></span><?php if ($wqar_tags) : ?><span class="ed__tags"><?php foreach ($wqar_tags as $wqar_tg) : ?><span class="ed__tag"><?php echo esc_html($wqar_tg); ?></span><?php endforeach; ?></span><?php endif; ?></div>
 						<?php if ($wqar_learn && $wqar_e['summary'] !== '') : ?><p class="ed__sum"><?php echo esc_html($wqar_e['summary']); ?></p><?php endif; ?>

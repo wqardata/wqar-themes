@@ -114,7 +114,6 @@ add_action('customize_register', function ($wp) {
 	$reg('wqar_sc_gap',    $S, 'num', '', 'المسافة بين الأيقونات (بكسل، فارغ = الافتراضي)', $num(0, 40));
 	$reg('wqar_sc_hover',  $S, 'sel', 'color', 'تأثير المرور بالمؤشر', ['choices' => ['color' => 'تغيير اللون (الافتراضي)', 'lift' => 'ارتفاع + ظل', 'scale' => 'تكبير', 'rotate' => 'تدوير خفيف', 'none' => 'بدون تأثير']]);
 	$reg('wqar_sc_hover_c', $S, 'color', '', 'لون الأيقونة عند المرور (داخل الدائرة/المربع)');
-	$reg('wqar_sc_newtab', $S, 'bool', true, 'فتح الروابط في تبويب جديد (ما عدا البريد)');
 	$reg('wqar_sc_title',  $S, 'bool', true, 'إظهار اسم الحساب عند المرور بالمؤشر (tooltip)');
 
 	/* 2) أماكن العرض */

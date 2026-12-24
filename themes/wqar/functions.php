@@ -212,9 +212,7 @@ function wqar_hero_btn_icon($key) {
 }
 
 function wqar_hero_btn_attrs($url) {
-	$host = wp_parse_url($url, PHP_URL_HOST);
-	$home = wp_parse_url(home_url('/'), PHP_URL_HOST);
-	return ($host && $host !== $home) ? ' target="_blank" rel="noopener"' : '';
+	return ''; /* كل الروابط تفتح في الشاشة نفسها */
 }
 
 /* ===== أيقونات وسائل التواصل ===== */
@@ -235,12 +233,11 @@ function wqar_socials() {
 function wqar_social_html($ctx, $style = 'icons') {
 	$items = wqar_social_items();
 	if (!$items) return '';
-	$newtab = get_theme_mod('wqar_sc_newtab', true);
 	$tip    = get_theme_mod('wqar_sc_title', true);
 	$out    = '';
 	foreach ($items as $it) {
 		$label = esc_attr($it['label']);
-		$ext   = $it['ext'] ? ($newtab ? ' target="_blank" rel="noopener"' : ' rel="noopener"') : '';
+		$ext   = $it['ext'] ? ' rel="noopener"' : '';
 		$svg   = $it['icon']
 			? wp_get_attachment_image($it['icon'], 'thumbnail', false, ['class' => 'social-icon social-icon--img', 'alt' => '', 'aria-hidden' => 'true', 'loading' => 'lazy'])
 			: '<svg class="social-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' . $it['svg'] . '</svg>';
@@ -1011,6 +1008,7 @@ require_once get_template_directory() . '/inc/image-protect.php';
 require_once get_template_directory() . '/inc/customizer-layout.php';
 require_once get_template_directory() . '/inc/customizer-click.php';
 require_once get_template_directory() . '/inc/to-top.php';
+require_once get_template_directory() . '/inc/pwa.php'; /* تثبيت الموقع كتطبيق */
 
 require_once get_template_directory() . '/inc/site-core.php'; /* التحديث والبريد وصفحة الإنقاذ وحماية الدخول */
 require_once get_template_directory() . '/inc/privacy.php'; /* خصوصية الموقع */
@@ -1058,18 +1056,17 @@ add_action('wqar_frame_probe_job', function ($url) {
 	set_transient($key, $ok ? '1' : '0', 12 * HOUR_IN_SECONDS);
 });
 
-add_filter('nav_menu_link_attributes', function ($atts, $item, $args) {
-	if (empty($args->theme_location) || $args->theme_location !== 'primary') return $atts;
-	if (empty($atts['href'])) return $atts;
-	$url  = $atts['href'];
-	$host = wp_parse_url($url, PHP_URL_HOST);
-	if (!$host || !preg_match('#^https?://#i', $url)) return $atts;
-	if (strtolower($host) === strtolower((string) wp_parse_url(home_url(), PHP_URL_HOST))) return $atts;
-	/* الروابط الخارجية في القائمة تُفتح في تبويب جديد */
-	$atts['target'] = '_blank';
-	$atts['rel']    = 'noopener';
+/* كل الروابط تفتح في الشاشة نفسها، ولو حُفظ الرابط في القائمة أو المقالة ليفتح في تبويب جديد.
+   من أراد تبويبًا جديدًا: ضغط مطوّل على الجوال، أو الزر الأيمن على الحاسوب */
+add_filter('nav_menu_link_attributes', function ($atts) {
+	unset($atts['target']);
 	return $atts;
-}, 10, 3);
+});
+foreach (['the_content', 'widget_text_content', 'widget_block_content'] as $wqar_f) {
+	add_filter($wqar_f, function ($h) {
+		return is_string($h) && stripos($h, '_blank') !== false ? preg_replace('/(<(?:a|area|form)\b[^>]*?)\s+target\s*=\s*(["\']?)_blank\2/i', '$1', $h) : $h;
+	}, 99);
+}
 
 
 /* مفتاح Google Drive API: يُدار من صفحة «المظهر ← وقار: مفتاح Drive» أدناه (مع مفتاح المتصفح والاختبار).

@@ -7,7 +7,7 @@
 </head>
 <body <?php body_class(); ?>>
 <?php wp_body_open(); ?>
-<?php wqar_announcement_bar(); ?>
+<?php wqar_pwa_bar(); wqar_announcement_bar(); ?>
 <header class="site-header">
 	<div class="wrap site-header__in">
 		<div class="brand">

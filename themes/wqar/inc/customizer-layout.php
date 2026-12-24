@@ -85,6 +85,10 @@ function wqar_customizer_layout() {
 				['البطاقات (الإصدارات والمنصات)', ['wqar_c_card_bg', 'wqar_c_card_title']],
 				['الأزرار',                     array_merge(['wqar_c_btn_gold_text', 'wqar_c_btn_gold_hover', 'wqar_c_btn_sea_text'], $fp('buttons'))],
 			]],
+			'wqar_pwa' => ['تثبيت التطبيق', 'شريط أعلى الموقع يظهر لمن لم يثبّت التطبيق. اسم التطبيق وأيقونته هما اسم الموقع وأيقونته.', [
+				['الشريط',                      ['wqar_pwa_show', 'wqar_pwa_text', 'wqar_pwa_btn', 'wqar_pwa_bg', 'wqar_pwa_days']],
+				['خطوات التثبيت حيث لا يعمل الزر مباشرة', ['wqar_pwa_ios', 'wqar_pwa_mac', 'wqar_pwa_and']],
+			]],
 			'wqar_totop' => ['الأزرار العائمة', 'زر بوت تليجرام وزر الصعود لأعلى في زاوية الشاشة.', [
 				['زر بوت تليجرام',              ['wqar_tgbot_show', 'wqar_tgbot_url', 'wqar_tgbot_label', 'wqar_tgbot_mobile', 'wqar_tgbot_bg', 'wqar_tgbot_hover', 'wqar_tgbot_icon']],
 				['زر الصعود لأعلى',             ['wqar_totop_show', 'wqar_totop_label', 'wqar_totop_size', 'wqar_totop_mobile', 'wqar_totop_bg', 'wqar_totop_hover', 'wqar_totop_icon', 'wqar_totop_ring']],
@@ -242,7 +246,7 @@ function wqar_customizer_layout() {
 			'wqar_social' => ['شكل الأيقونات وأماكنها', '', [
 				['الأيقونة',                    ['wqar_social_shape', 'wqar_social_size', 'wqar_sc_color_mode', 'wqar_social_color', 'wqar_social_bg', 'wqar_social_hover', 'wqar_sc_box', 'wqar_sc_radius']],
 				['الإطار والمسافات',            ['wqar_sc_border_w', 'wqar_sc_border_c', 'wqar_sc_gap']],
-				['المرور والسلوك',              ['wqar_sc_hover', 'wqar_sc_hover_c', 'wqar_sc_newtab', 'wqar_sc_title']],
+				['المرور والسلوك',              ['wqar_sc_hover', 'wqar_sc_hover_c', 'wqar_sc_title']],
 				['في الهيدر',                   ['wqar_social_header', 'wqar_sc_header_style', 'wqar_sc_header_shape', 'wqar_sc_header_size']],
 				['في الفوتر',                   ['wqar_social_footer_style', 'wqar_sc_footer_shape', 'wqar_sc_footer_size', 'wqar_sc_footer_align']],
 				['في قسم المتابعة',             ['wqar_sc_follow_shape', 'wqar_sc_follow_size', 'wqar_sc_follow_align']],

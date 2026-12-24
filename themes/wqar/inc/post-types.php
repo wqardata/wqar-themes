@@ -533,7 +533,7 @@ function wqar_media_render($id, $autoplay = false) {
 		foreach ($ids as $aid) {
 			$full = wp_get_attachment_url($aid);
 			$img  = wp_get_attachment_image($aid, 'large');
-			if ($full && $img) $out .= '<a href="' . esc_url($full) . '" target="_blank" rel="noopener">' . $img . '</a>';
+			if ($full && $img) $out .= '<a href="' . esc_url($full) . '">' . $img . '</a>';
 		}
 		return $out . '</div>';
 	}
@@ -587,7 +587,7 @@ function wqar_media_render($id, $autoplay = false) {
 		$embed = preg_replace('/(<iframe[^>]*)\sloading="lazy"/i', '$1', $embed, 1);
 	}
 	if ($embed) return '<div class="media-embed">' . $embed . '</div>';
-	return '<p><a class="btn btn--gold" href="' . esc_url($url) . '" target="_blank" rel="noopener">' . ($type === 'audio' ? 'فتح الصوت' : 'فتح الفيديو') . '</a></p>';
+	return '<p><a class="btn btn--gold" href="' . esc_url($url) . '">' . ($type === 'audio' ? 'فتح الصوت' : 'فتح الفيديو') . '</a></p>';
 }
 
 /* ===== تحميل سكربت الإدارة في شاشة الإضافة والتعديل ===== */

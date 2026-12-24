@@ -15,7 +15,7 @@ $GLOBALS['wqar_pv_printed'] = true; ?>
 					<button type="button" class="pv__tool pv__zoom-in" aria-label="تكبير"><?php echo wqar_icon('plus'); ?></button>
 				</div>
 				<a class="pv__tool pv__dl" href="#" download title="تحميل" aria-label="تحميل"><?php echo wqar_icon('download'); ?></a>
-				<a class="pv__tool pv__open" href="#" target="_blank" rel="noopener" title="فتح في صفحة مستقلة" aria-label="فتح في صفحة مستقلة"><?php echo wqar_icon('external'); ?><span class="pv__open-t">فتح في صفحة مستقلة</span></a>
+				<a class="pv__tool pv__open" href="#" title="فتح في صفحة مستقلة" aria-label="فتح في صفحة مستقلة"><?php echo wqar_icon('external'); ?><span class="pv__open-t">فتح في صفحة مستقلة</span></a>
 				<button type="button" class="pv__tool pv__close" aria-label="إغلاق">&times;</button>
 			</div>
 		</header>

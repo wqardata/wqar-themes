@@ -309,7 +309,8 @@ html[dir="ltr"] .platforms--pos-left .platform { flex-direction: row; }
 .ico { width: 1.15em; height: 1.15em; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 /* نافذة المعاينة */
-.pv { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; background: rgba(8, 24, 23, .78); backdrop-filter: blur(3px); padding: 1rem; animation: pv-in .18s ease-out; }
+/* النوافذ فوق شريط لوحة الموقع (99999) حتى لا يخفي أزرار إغلاقها عن المدير */
+.pv { position: fixed; inset: 0; z-index: 100000; display: flex; align-items: center; justify-content: center; background: rgba(8, 24, 23, .78); backdrop-filter: blur(3px); padding: 1rem; animation: pv-in .18s ease-out; }
 .pv[hidden], .pv [hidden] { display: none !important; }
 @keyframes pv-in { from { opacity: 0; } to { opacity: 1; } }
 .pv__box { background: #fff; border-radius: 16px; width: min(1100px, 100%); height: min(92vh, 100%); display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 24px 70px rgba(0,0,0,.45); }
@@ -511,7 +512,7 @@ body.pv-open { overflow: hidden; }
 
 /* نافذة البحث الحي */
 html.smodal-open { overflow: hidden; }
-.smodal { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: flex-start; justify-content: center; padding: 8vh 1rem 1rem; }
+.smodal { position: fixed; inset: 0; z-index: 100000; display: flex; align-items: flex-start; justify-content: center; padding: 8vh 1rem 1rem; }
 .smodal[hidden] { display: none !important; }
 .smodal__bg { position: absolute; inset: 0; background: rgba(8, 20, 16, .66); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
 .smodal__box { position: relative; width: min(680px, 100%); max-height: 84vh; overflow: auto; background: #fff; border-radius: 16px; padding: 3rem 1.2rem 1.2rem; box-shadow: 0 24px 60px rgba(0,0,0,.35); }
@@ -698,3 +699,22 @@ html.smodal-open { overflow: hidden; }
 .wqar-nh-nav .site-nav li > a[aria-current="page"]:hover { color: var(--menu-hover-text, var(--ink)); }
 @media (max-width: 767px) { .wqar-nh-nav .site-nav li > a[aria-current="page"], .wqar-nh-nav .site-nav li > a[aria-current="page"]:hover { color: var(--gold); } }
 @media (min-width: 768px) and (max-width: 899px) { .wqar-nh-nav .site-nav ul { gap: 0; flex-wrap: nowrap; } .wqar-nh-nav .site-nav li > a { padding-inline: .6rem; white-space: nowrap; } }
+
+/* شريط «ثبّت التطبيق» أعلى الموقع: يظهر لمن لم يثبّته (inc/pwa.php) */
+.pwa-bar { background: var(--ink); color: #fff; border-bottom: 1px solid rgba(255,255,255,.18); }
+.pwa-bar[hidden], .pwa-bar [hidden] { display: none; }
+.pwa-bar__in { display: flex; align-items: center; gap: 10px; min-height: 54px; }
+.pwa-bar img { width: 34px; height: 34px; padding: 3px; border-radius: 9px; background: #fff; object-fit: contain; flex: none; }
+.pwa-bar__t { font: 700 1rem/1.4 var(--font-head); }
+.pwa-bar button { display: grid; place-items: center; flex: none; padding: 0; border: 0; cursor: pointer; }
+.pwa-bar__go { width: 44px; height: 38px; margin-inline-start: auto; border-radius: 12px; background: var(--gold); color: #10201f; transition: background .25s; }
+.pwa-bar__go:hover { background: #fff; }
+.pwa-bar__go svg { width: 22px; height: 22px; }
+.pwa-bar__x { width: 34px; height: 44px; background: none; color: inherit; font-size: 1.5rem; line-height: 1; opacity: .8; }
+.pwa-bar__x:hover { opacity: 1; }
+.pwa-bar__how { margin-block: 0; padding: 2px 0 12px; font-size: .95rem; line-height: 1.8; }
+@media print { .pwa-bar { display: none; } }
+
+/* المشاهدات على بطاقة المرئي: أيقونة وعدد */
+.views { display: inline-flex; align-items: center; gap: .3em; vertical-align: bottom; font-variant-numeric: lining-nums; }
+.views svg { width: 1.2em; height: 1.2em; flex: none; }

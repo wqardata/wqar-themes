@@ -17,7 +17,7 @@ $wqar_top   = $wqar_all ? $wqar_all[0] : null; ?>
 			<?php if ($wqar_top) :
 				$wqar_nm  = wqar_launch_name($wqar_top);
 				$wqar_src = wqar_launch_src($wqar_games ? $wqar_top['img'] : $wqar_top['icon'], 'medium_large'); ?>
-			<a class="rhero__latest" href="<?php echo esc_url($wqar_top['url']); ?>" target="_blank" rel="noopener"<?php echo $wqar_games && !$wqar_top['ext'] ? ' data-game' : ''; ?> data-track="<?php echo $wqar_games ? 'game' : 'app'; ?>" data-item="<?php echo esc_attr($wqar_nm); ?>">
+			<a class="rhero__latest" href="<?php echo esc_url($wqar_top['url']); ?>"<?php echo $wqar_games && !$wqar_top['ext'] ? ' data-game' : ''; ?> data-track="<?php echo $wqar_games ? 'game' : 'app'; ?>" data-item="<?php echo esc_attr($wqar_nm); ?>">
 				<span class="rhero__cover"<?php echo $wqar_games ? '' : ' style="background:' . esc_attr($wqar_top['pf'] !== '' ? wqar_launch_color($wqar_top['color']) : '#fff') . '"'; ?>><?php if ($wqar_src !== '') : ?><img src="<?php echo esc_url($wqar_src); ?>" alt=""><?php endif; ?></span>
 				<span class="rhero__info">
 					<span class="rhero__badge"><?php echo esc_html(wqar_nh($wqar_kind . '_badge')); ?></span>

@@ -156,6 +156,17 @@ add_action('wp_ajax_nopriv_wqar_like', 'wqar_ajax_like');
 function wqar_views($id) {
 	return (int) get_post_meta($id, '_wqar_views', true);
 }
+/* الأعداد بالأرقام الإنجليزية دائمًا مهما كانت لغة الموقع */
+function wqar_num($n) { return number_format((float) $n); }
+function wqar_digits($s) {
+	return strtr((string) $s, ['٠' => '0', '١' => '1', '٢' => '2', '٣' => '3', '٤' => '4', '٥' => '5', '٦' => '6', '٧' => '7', '٨' => '8', '٩' => '9']);
+}
+/* سطر معلومات المرئي: أيقونة المشاهدات وعددها أولًا (يمينًا) ولو كان صفرًا، ثم البقية */
+function wqar_views_meta($id, $rest = []) {
+	$n = wqar_num(wqar_views($id));
+	return '<span class="views" title="' . esc_attr($n . ' مشاهدة') . '">' . wqar_icon('eye') . '<span aria-hidden="true">' . esc_html($n) . '</span><span class="sr-only">' . esc_html($n . ' مشاهدة') . '</span></span>'
+		. ($rest ? ' • ' . esc_html(wqar_digits(implode(' • ', $rest))) : '');
+}
 
 /* عمود المشاهدات والمؤلف في قائمة الكتب والكراسات بلوحة التحكم */
 foreach (wqar_book_types() as $wqar_t) {
@@ -165,7 +176,7 @@ foreach (wqar_book_types() as $wqar_t) {
 		return $cols;
 	});
 	add_action('manage_' . $wqar_t . '_posts_custom_column', function ($col, $id) {
-		if ($col === 'wqar_views')  echo esc_html(number_format_i18n(wqar_views($id)));
+		if ($col === 'wqar_views')  echo esc_html(wqar_num(wqar_views($id)));
 		if ($col === 'wqar_author') echo esc_html((string) get_post_meta($id, '_wqar_author', true));
 	}, 10, 2);
 }

@@ -9,10 +9,10 @@ if (!defined('ABSPATH')) exit;
 /* عدد الصفحات للبطاقة: العدد العام إن وُجد، وإلا أعداد صفحات الإصدارات يفصل بينها فاصل «|» */
 function wqar_card_pages($id) {
 	$general = trim((string) get_post_meta($id, '_wqar_pages', true));
-	if ($general !== '' && $general !== '0') return $general;
+	if ($general !== '' && $general !== '0') return wqar_digits($general);
 	$nums = [];
 	foreach (wqar_files_stored($id) as $f) {
-		if (!empty($f['pages']) && (int) $f['pages'] > 0) $nums[] = number_format_i18n((int) $f['pages']);
+		if (!empty($f['pages']) && (int) $f['pages'] > 0) $nums[] = wqar_num((int) $f['pages']);
 	}
 	return implode(' | ', $nums);
 }
@@ -26,11 +26,11 @@ function wqar_pages_badge_html($pages, $unit = 'صفحة') {
 
 /* الفئة العمرية: أيقونة شخص + القيمة بدل عنوان نصي (أو النص القديم إذا أُلغي خيار الأيقونة) */
 function wqar_age_html($age, $label, $use_icon) {
-	if (!$use_icon) return esc_html(trim($label . ' ' . $age));
+	if (!$use_icon) return esc_html(wqar_digits(trim($label . ' ' . $age)));
 	$tip = trim(rtrim(trim($label), ':：'));
 	return '<span class="age-ico" role="img" aria-label="' . esc_attr($tip !== '' ? $tip : 'الفئة العمرية') . '" title="' . esc_attr($tip) . '">'
 		. '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></span>'
-		. '<span class="age-val">' . esc_html($age) . '</span>';
+		. '<span class="age-val">' . esc_html(wqar_digits($age)) . '</span>';
 }
 
 function wqar_card_defaults() {

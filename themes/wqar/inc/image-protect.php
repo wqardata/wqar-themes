@@ -41,21 +41,23 @@ add_action('customize_register', function ($wp) {
 		'type'        => 'checkbox',
 		'priority'    => 201,
 		'label'       => 'منع قائمة الضغط المطوّل على الجوال (طباعة ومشاركة وغيرها)',
-		'description' => 'تمنع القائمة التي يعرضها المتصفح عند الضغط مع الاستمرار على أي مكان في الصفحة. لا تؤثر على حقول الكتابة.',
+		'description' => 'تمنع القائمة التي يعرضها المتصفح عند الضغط مع الاستمرار على أي مكان في الصفحة. لا تؤثر على حقول الكتابة ولا على الروابط.',
 	]);
 }, 20);
 
 add_action('wp_enqueue_scripts', function () {
 	if (get_theme_mod('wqar_block_longpress', false)) {
-		wp_add_inline_style('wqar-style', '@media (pointer:coarse){html,body,a,img,button{-webkit-touch-callout:none;}}');
-		wp_add_inline_script('wqar-main', '(function(){document.addEventListener("contextmenu",function(e){var t=e.target;if(t&&t.closest&&t.closest("input,textarea,select,[contenteditable=true]"))return;if(window.matchMedia("(pointer:coarse)").matches)e.preventDefault();});})();');
+		wp_add_inline_style('wqar-style', '@media (pointer:coarse){html,body,img,button{-webkit-touch-callout:none;}}');
+		wp_add_inline_script('wqar-main', '(function(){document.addEventListener("contextmenu",function(e){var t=e.target;if(t&&t.closest&&t.closest("input,textarea,select,[contenteditable=true],a[href]"))return;if(window.matchMedia("(pointer:coarse)").matches)e.preventDefault();});})();');
 	}
 	$mode = wqar_img_protect_mode();
 	if ($mode === 'off') return;
 	$sel = wqar_img_protect_selector($mode);
 
 	/* CSS: منع السحب والتحديد وقائمة اللمس المطوّل. الصور الزخرفية للواجهة لا تستقبل النقر أصلًا فلا قائمة لها. */
-	$css  = $sel . '{-webkit-user-drag:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;}';
+	$css  = $sel . '{-webkit-user-drag:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;}'
+		/* صورة داخل رابط: الزر الأيمن والضغط المطوّل يصلان إلى الرابط، فتظهر «فتح في تبويب جديد» دون حفظ الصورة */
+		. 'a :is(' . $sel . '){pointer-events:none;}a[href]{-webkit-touch-callout:default;}';
 	wp_add_inline_style('wqar-style', $css);
 
 	/* JS: منع قائمة الزر الأيمن والسحب على الصور المحمية، دون التأثير على الروابط المحيطة بها */

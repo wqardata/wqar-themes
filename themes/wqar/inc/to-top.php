@@ -25,7 +25,7 @@ add_action('wp_footer', function () {
 	echo '<div class="fab fab--' . esc_attr($side) . '">';
 	if ($tg !== '') {
 		$label = (string) get_theme_mod('wqar_tgbot_label', 'تواصل معنا عبر تليجرام');
-		echo '<a class="fab-tg" href="' . esc_url($tg) . '" target="_blank" rel="noopener" aria-label="' . esc_attr($label) . '" data-track="telegram_bot" data-item="floating">'
+		echo '<a class="fab-tg" href="' . esc_url($tg) . '" aria-label="' . esc_attr($label) . '" data-track="telegram_bot" data-item="floating">'
 			. '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.9 4.3 18.6 19.7c-.2 1-.9 1.3-1.7.8l-4.7-3.5-2.3 2.2c-.3.3-.5.5-1 .5l.3-4.8 8.7-7.9c.4-.3-.1-.5-.6-.2L6.5 13.4l-4.7-1.5c-1-.3-1-1 .2-1.5L20.4 3.3c.9-.3 1.7.2 1.5 1z"/></svg>'
 			. ($label !== '' ? '<span class="fab-tg__label">' . esc_html($label) . '</span>' : '') . '</a>';
 	}

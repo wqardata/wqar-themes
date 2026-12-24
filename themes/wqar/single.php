@@ -37,7 +37,7 @@ if ($wqar_art) {
 	$wqar_a_author = trim((string) get_post_meta(get_the_ID(), '_wqar_author', true));
 	$wqar_a_meta = [];
 	if (wqar_single_on('show_date'))   $wqar_a_meta[] = ['calendar', esc_html(get_the_date())];
-	if (wqar_single_on('show_views'))  $wqar_a_meta[] = ['eye', esc_html(number_format_i18n(wqar_views(get_the_ID()))) . ' مشاهدة'];
+	if (wqar_single_on('show_views'))  $wqar_a_meta[] = ['eye', esc_html(wqar_num(wqar_views(get_the_ID()))) . ' مشاهدة'];
 	if (wqar_single_on('show_author') && $wqar_a_author !== '') $wqar_a_meta[] = ['user', esc_html($wqar_a_author)];
 	$wqar_a_source = trim((string) get_post_meta(get_the_ID(), '_wqar_source', true));
 } ?>
@@ -49,7 +49,7 @@ if ($wqar_art) {
 		<?php if ($wqar_thumb_side) : ?><div class="art__head"><div class="art__thumb"><?php the_post_thumbnail('medium_large'); ?></div><?php endif; ?>
 		<h1 class="art__title"><?php the_title(); ?></h1>
 		<?php if ($wqar_a_meta) : ?><p class="art__meta"><?php foreach ($wqar_a_meta as $wqar_am) : ?><span class="art__meta-item"><?php echo wqar_icon($wqar_am[0]); ?><?php echo $wqar_am[1]; // phpcs:ignore WordPress.Security.EscapeOutput ?></span><?php endforeach; ?></p><?php endif; ?>
-		<?php if ($wqar_a_source !== '') : ?><p class="art__source"><?php echo wqar_icon('source'); ?><span>المصدر: <?php echo preg_match('~^https?://~i', $wqar_a_source) ? '<a href="' . esc_url($wqar_a_source) . '" target="_blank" rel="noopener">' . esc_html($wqar_a_source) . '</a>' : esc_html($wqar_a_source); // phpcs:ignore WordPress.Security.EscapeOutput ?></span></p><?php endif; ?>
+		<?php if ($wqar_a_source !== '') : ?><p class="art__source"><?php echo wqar_icon('source'); ?><span>المصدر: <?php echo preg_match('~^https?://~i', $wqar_a_source) ? '<a href="' . esc_url($wqar_a_source) . '">' . esc_html($wqar_a_source) . '</a>' : esc_html($wqar_a_source); // phpcs:ignore WordPress.Security.EscapeOutput ?></span></p><?php endif; ?>
 		<?php if ($wqar_thumb_side) : ?></div><?php endif; ?>
 		<div class="bk-card art__card">
 		<?php if ($has_cover && $wqar_thumb_full) : ?><div class="art__thumb art__thumb--full"><?php the_post_thumbnail('medium_large'); ?></div><?php endif; ?>

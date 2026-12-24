@@ -3,11 +3,9 @@
 $wqar_vid    = get_the_ID();
 $wqar_audio  = get_post_type() === 'wqar_audio';
 $wqar_th     = wqar_media_thumb($wqar_vid);
-$wqar_vviews = wqar_views($wqar_vid);
 $wqar_dur    = wqar_media_duration($wqar_vid);
 $wqar_vmeta  = [];
-if (wqar_card_on('show_date')) $wqar_vmeta[] = get_the_date();
-if ($wqar_vviews > 0) $wqar_vmeta[] = number_format_i18n($wqar_vviews) . ' مشاهدة'; ?>
+if (wqar_card_on('show_date')) $wqar_vmeta[] = get_the_date(); ?>
 <article class="vcard<?php echo $wqar_audio ? ' vcard--audio' : ''; ?>">
 	<a class="vcard__thumb" href="<?php the_permalink(); ?>" aria-label="<?php echo esc_attr(get_the_title()); ?>">
 		<?php if ($wqar_th !== '') : ?><img src="<?php echo esc_url($wqar_th); ?>" alt="" loading="lazy" referrerpolicy="no-referrer"><?php endif; ?>
@@ -23,6 +21,6 @@ if ($wqar_vviews > 0) $wqar_vmeta[] = number_format_i18n($wqar_vviews) . ' مش�
 	</a>
 	<div class="vcard__body">
 		<?php if (wqar_card_on('show_title')) : ?><h3 class="vcard__title"><a href="<?php the_permalink(); ?>"><?php the_title(); ?></a></h3><?php endif; ?>
-		<?php if ($wqar_vmeta) : ?><p class="vcard__meta"><?php echo esc_html(implode(' • ', $wqar_vmeta)); ?></p><?php endif; ?>
+		<p class="vcard__meta"><?php echo wqar_views_meta($wqar_vid, $wqar_vmeta); // phpcs:ignore WordPress.Security.EscapeOutput ?></p>
 	</div>
 </article>

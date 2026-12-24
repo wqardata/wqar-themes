@@ -8,7 +8,7 @@ if (!defined('ABSPATH')) exit;
 
 function wqar_rt_defaults() {
 	return ['show_tabs' => true, 'show_all_tab' => true, 'showcase' => true, 'hero_title' => 'مكتبة الإصدارات', 'hero_sub' => 'كتب وكراسات ومرئيات ومقالات مجانية، حمّلها واقرأها وشاركها.', 'hero_badge' => '', 'box_print' => 'الأكثر مشاهدة من المطبوعات', 'box_video' => 'أحدث المرئيات', 'box_article' => 'أحدث المقالات', 'latest_cta' => 'تصفّح الإصدار', 'show_sub' => true, 'media_rows' => true, 'media_count' => 4,
-		'tab_all' => 'الكل', 'tab_print' => 'المطبوعات', 'tab_article' => 'المقالات', 'articles_all' => true, 'article_list' => true, 'tab_visual' => 'المرئيات', 'tab_audio' => 'الصوتيات', 'row_all' => 'عرض الكل'];
+		'tab_all' => 'الكل', 'tab_print' => 'مطبوعات', 'tab_article' => 'مقالات', 'articles_all' => true, 'article_list' => true, 'tab_visual' => 'مرئيات', 'tab_audio' => 'صوتيات', 'row_all' => 'عرض الكل'];
 }
 function wqar_rt_on($k)   { $d = wqar_rt_defaults(); return (bool) get_theme_mod('wqar_rt_' . $k, $d[$k]); }
 function wqar_rt_img_w() { return min(240, max(60, (int) get_theme_mod('wqar_rt_article_img', 120))); }
@@ -188,8 +188,6 @@ function wqar_rt_mini($kind) {
 	if ($kind === 'video') {
 		$th  = wqar_media_thumb($id);
 		$dur = wqar_media_duration($id);
-		$v   = wqar_views($id);
-		if ($v > 0) $meta[] = number_format_i18n($v) . ' مشاهدة';
 	} else {
 		$th = (string) get_the_post_thumbnail_url($id, 'medium');
 	}
@@ -197,7 +195,7 @@ function wqar_rt_mini($kind) {
 		. ($th !== '' ? '<img src="' . esc_url($th) . '" alt="" loading="lazy" referrerpolicy="no-referrer">' : '')
 		. ($dur !== '' ? '<span class="rmini__dur">' . esc_html($dur) . '</span>' : ($kind === 'video' && ($pa = wqar_dur_probe_attrs($id)) !== '' ? '<span class="rmini__dur" hidden' . $pa . '></span>' : ''))
 		. '</span><span class="rmini__body"><span class="rmini__title">' . esc_html(get_the_title()) . '</span>'
-		. '<span class="rmini__meta">' . esc_html(implode(' • ', $meta)) . '</span></span></a>';
+		. '<span class="rmini__meta">' . ($kind === 'video' ? wqar_views_meta($id, $meta) : esc_html(wqar_digits(implode(' • ', $meta)))) . '</span></span></a>';
 }
 
 
@@ -283,3 +281,12 @@ function wqar_rt_showcase() {
 	}
 	echo '</div></div>';
 }
+
+/* مرة واحدة: الأسماء القديمة المحفوظة بـ«ال» تعود إلى الافتراضي الجديد (مطبوعات، مرئيات، مقالات، صوتيات). ما كُتب غيرها يبقى */
+add_action('init', function () {
+	if (get_option('wqar_rt_names') === '2') return;
+	foreach (['print' => 'المطبوعات', 'visual' => 'المرئيات', 'article' => 'المقالات', 'audio' => 'الصوتيات'] as $k => $old) {
+		if (get_theme_mod('wqar_rt_tab_' . $k) === $old) remove_theme_mod('wqar_rt_tab_' . $k);
+	}
+	update_option('wqar_rt_names', '2', true);
+});
