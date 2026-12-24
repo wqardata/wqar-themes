@@ -65,6 +65,7 @@ function wqar_card_defaults() {
 		'pad'           => 0,
 		'shadow'        => 'none',
 		'effect'        => 'none',
+		'cover_fx'      => true,
 		'align'         => 'start',
 		'dl_style'      => 'gold',
 	];
@@ -171,6 +172,8 @@ add_action('customize_register', function ($wp) {
 		$wp->add_setting('wqar_card_' . $k, ['default' => wqar_card_default($k), 'sanitize_callback' => function ($v) use ($allowed, $first) { return in_array($v, $allowed, true) ? $v : $first; }]);
 		$wp->add_control('wqar_card_' . $k, ['section' => 'wqar_card_look', 'type' => 'select', 'label' => $s[0], 'choices' => $s[1]]);
 	}
+	$wp->add_setting('wqar_card_cover_fx', ['default' => wqar_card_default('cover_fx'), 'sanitize_callback' => 'wqar_sanitize_bool']);
+	$wp->add_control('wqar_card_cover_fx', ['section' => 'wqar_card_look', 'type' => 'checkbox', 'label' => 'لمعة وتكبير ناعم على غلاف الكتاب عند المرور بالمؤشر']);
 	$nums = [
 		'cover_w' => ['عرض الغلاف في الشكل الأفقي %', 20, 60],
 		'radius'  => ['استدارة حواف البطاقة (بكسل)', 0, 40],
@@ -238,6 +241,15 @@ add_action('wp_enqueue_scripts', function () {
 		$w = min(60, max(20, wqar_card_num('cover_w')));
 		$css .= '.card--horizontal{flex-direction:row;}.card--horizontal .card__cover{flex:0 0 ' . $w . '%;align-self:flex-start;}';
 		$css .= '@media (max-width:600px){.card--horizontal{flex-direction:column;}.card--horizontal .card__cover{flex:none;align-self:auto;}}';
+	}
+
+	/* غلاف الكتاب عند المرور: تكبير ناعم داخل إطاره، ولمعة تعبره مرة. للمؤشر فقط، لا للمس */
+	if (wqar_card_on('cover_fx')) {
+		$bk = '.card:not(.card--type-post) .card__cover';
+		$on = '.card:not(.card--type-post):is(:hover,:focus-within) .card__cover';
+		$css .= '@media (hover:hover) and (prefers-reduced-motion:no-preference){' . $bk . ' img{transition:transform .7s cubic-bezier(.2,.7,.2,1);}' . $on . ' img{transform:scale(1.06);}'
+			. $bk . '::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.5) 50%,transparent 62%);transform:translateX(-101%);}'
+			. $on . '::after{transform:translateX(101%);transition:transform .9s ease;}}';
 	}
 
 	$fx = wqar_card_text('effect');

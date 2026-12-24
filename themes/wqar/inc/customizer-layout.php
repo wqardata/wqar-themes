@@ -200,7 +200,7 @@ function wqar_customizer_layout() {
 				['الخلفية والمسافات',           ['wqar_arc_c_bg', 'wqar_arc_sec_padding']],
 			]],
 			'wqar_card_show' => ['بطاقة الإصدار', 'تنطبق على الصفحة الرئيسية والأرشيف وقسم «إصدارات أخرى».', [
-				['البطاقة',                     ['wqar_card_layout', 'wqar_card_c_bg', 'wqar_card_c_border', 'wqar_card_border_w', 'wqar_card_radius', 'wqar_card_pad', 'wqar_card_shadow', 'wqar_card_effect', 'wqar_card_align']],
+				['البطاقة',                     ['wqar_card_layout', 'wqar_card_c_bg', 'wqar_card_c_border', 'wqar_card_border_w', 'wqar_card_radius', 'wqar_card_pad', 'wqar_card_shadow', 'wqar_card_effect', 'wqar_card_cover_fx', 'wqar_card_align']],
 				['الغلاف',                      ['wqar_card_show_cover', 'wqar_card_cover_ratio', 'wqar_card_article_ratio', 'wqar_card_cover_fit', 'wqar_card_cover_w', 'wqar_card_c_cover_bg']],
 				['العنوان',                     array_merge(['wqar_card_show_title', 'wqar_card_title_lines', 'wqar_card_c_title', 'wqar_card_c_title_hover'], $fp('card_title'))],
 				['الملخص',                      array_merge(['wqar_card_show_excerpt', 'wqar_card_excerpt_lines', 'wqar_card_c_text'], $fp('card_text'))],
