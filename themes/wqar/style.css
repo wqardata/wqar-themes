@@ -4,7 +4,7 @@ Theme URI: https://www.wqargroup.com/
 Author: مجموعة وقار
 Author URI: https://www.wqargroup.com/
 Description: قالب خفيف لموقع مجموعة وقار للمعرفة. يعرض الإصدارات (ملفات PDF مجانية) تلقائيًا في الصفحة الرئيسية.
-Version: 3.4
+Version: 3.5
 Update URI: https://themes.wqargroup.com/wqar
 Text Domain: wqar
 Requires at least: 6.0
@@ -711,6 +711,11 @@ html.smodal-open { overflow: hidden; }
 @media (min-width: 768px) and (max-width: 899px) { .wqar-nh-nav .site-nav ul { gap: 0; flex-wrap: nowrap; } .wqar-nh-nav .site-nav li > a { padding-inline: .6rem; white-space: nowrap; } }
 
 /* شريط «ثبّت التطبيق» أعلى الموقع: يظهر لمن لم يثبّته (inc/pwa.php) */
+/* رواق والإذاعة داخل التطبيق المثبّت (assets/group-bar.js). هنا لا في ملف الشريط، فالهاتف بالعرض لا يحمّل ذاك */
+.gframe { position: fixed; z-index: 91; inset: 0; box-sizing: border-box; padding: env(safe-area-inset-top, 0px) 0 var(--gbar, 0px); }
+.gframe[hidden] { display: none; }
+.gframe iframe { display: block; width: 100%; height: 100%; border: 0; background: #fff; }
+html.has-gframe { overflow: hidden; }
 .pwa-bar { background: var(--ink); color: #fff; border-bottom: 1px solid rgba(255,255,255,.18); }
 .pwa-bar[hidden], .pwa-bar [hidden] { display: none; }
 .pwa-bar__in { display: flex; align-items: center; gap: 10px; min-height: 54px; }

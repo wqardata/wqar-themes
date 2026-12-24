@@ -3,10 +3,11 @@ if (!defined('ABSPATH')) exit;
 
 /* ===== شريط المجموعة أسفل الشاشة (الجوال، في وقار وحده) =====
    شعارات بلا نصوص: وقار، رواق، الإذاعة، ثم «تطبيقاتنا» وتفتح نافذة فيها كل التطبيقات (اللوحة ← التطبيقات).
+   داخل التطبيق المثبّت يُعرض رواق والإذاعة في إطار فوق وقار (assets/group-bar.js)، لأن الهاتف يفتح أي موقع آخر في نافذة خارج التطبيق.
    الشعار والرابط واللون من بطاقة التطبيق نفسها، فلا تُكتب هنا. الشكل في assets/group-bar.css. */
 
 function wqar_gb_defaults() {
-	return ['show' => true, 'rewaq' => true, 'radio' => true, 'apps' => true, 'title' => 'تطبيقاتنا', 'games' => true];
+	return ['show' => true, 'rewaq' => true, 'radio' => true, 'apps' => true, 'title' => 'تطبيقاتنا', 'games' => true, 'inapp' => true];
 }
 function wqar_gb($k) { return get_theme_mod('wqar_gb_' . $k, wqar_gb_defaults()[$k]); }
 
@@ -61,7 +62,7 @@ add_action('wp_footer', function () {
 	if (!wqar_gb_on()) return;
 	$apps = wqar_gb_apps();
 	$own  = wp_parse_url(home_url(), PHP_URL_HOST); ?>
-<nav class="gbar" id="gbar" aria-label="مواقع المجموعة" hidden>
+<nav class="gbar" id="gbar" aria-label="مواقع المجموعة"<?php echo wqar_gb('inapp') ? ' data-inapp' : ''; ?> hidden>
 	<a href="<?php echo esc_url(home_url('/')); ?>" aria-label="<?php echo esc_attr(get_bloginfo('name')); ?>" aria-current="true"<?php echo is_front_page() ? ' data-gtop' : ''; ?>><img src="<?php echo esc_url(get_site_icon_url(192)); ?>" alt="" width="46" height="46"></a>
 	<?php foreach (wqar_gb_sites() as $s) : ?>
 	<a href="<?php echo esc_url($s['url']); ?>" aria-label="<?php echo esc_attr($s['name']); ?>" data-gsite="<?php echo esc_attr($s['color']); ?>" data-track="platform" data-item="<?php echo esc_attr($s['name']); ?>"><img src="<?php echo esc_url($s['src']); ?>" alt="" width="40" height="40"></a>
@@ -96,6 +97,7 @@ add_action('customize_register', function ($wp) {
 		'rewaq' => ['شعار رواق', 'checkbox', 'wqar_sanitize_bool'],
 		'radio' => ['شعار الإذاعة', 'checkbox', 'wqar_sanitize_bool'],
 		'apps'  => ['زر نافذة التطبيقات', 'checkbox', 'wqar_sanitize_bool'],
+		'inapp' => ['من فتح وقار من أيقونته: رواق والإذاعة يفتحان داخل التطبيق نفسه', 'checkbox', 'wqar_sanitize_bool'],
 		'games' => ['ألعاب الصغار داخل النافذة (تفتح صفحة الألعاب)', 'checkbox', 'wqar_sanitize_bool'],
 		'title' => ['عنوان نافذة التطبيقات', 'text', 'sanitize_text_field'],
 	] as $k => $x) {

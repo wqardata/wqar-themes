@@ -86,7 +86,7 @@ function wqar_customizer_layout() {
 				['الأزرار',                     array_merge(['wqar_c_btn_gold_text', 'wqar_c_btn_gold_hover', 'wqar_c_btn_sea_text'], $fp('buttons'))],
 			]],
 			'wqar_gb' => ['شريط المجموعة (الجوال)', 'شريط زجاجي أسفل الشاشة على الجوال، بشعارات مواقع المجموعة. شعاراتها وروابطها وتطبيقات النافذة من قسم «التطبيقات» في اللوحة.', [
-				['الشريط',                      ['wqar_gb_show', 'wqar_gb_rewaq', 'wqar_gb_radio', 'wqar_gb_apps']],
+				['الشريط',                      ['wqar_gb_show', 'wqar_gb_rewaq', 'wqar_gb_radio', 'wqar_gb_apps', 'wqar_gb_inapp']],
 				['نافذة التطبيقات',             ['wqar_gb_title', 'wqar_gb_games']],
 			]],
 			'wqar_pwa' => ['تثبيت التطبيق', 'شريط أعلى الموقع يظهر لمن لم يثبّت التطبيق. اسم التطبيق وأيقونته هما اسم الموقع وأيقونته.', [
