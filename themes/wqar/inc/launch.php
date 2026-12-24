@@ -3,7 +3,8 @@ if (!defined('ABSPATH')) exit;
 
 /* ===== الألعاب والتطبيقات في الرئيسية =====
    خياران: wqar_games وwqar_apps. تُدار من اللوحة (inc/panel-launch.php)، وتُعرض في parts/home-new.php.
-   العنصر: id، name، url، desc (وصف التطبيق أو نوع اللعبة)، img (صورة اللعبة)، icon، shot (شاشة التطبيق)، color، ext (صفحة مستقلة)، hide، pf (منصة من منصات الموقع).
+   العنصر: id، name، url، desc (وصف التطبيق أو نوع اللعبة)، img (صورة اللعبة)، icon، shot (شاشة التطبيق)، color، ext (صفحة مستقلة)، hide، pf (منصة من منصات الموقع)، added (وقت الإضافة لشارة «جديد»، و0 لما كان قبلها).
+   اللعبة المختارة: خيار wqar_games_pick (انظر wqar_launch_list).
    الصورة: رقم مرفق في مكتبة الوسائط، أو «seed:اسم» لصورة مرفقة بالقالب. */
 
 function wqar_launch_kinds() {
@@ -44,12 +45,64 @@ function wqar_launch_items($kind, $all = false) {
 	$out = [];
 	foreach ($v as $it) {
 		if (!is_array($it) || empty($it['id'])) continue;
-		$it += ['name' => '', 'url' => '', 'desc' => '', 'img' => '', 'icon' => '', 'shot' => '', 'color' => '', 'ext' => false, 'hide' => false, 'pf' => ''];
+		$it += ['name' => '', 'url' => '', 'desc' => '', 'img' => '', 'icon' => '', 'shot' => '', 'color' => '', 'ext' => false, 'hide' => false, 'pf' => '', 'added' => 0];
 		if (!$all && ($it['hide'] || $it['url'] === '' || wqar_launch_name($it) === '')) continue;
 		$out[] = $it;
 	}
 	return $out;
 }
+
+/* ---------- اللعبة المختارة ----------
+   mode: daily تتغير كل يوم (الافتراضي)، star التي عليها النجمة (id)، first الأولى في الترتيب */
+function wqar_games_pick() {
+	$v = get_option('wqar_games_pick', null);
+	$v = is_array($v) ? $v : [];
+	return [
+		'mode' => isset($v['mode']) && in_array($v['mode'], ['daily', 'star', 'first'], true) ? $v['mode'] : 'daily',
+		'id'   => isset($v['id']) && is_string($v['id']) ? $v['id'] : '',
+	];
+}
+
+/* رقم اليوم بتوقيت الموقع: يزيد واحدًا كل منتصف ليل */
+function wqar_games_day($time = null) {
+	return (int) floor(strtotime(wp_date('Y-m-d', $time === null ? time() : (int) $time) . ' 00:00:00 UTC') / DAY_IN_SECONDS);
+}
+
+/** معرّف اللعبة المختارة من الألعاب الظاهرة. $time للتجربة بيوم آخر. */
+function wqar_games_top_id($items, $time = null) {
+	$ids = array_column($items, 'id');
+	if (!$ids) return '';
+	$p = wqar_games_pick();
+	if ($p['mode'] === 'first') return $ids[0];
+	if ($p['mode'] === 'star' && in_array($p['id'], $ids, true)) return $p['id'];
+	/* الدور بالمعرّف لا بترتيب اللوحة، فلا تتبدل لعبة اليوم عند تقديم لعبة أو تأخيرها */
+	sort($ids, SORT_STRING);
+	return $ids[wqar_games_day($time) % count($ids)];
+}
+
+/** العناصر الظاهرة كما تُعرض، والمختار أولها. للرئيسية وصفحة العرض معًا، فلا تختلف الشارة بينهما. التطبيقات بترتيب اللوحة. */
+function wqar_launch_list($kind, $time = null) {
+	$items = wqar_launch_items($kind);
+	if ($kind !== 'games' || !$items) return $items;
+	$at  = (int) array_search(wqar_games_top_id($items, $time), array_column($items, 'id'), true);
+	$top = array_splice($items, $at, 1);
+	return array_merge($top, $items);
+}
+
+/* شارة «جديد» (inc/card-controls.php). لا تظهر إلا على ما أُضيف من اللوحة */
+function wqar_launch_new($kind, $it) {
+	return (int) $it['added'] > 0 && function_exists('wqar_new_badge') ? (string) wqar_new_badge($kind, (int) $it['added'], 'card__badge nh-new') : '';
+}
+
+/* الصفحة المحفوظة في ذاكرة الاستضافة تنتهي عند منتصف الليل، فلا تبقى لعبة أمس ولا شارة منتهية */
+function wqar_midnight_ttl() {
+	$n = new DateTimeImmutable('now', wp_timezone());
+	return max(60, $n->modify('tomorrow')->getTimestamp() - $n->getTimestamp());
+}
+add_action('template_redirect', function () {
+	if (is_admin() || is_feed() || is_robots() || is_404()) return;
+	do_action('litespeed_control_set_ttl', wqar_midnight_ttl(), 'wqar daily content');
+});
 
 /* الاسم الفارغ في تطبيق مرتبط بمنصة يتبع اسم المنصة في اللوحة */
 function wqar_launch_name($it) {

@@ -76,7 +76,7 @@ while (have_posts()) : the_post();
 				<span class="yt-item__thumb">
 					<?php if ($wqar_sth !== '') : ?><img src="<?php echo esc_url($wqar_sth); ?>" alt="" loading="lazy" referrerpolicy="no-referrer"><?php endif; ?>
 					<?php if ($wqar_sd !== '') : ?><span class="vcard__dur"><?php echo esc_html($wqar_sd); ?></span><?php endif; ?>
-					<?php echo wqar_views_pill($wqar_sid); // phpcs:ignore WordPress.Security.EscapeOutput ?>
+					<?php echo wqar_views_pill($wqar_sid) . wqar_new_post_badge('card__badge card__badge--sm'); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 				</span>
 				<span class="yt-item__body">
 					<span class="yt-item__title"><?php the_title(); ?></span>

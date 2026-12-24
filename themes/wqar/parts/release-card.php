@@ -16,11 +16,9 @@ if (wqar_card_on('show_cat')) {
 if (in_array(get_post_type(), wqar_media_post_types(), true)) {
 	$wqar_cat = get_post_type_object(get_post_type())->labels->singular_name; /* مرئي / صوتي */
 }
-$wqar_new = false;
-if (wqar_card_on('show_new')) {
-	$wqar_new = (time() - (int) get_the_time('U')) < max(1, wqar_card_num('new_days')) * DAY_IN_SECONDS;
-}
-$wqar_badge = $wqar_new ? '<span class="card__badge' . ($s_cover ? '' : ' card__badge--inline') . '">' . esc_html(wqar_card_text('new_text')) . '</span>' : '';
+$s_nbadge   = $s_cover && has_post_thumbnail(); /* بلا صورة: الشارة فوق العنوان */
+$wqar_badge = wqar_new_post_badge($s_nbadge ? 'card__badge' : 'card__badge card__badge--inline');
+$wqar_ptag  = $s_pbadge ? wqar_pages_badge_html($wqar_pages, $wqar_punit) : '';
 ?>
 <article class="card card--type-<?php echo esc_attr(get_post_type()); ?> card--<?php echo esc_attr(wqar_card_text('layout')); ?> card--fx-<?php echo esc_attr(wqar_card_text('effect')); ?>">
 	<?php if ($s_cover) : ?>
@@ -29,13 +27,13 @@ $wqar_badge = $wqar_new ? '<span class="card__badge' . ($s_cover ? '' : ' card__
 		if ($wqar_mc !== '') { echo '<img src="' . esc_url($wqar_mc) . '" alt="' . esc_attr(get_the_title()) . '" loading="lazy" referrerpolicy="no-referrer">'; }
 		elseif (has_post_thumbnail()) { the_post_thumbnail('large'); }
 		elseif (in_array(get_post_type(), wqar_media_post_types(), true) && wqar_media_auto_cover(get_the_ID()) !== '') { echo '<img src="' . esc_url(wqar_media_auto_cover(get_the_ID())) . '" alt="' . esc_attr(get_the_title()) . '" loading="lazy" referrerpolicy="no-referrer">'; } ?>
-		<?php echo $wqar_badge; ?>
-		<?php if ($s_pbadge) echo wqar_pages_badge_html($wqar_pages, $wqar_punit); ?>
+		<?php /* الشارتان معًا في سطر واحد، وإن ضاق الغلاف نزلت الصفحات تحت «جديد» */
+		echo $s_nbadge && $wqar_badge !== '' && $wqar_ptag !== '' ? '<span class="card__top">' . $wqar_badge . $wqar_ptag . '</span>' : ($s_nbadge ? $wqar_badge : '') . $wqar_ptag; // phpcs:ignore WordPress.Security.EscapeOutput ?>
 		<?php if ($s_abadge) : $wqar_age_list = wqar_age_list(get_the_ID()); if (!$wqar_age_list) $wqar_age_list = [$wqar_age]; ?><span class="age-badges"><?php foreach ($wqar_age_list as $wqar_a1) : ?><span class="age-badge"><?php echo wqar_age_html($wqar_a1, wqar_card_text('age_label'), true); ?></span><?php endforeach; ?></span><?php endif; ?>
 	</a>
 	<?php endif; ?>
 	<div class="card__body">
-		<?php if (!$s_cover) echo $wqar_badge; ?>
+		<?php if (!$s_nbadge) echo $wqar_badge; // phpcs:ignore WordPress.Security.EscapeOutput ?>
 		<?php if ($wqar_cat !== '') : ?><p class="card__cat"><?php echo esc_html($wqar_cat); ?></p><?php endif; ?>
 		<?php if (wqar_card_on('show_title')) : ?><h3><a href="<?php the_permalink(); ?>"><?php the_title(); ?></a></h3><?php endif; ?>
 		<?php if (wqar_card_on('show_excerpt') && has_excerpt()) : ?><p class="card__excerpt"><?php echo esc_html(get_the_excerpt()); ?></p><?php endif; ?>

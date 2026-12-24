@@ -9,4 +9,5 @@ $wqar_sh = wqar_launch_src($it['shot'], 'medium_large'); ?>
 	<span class="nh-app__t"><b><?php echo esc_html($wqar_nm); ?></b><small><?php echo esc_html($it['desc']); ?></small></span>
 	<span class="nh-app__b"><?php echo esc_html(wqar_nh('apps_btn')); ?></span>
 	<span class="nh-app__p" aria-hidden="true"><?php if ($wqar_sh !== '') : ?><img src="<?php echo esc_url($wqar_sh); ?>" alt="" loading="lazy"><?php else : ?><span class="nh-splash"><?php if ($wqar_ic !== '') : ?><img src="<?php echo esc_url($wqar_ic); ?>" alt="" loading="lazy"><?php endif; ?><b><?php echo esc_html($wqar_nm); ?></b></span><?php endif; ?></span>
+	<?php echo wqar_launch_new('apps', $it); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 </a>

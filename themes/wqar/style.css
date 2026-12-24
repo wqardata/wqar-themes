@@ -272,7 +272,17 @@ html[dir="ltr"] .platforms--pos-left .platform { flex-direction: row; }
 /* بطاقات الإصدارات: شارة وتصنيف */
 .card__cover { position: relative; overflow: hidden; }
 .card__badge { position: absolute; top: .6rem; inset-inline-start: .6rem; background: #d92d20; color: #fff; font-size: .8rem; font-weight: 700; padding: .15em .75em; border-radius: 999px; z-index: 1; line-height: 1.6; }
+.card__badge { max-width: calc(100% - 1.2rem); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.card__badge--sm { top: 4px; inset-inline-start: 4px; max-width: calc(100% - 8px); padding: .05rem .5rem; font-size: .72rem; line-height: 1.4; }
 .card__badge--inline { position: static; display: inline-block; margin-bottom: .5rem; align-self: flex-start; }
+.card__badge--sm.card__badge--inline { margin-bottom: 0; }
+/* المشاهدات أعلى يمين الغلاف الصغير، فالشارة يساره */
+.rmini__thumb .card__badge { inset-inline: auto 4px; }
+.alist__cover, .rel-item__cover { position: relative; }
+/* «جديد» يمينًا وعدد الصفحات يسارًا؛ وإن ضاق الغلاف نزلت الصفحات سطرًا */
+.card__top { position: absolute; top: .6rem; inset-inline: .6rem; z-index: 1; display: flex; flex-wrap: wrap; align-items: flex-start; gap: .35rem; pointer-events: none; }
+.card__top .card__badge, .card__top .pages-badge { position: static; max-width: 100%; }
+.card__top .pages-badge { margin-right: auto; }
 .card .card__cat { font-size: .85rem; font-weight: 600; color: var(--sea); margin-bottom: .3rem; }
 
 /* شارة عدد الصفحات على الغلاف */

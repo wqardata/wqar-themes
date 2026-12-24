@@ -206,8 +206,11 @@ function wqar_customizer_layout() {
 				['الملخص',                      array_merge(['wqar_card_show_excerpt', 'wqar_card_excerpt_lines', 'wqar_card_c_text'], $fp('card_text'))],
 				['التاريخ وعدد الصفحات',        ['wqar_card_show_date', 'wqar_card_show_pages', 'wqar_card_pages_badge', 'wqar_card_pages_label', 'wqar_card_c_meta']],
 				['الفئة العمرية والتصنيف',      ['wqar_card_show_age', 'wqar_card_age_icon', 'wqar_card_age_label', 'wqar_card_show_cat']],
-				['شارة «جديد»',                 ['wqar_card_show_new', 'wqar_card_new_text', 'wqar_card_new_days', 'wqar_card_c_badge_bg', 'wqar_card_c_badge_c']],
 				['زر التحميل ورابط التفاصيل',   ['wqar_card_show_download', 'wqar_card_download_text', 'wqar_card_dl_style', 'wqar_card_show_details', 'wqar_card_details_text', 'wqar_card_c_link']],
+			]],
+			'wqar_new_badge' => ['شارة «جديد»', 'تظهر وحدها على المضاف حديثًا وتختفي بعد مدتها. لكل قسم مفتاحه ومدته، والنص واللونان للجميع.', [
+				[null,                          ['wqar_new_books_show', 'wqar_new_books_days', 'wqar_new_visual_show', 'wqar_new_visual_days', 'wqar_new_audio_show', 'wqar_new_audio_days', 'wqar_new_articles_show', 'wqar_new_articles_days', 'wqar_new_games_show', 'wqar_new_games_days', 'wqar_new_apps_show', 'wqar_new_apps_days']],
+				['نص الشارة ولونها',            ['wqar_card_new_text', 'wqar_card_c_badge_bg', 'wqar_card_c_badge_c']],
 			]],
 			'wqar_single_show' => ['صفحة المقالة', 'صفحة الإصدار أو المقالة الواحدة. قسم «إصدارات أخرى» أسفلها في القسم التالي.', [
 				['القسم العلوي',                ['wqar_single_c_page_bg', 'wqar_single_c_top_bg', 'wqar_single_top_padding', 'wqar_single_top_gap', 'wqar_single_text_align']],

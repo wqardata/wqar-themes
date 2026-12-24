@@ -1,10 +1,10 @@
 <?php
-/* صفحة الألعاب أو التطبيقات، بأسلوب «مكتبة الإصدارات»: ترويسة فيها أول عنصر، ثم التبويبات، ثم الكل (inc/launch.php) */
+/* صفحة الألعاب أو التطبيقات، بأسلوب «مكتبة الإصدارات»: ترويسة فيها العنصر المختار، ثم التبويبات، ثم الكل (inc/launch.php) */
 get_header();
 $wqar_kind  = wqar_launch_view();
 $wqar_games = $wqar_kind === 'games';
-$wqar_all   = wqar_launch_items($wqar_kind);
-$wqar_types = $wqar_games ? array_values(array_unique(array_filter(array_column($wqar_all, 'desc'), 'strlen'))) : [];
+$wqar_all   = wqar_launch_list($wqar_kind);
+$wqar_types = $wqar_games ? array_values(array_unique(array_filter(array_column(wqar_launch_items($wqar_kind), 'desc'), 'strlen'))) : [];
 $wqar_top   = $wqar_all ? $wqar_all[0] : null; ?>
 <main id="main">
 <section class="section section--archive nh-page nh-page--<?php echo esc_attr($wqar_kind); ?>">
@@ -16,11 +16,12 @@ $wqar_top   = $wqar_all ? $wqar_all[0] : null; ?>
 			</div>
 			<?php if ($wqar_top) :
 				$wqar_nm  = wqar_launch_name($wqar_top);
+				$wqar_new = wqar_launch_new($wqar_kind, $wqar_top);
 				$wqar_src = wqar_launch_src($wqar_games ? $wqar_top['img'] : $wqar_top['icon'], 'medium_large'); ?>
 			<a class="rhero__latest" href="<?php echo esc_url($wqar_top['url']); ?>"<?php echo $wqar_games && !$wqar_top['ext'] ? ' data-game' : ''; ?> data-track="<?php echo $wqar_games ? 'game' : 'app'; ?>" data-item="<?php echo esc_attr($wqar_nm); ?>">
 				<span class="rhero__cover"<?php echo $wqar_games ? '' : ' style="background:' . esc_attr($wqar_top['pf'] !== '' ? wqar_launch_color($wqar_top['color']) : '#fff') . '"'; ?>><?php if ($wqar_src !== '') : ?><img src="<?php echo esc_url($wqar_src); ?>" alt=""><?php endif; ?></span>
 				<span class="rhero__info">
-					<span class="rhero__badge"><?php echo esc_html(wqar_nh($wqar_kind . '_badge')); ?></span>
+					<span class="nh-tags"><span class="rhero__badge"><?php echo esc_html(wqar_nh($wqar_kind . '_badge')); ?></span><?php echo $wqar_new; // phpcs:ignore WordPress.Security.EscapeOutput ?></span>
 					<strong class="rhero__name"><?php echo esc_html($wqar_nm); ?></strong>
 					<?php if ($wqar_top['desc'] !== '') : ?><span class="rhero__meta"><?php echo esc_html($wqar_top['desc']); ?></span><?php endif; ?>
 					<span class="rhero__cta"><?php echo esc_html(wqar_nh($wqar_kind . '_btn')); ?></span>

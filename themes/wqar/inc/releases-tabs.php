@@ -191,11 +191,13 @@ function wqar_rt_mini($kind) {
 	} else {
 		$th = (string) get_the_post_thumbnail_url($id, 'medium');
 	}
+	$in  = $kind !== 'video' && $th === ''; /* مقالة بلا غلاف: شارة «جديد» فوق العنوان */
+	$new = wqar_new_post_badge($in ? 'card__badge card__badge--sm card__badge--inline' : 'card__badge card__badge--sm');
 	echo '<a class="rmini rmini--' . esc_attr($kind) . '" href="' . esc_url(get_permalink()) . '"><span class="rmini__thumb">'
 		. ($th !== '' ? '<img src="' . esc_url($th) . '" alt="" loading="lazy" referrerpolicy="no-referrer">' : '')
 		. ($dur !== '' ? '<span class="rmini__dur">' . esc_html($dur) . '</span>' : ($kind === 'video' && ($pa = wqar_dur_probe_attrs($id)) !== '' ? '<span class="rmini__dur" hidden' . $pa . '></span>' : ''))
-		. ($kind === 'video' ? wqar_views_pill($id) : '')
-		. '</span><span class="rmini__body"><span class="rmini__title">' . esc_html(get_the_title()) . '</span>'
+		. ($kind === 'video' ? wqar_views_pill($id) : '') . ($in ? '' : $new)
+		. '</span><span class="rmini__body">' . ($in ? $new : '') . '<span class="rmini__title">' . esc_html(get_the_title()) . '</span>'
 		. '<span class="rmini__meta">' . esc_html(wqar_digits(implode(' • ', $meta))) . '</span></span></a>';
 }
 

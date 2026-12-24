@@ -11,7 +11,7 @@ if (wqar_card_on('show_date')) $wqar_vmeta[] = get_the_date(); ?>
 		<?php if ($wqar_th !== '') : ?><img src="<?php echo esc_url($wqar_th); ?>" alt="" loading="lazy" referrerpolicy="no-referrer"><?php endif; ?>
 		<?php if ($wqar_dur !== '') : ?><span class="vcard__dur"><?php echo esc_html($wqar_dur); ?></span>
 		<?php elseif (($wqar_probe = wqar_dur_probe_attrs($wqar_vid)) !== '') : ?><span class="vcard__dur" hidden<?php echo $wqar_probe; ?>></span><?php endif; ?>
-		<?php echo wqar_views_pill($wqar_vid); // phpcs:ignore WordPress.Security.EscapeOutput ?>
+		<?php echo wqar_views_pill($wqar_vid) . wqar_new_post_badge(); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 		<span class="vcard__play" aria-hidden="true">
 			<?php if ($wqar_audio) : ?>
 			<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M9 3v11.3A3.5 3.5 0 1 0 11 17.5V8h6V3H9z"/></svg>

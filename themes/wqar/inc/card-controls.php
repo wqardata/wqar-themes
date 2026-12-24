@@ -44,10 +44,8 @@ function wqar_card_defaults() {
 		'show_age'      => true,
 		'age_icon'      => true,
 		'show_cat'      => false,
-		'show_new'      => false,
 		'show_download' => true,
 		'show_details'  => true,
-		'new_days'      => 14,
 		'new_text'      => 'جديد',
 		'download_text' => 'حمّل مجانًا',
 		'details_text'  => 'التفاصيل',
@@ -109,6 +107,32 @@ function wqar_card_range($min, $max) {
 	};
 }
 
+/* ===== شارة «جديد» على المحتوى الحديث =====
+   لكل قسم مفتاح ومدة: wqar_new_{القسم}_show وwqar_new_{القسم}_days. النص واللونان مشتركة (wqar_card_new_text وwqar_card_c_badge_*). */
+function wqar_new_sections() {
+	return ['books' => 'المطبوعات', 'visual' => 'المرئيات', 'audio' => 'الصوتيات', 'articles' => 'المقالات', 'games' => 'الألعاب', 'apps' => 'التطبيقات'];
+}
+/* المدة الافتراضية: المدة العامة المحفوظة قديمًا إن وُجدت، وإلا 14 يومًا */
+function wqar_new_days_default() {
+	return min(365, max(1, (int) get_theme_mod('wqar_card_new_days', 14)));
+}
+/* $timestamp وقت الإضافة بتوقيت UTC. صفر أو وقت لم يأتِ بعد = بلا شارة */
+function wqar_new_badge($section, $timestamp, $class = 'card__badge') {
+	$age = time() - (int) $timestamp;
+	if ((int) $timestamp <= 0 || $age < 0 || !array_key_exists($section, wqar_new_sections())) return '';
+	if (!get_theme_mod('wqar_new_' . $section . '_show', true)) return '';
+	$days = min(365, max(1, (int) get_theme_mod('wqar_new_' . $section . '_days', wqar_new_days_default())));
+	$text = trim(wqar_card_text('new_text'));
+	if ($age >= $days * DAY_IN_SECONDS || $text === '') return '';
+	return '<span class="' . esc_attr($class) . '">' . esc_html($text) . '</span>';
+}
+/* شارة المنشور الحالي في الحلقة: قسمه من نوعه، ووقته UTC */
+function wqar_new_post_badge($class = 'card__badge') {
+	$map  = array_fill_keys(wqar_book_types(), 'books') + ['wqar_visual' => 'visual', 'wqar_audio' => 'audio', 'post' => 'articles'];
+	$type = get_post_type();
+	return isset($map[$type]) ? wqar_new_badge($map[$type], (int) get_post_time('U', true), $class) : '';
+}
+
 add_action('customize_register', function ($wp) {
 	$wp->add_panel('wqar_card_panel', [
 		'title'       => 'وقار: بطاقات الإصدارات',
@@ -128,7 +152,6 @@ add_action('customize_register', function ($wp) {
 		'show_age'      => 'إظهار الفئة العمرية',
 		'age_icon'      => 'عرض الفئة العمرية بأيقونة بدل العنوان النصي',
 		'show_cat'      => 'إظهار اسم التصنيف',
-		'show_new'      => 'إظهار شارة «جديد» للإصدارات الحديثة',
 		'show_download' => 'إظهار زر التحميل',
 		'show_details'  => 'إظهار رابط التفاصيل',
 	];
@@ -137,7 +160,7 @@ add_action('customize_register', function ($wp) {
 		$wp->add_control('wqar_card_' . $k, ['section' => 'wqar_card_show', 'type' => 'checkbox', 'label' => $label]);
 	}
 	$texts = [
-		'new_text'      => 'نص الشارة',
+		'new_text'      => 'نص الشارة (فارغ = بلا شارة)',
 		'download_text' => 'نص زر التحميل',
 		'details_text'  => 'نص رابط التفاصيل',
 		'pages_label'   => 'كلمة بعد عدد الصفحات',
@@ -147,8 +170,13 @@ add_action('customize_register', function ($wp) {
 		$wp->add_setting('wqar_card_' . $k, ['default' => wqar_card_default($k), 'sanitize_callback' => 'sanitize_text_field']);
 		$wp->add_control('wqar_card_' . $k, ['section' => 'wqar_card_show', 'type' => 'text', 'label' => $label]);
 	}
-	$wp->add_setting('wqar_card_new_days', ['default' => 14, 'sanitize_callback' => wqar_card_range(1, 365)]);
-	$wp->add_control('wqar_card_new_days', ['section' => 'wqar_card_show', 'type' => 'number', 'label' => 'تبقى الشارة ظاهرة كم يومًا بعد النشر', 'input_attrs' => ['min' => 1, 'max' => 365]]);
+	/* شارة «جديد»: لكل قسم مفتاحه ومدته */
+	foreach (wqar_new_sections() as $k => $label) {
+		$wp->add_setting('wqar_new_' . $k . '_show', ['default' => true, 'sanitize_callback' => 'wqar_sanitize_bool']);
+		$wp->add_control('wqar_new_' . $k . '_show', ['section' => 'wqar_card_show', 'type' => 'checkbox', 'label' => 'إظهار الشارة على ' . $label]);
+		$wp->add_setting('wqar_new_' . $k . '_days', ['default' => wqar_new_days_default(), 'sanitize_callback' => wqar_card_range(1, 365)]);
+		$wp->add_control('wqar_new_' . $k . '_days', ['section' => 'wqar_card_show', 'type' => 'number', 'label' => 'مدتها على ' . $label . ' (بالأيام)', 'input_attrs' => ['min' => 1, 'max' => 365]]);
+	}
 	$wp->add_setting('wqar_card_excerpt_lines', ['default' => 0, 'sanitize_callback' => wqar_card_range(0, 10)]);
 	$wp->add_control('wqar_card_excerpt_lines', ['section' => 'wqar_card_show', 'type' => 'number', 'label' => 'أقصى عدد أسطر للملخص (0 = كامل)', 'input_attrs' => ['min' => 0, 'max' => 10]]);
 	$wp->add_setting('wqar_card_title_lines', ['default' => 0, 'sanitize_callback' => wqar_card_range(0, 6)]);
@@ -218,7 +246,7 @@ add_action('wp_enqueue_scripts', function () {
 	$css .= '.card{' . $card . '}';
 
 	if (wqar_card_num('pad') > 0) $css .= '.card__body{padding:' . wqar_card_num('pad') . 'px;}';
-	if (wqar_card_text('align') === 'center') $css .= '.card__body{text-align:center;}.card .actions{justify-content:center;}';
+	if (wqar_card_text('align') === 'center') $css .= '.card__body{text-align:center;}.card .actions{justify-content:center;}.card .card__badge--inline{align-self:center;}';
 
 	$ratio = wqar_card_text('cover_ratio');
 	if (!in_array($ratio, ['auto', '16/9', '4/3', '1/1', '3/4', '2/3'], true)) $ratio = 'auto';
