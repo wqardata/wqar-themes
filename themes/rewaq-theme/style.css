@@ -3,7 +3,7 @@ Theme Name: رواق العلم
 Theme URI: https://edu.wqargroup.com
 Author: وقار للمعرفة
 Description: قالب خفيف لمنصة رواق العلم، يعمل فوق LearnPress في المرحلة الانتقالية دون Elementor.
-Version: 3.2
+Version: 3.3
 Update URI: https://themes.wqargroup.com/rewaq-theme
 Text Domain: rewaq
 Requires at least: 6.0
@@ -805,6 +805,7 @@ html.rw-smodal-open{overflow:hidden}
 .rw-pwa__ios svg{width:18px;height:18px;vertical-align:-3px;fill:none;stroke:var(--rw-primary);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .rw-pwa__act{display:grid;gap:8px}
 .rw-pwa__go{border:0;border-radius:14px;padding:13px 18px;font:inherit;font-weight:800;font-size:1rem;cursor:pointer;background:var(--rw-accent,var(--rw-gold));color:var(--rw-on-accent,#3a2a08);box-shadow:0 6px 16px rgba(232,172,64,.4)}
+.rw-pwa__later[hidden]{display:none}.rw-pwa .rw-pwa__had{color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:4px}
 .rw-pwa__go[hidden],.rw-pwa__ios[hidden]{display:none}
 .rw-pwa__later{border:0;background:transparent;font:inherit;color:var(--rw-muted);padding:8px;cursor:pointer}
 .rw-pwa-lock{overflow:hidden}

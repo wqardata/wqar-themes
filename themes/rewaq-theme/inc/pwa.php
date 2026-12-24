@@ -36,6 +36,14 @@ function rw_pwa_color( $key, $fallback ) {
 add_action( 'template_redirect', function () {
 	$w = isset( $_GET['rw_pwa'] ) ? sanitize_key( wp_unslash( $_GET['rw_pwa'] ) ) : '';
 	if ( $w === '' || ! rw_pwa_on() ) { return; }
+	if ( $w === 'hide' ) { /* سفاري يمحو ما تحفظه الصفحة بنفسها بعد 7 أيام، ولا يمحو ما يحفظه الموقع */
+		$d = isset( $_GET['d'] ) ? min( 400, absint( $_GET['d'] ) ) : 0;
+		status_header( 204 );
+		nocache_headers();
+		header( 'X-LiteSpeed-Cache-Control: no-cache' );
+		setcookie( 'rw_pwa_hide', '1', array( 'expires' => $d ? time() + $d * DAY_IN_SECONDS : 1, 'path' => wp_parse_url( home_url( '/' ), PHP_URL_PATH ) ?: '/', 'secure' => is_ssl(), 'samesite' => 'Lax' ) );
+		exit;
+	}
 	header( 'Cache-Control: public, max-age=' . ( $w === 'sw' ? 3600 : 86400 ) ); /* لا يُشغَّل ووردبريس كاملًا من أجلها مع كل زيارة */
 	header( 'X-LiteSpeed-Cache-Control: public,max-age=86400' );
 	if ( $w === 'manifest' ) {
@@ -54,6 +62,7 @@ add_action( 'template_redirect', function () {
 			'background_color' => '#f6fbfd',
 			'theme_color'      => '#064b61',
 			'prefer_related_applications' => false,
+			'related_applications' => array( array( 'platform' => 'webapp', 'url' => rw_pwa_url( 'manifest' ) ) ), /* يتيح سؤال المتصفح: هل التطبيق مثبّت؟ */
 			'icons'            => rw_pwa_icons(),
 		), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES );
 		exit;
@@ -104,6 +113,7 @@ add_action( 'wp_enqueue_scripts', function () {
 		'scope' => (string) wp_parse_url( home_url( '/' ), PHP_URL_PATH ),
 		'delay' => max( 0, (int) get_theme_mod( 'rw_pwa_delay', 4 ) ) * 1000,
 		'days'  => max( 1, (int) get_theme_mod( 'rw_pwa_days', 7 ) ),
+		'daysIos' => max( 1, (int) get_theme_mod( 'rw_pwa_days_ios', 30 ) ),
 	) );
 } );
 
@@ -154,6 +164,7 @@ add_action( 'wp_footer', function () {
     </div>
     <div class="rw-pwa__act">
       <button type="button" class="rw-pwa__go" data-pwa-install>تثبيت التطبيق</button>
+      <button type="button" class="rw-pwa__later rw-pwa__had" data-pwa-had hidden>ثبّته من قبل</button>
       <button type="button" class="rw-pwa__later" data-pwa-close>ليس الآن</button>
     </div>
   </div>
@@ -172,4 +183,5 @@ add_action( 'customize_register', function ( $wp ) {
 	$add( 'rw_pwa_text', 'وصول أسرع إلى مساقاتك ودروسك من شاشتك الرئيسية، وتجربة أنسب بملء الشاشة.', 'sanitize_textarea_field', array( 'type' => 'textarea', 'label' => 'النص' ) );
 	$add( 'rw_pwa_delay', 4, 'absint', array( 'type' => 'number', 'label' => 'تظهر بعد كم ثانية' ) );
 	$add( 'rw_pwa_days', 7, 'absint', array( 'type' => 'number', 'label' => 'عند الضغط على «ليس الآن» تُخفى كم يومًا' ) );
+	$add( 'rw_pwa_days_ios', 30, 'absint', array( 'type' => 'number', 'label' => 'وعلى آيفون وسفاري كم يومًا (لا يخبران الموقع أن التطبيق مثبّت)' ) );
 } );
