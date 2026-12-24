@@ -1,9 +1,9 @@
 {
  "theme": "rewaq-theme",
- "version": "3.0",
- "package": "https://github.com/wqardata/wqar-themes/releases/download/rewaq-theme-v3.0/rewaq-theme-3.0.zip",
- "sha256": "320e2a5e9518db3e82b9f0e909207b2f1f9f3ca6371a202c1c2e3ba5e1cfc9ab",
+ "version": "3.1",
+ "package": "https://github.com/wqardata/wqar-themes/releases/download/rewaq-theme-v3.1/rewaq-theme-3.1.zip",
+ "sha256": "165505470d3aa6cfc20e14da587021b6ac4dcdfdb1d2f7dd9563fb99659ad66d",
  "requires": "6.0",
  "requires_php": "7.4",
- "notes": "تبقى ثلاث نسخ محفوظة بعد تحديث فاشل"
+ "notes": "إصلاح قائمة الحساب في شريط اللوحة: لم تعد تنقطع عند حافة الشاشة"
 }
