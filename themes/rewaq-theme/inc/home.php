@@ -238,11 +238,16 @@ function rw_home_url( $u, $fallback = '' ) {
 	return esc_url_raw( $u );
 }
 
-/** سمات زر الواجهة: الرابط الخارجي (نطاق مختلف) يُفتح في نافذة منبثقة؛ الداخلي كما هو */
+/** مواقع المالك نفسها: wqargroup.com وما تحته */
+function rw_is_sibling_host( $h ) {
+	return (bool) preg_match( '/(^|\.)wqargroup\.com$/i', (string) $h );
+}
+
+/** سمات زر الواجهة: الرابط الخارجي (نطاق مختلف) يُفتح في نافذة منبثقة؛ الداخلي ومواقع المالك في الشاشة نفسها */
 function rw_home_btn_attrs( $url, $standalone = false ) {
 	$h = wp_parse_url( (string) $url, PHP_URL_HOST );
 	$s = wp_parse_url( home_url(), PHP_URL_HOST );
-	if ( $h && $s && strtolower( $h ) !== strtolower( $s ) && preg_match( '#^https?://#i', (string) $url ) ) {
+	if ( $h && $s && ! rw_is_sibling_host( $h ) && strtolower( $h ) !== strtolower( $s ) && preg_match( '#^https?://#i', (string) $url ) ) {
 		return ( $standalone ? ' data-rw-window="1"' : ' data-rw-popup="1"' ) . ' target="_blank" rel="noopener noreferrer"';
 	}
 	return '';

@@ -70,7 +70,9 @@
 			t.className = 'rw-smodal__t'; t.textContent = it.title;
 			k.textContent = it.type;
 			var box = document.createElement('span'); box.className = 'rw-smodal__txt'; box.appendChild(t); box.appendChild(k);
-			a.appendChild(box); li.appendChild(a); list.appendChild(li);
+			a.appendChild(box);
+			if (it.badge) { var nb = document.createElement('span'); nb.className = 'rw-new rw-new--in'; nb.textContent = it.badge; a.appendChild(nb); }
+			li.appendChild(a); list.appendChild(li);
 		});
 		st.textContent = 'عدد النتائج: ' + d.total;
 		all.href = fullUrl(q);

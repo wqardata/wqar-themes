@@ -41,6 +41,7 @@ require_once get_template_directory() . '/inc/image-protect.php'; /* حماية 
 require_once get_template_directory() . '/inc/tax-hero.php';
 require_once get_template_directory() . '/inc/social-preview.php'; /* معاينة المشاركة الكبيرة (Open Graph / Twitter Card) */
 require_once get_template_directory() . '/inc/card-button.php'; /* زر العرض في بطاقات المساقات والمجموعات والحقائب */
+require_once get_template_directory() . '/inc/new-badge.php'; /* شارة «جديد» على الحديث وتكبير الغلاف */
 require_once get_template_directory() . '/inc/course-colors.php';
 require_once get_template_directory() . '/inc/course-design.php';
 require_once get_template_directory() . '/inc/header-footer.php';

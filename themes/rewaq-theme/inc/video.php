@@ -150,10 +150,12 @@ function rw_video_cover_url( $id ) {
 	return $d !== '' ? 'https://drive.google.com/thumbnail?id=' . rawurlencode( $d ) . '&sz=w1000' : $u;
 }
 function rw_video_auto_cover( $id ) {
-	$d = rw_locked( $id ) ? '' : rw_drive_id( (string) get_post_meta( $id, '_rw_media_url', true ) ); /* رابط الصورة يكشف رقم الملف */
+	$url = rw_locked( $id ) ? '' : trim( (string) get_post_meta( $id, '_rw_media_url', true ) ); /* رابط الصورة يكشف رقم الملف */
+	if ( preg_match( '~^https?://(?:www\.|m\.)?(?:youtube(?:-nocookie)?\.com/(?:watch\?(?:[^#]*&)?v=|embed/|shorts/|live/)|youtu\.be/)([\w-]{11})(?![\w-])~i', $url, $m ) ) { return 'https://i.ytimg.com/vi/' . $m[1] . '/hqdefault.jpg'; }
+	$d = rw_drive_id( $url );
 	return $d !== '' ? 'https://drive.google.com/thumbnail?id=' . rawurlencode( $d ) . '&sz=w1000' : '';
 }
-/* الترتيب: رابط الغلاف، ثم الصورة البارزة، ثم صورة ملف Drive نفسه */
+/* الترتيب: رابط الغلاف، ثم الصورة البارزة، ثم صورة ملف Drive أو يوتيوب نفسه */
 function rw_video_thumb( $id ) {
 	$u = rw_video_cover_url( $id );
 	if ( $u !== '' ) return $u;

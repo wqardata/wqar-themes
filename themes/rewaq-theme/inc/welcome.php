@@ -212,7 +212,7 @@ function rw_welcome_courses_ul( $posts ) {
 		if ( $pr['total'] > 0 && $pr['done'] > 0 && $pr['done'] < $pr['total'] ) { $st = '<em>' . (int) round( $pr['done'] * 100 / $pr['total'] ) . '٪</em>'; }
 		$h .= '<li><a href="' . esc_url( get_permalink( $p ) ) . '">'
 			. ( $th ? '<img src="' . esc_url( $th ) . '" alt="" loading="lazy" width="48" height="48">' : '<span class="rw-wz__ph" aria-hidden="true"></span>' )
-			. '<b>' . esc_html( get_the_title( $p ) ) . '</b>' . $st . '</a></li>';
+			. '<b>' . esc_html( get_the_title( $p ) ) . '</b>' . rw_new_badge( $p, true ) . $st . '</a></li>';
 	}
 	return $h . '</ul>';
 }

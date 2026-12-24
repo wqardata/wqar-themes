@@ -75,6 +75,7 @@ function rw_live_search() {
 			'url'   => get_permalink( $p ),
 			'type'  => isset( $types[ $p->post_type ] ) ? $types[ $p->post_type ] : '',
 			'thumb' => (string) get_the_post_thumbnail_url( $p, 'thumbnail' ),
+			'badge' => rw_new_text( $p ),
 		);
 	}
 	wp_send_json( array( 'items' => $items, 'total' => (int) $wq->found_posts ) );

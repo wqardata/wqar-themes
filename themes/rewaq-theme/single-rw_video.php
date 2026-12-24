@@ -81,6 +81,7 @@ while ( have_posts() ) : the_post();
 						<span class="rw-item__thumb">
 							<?php if ( $rw_sth !== '' ) : ?><img src="<?php echo esc_url( $rw_sth ); ?>" alt="" loading="lazy" referrerpolicy="no-referrer"><?php endif; ?>
 							<?php if ( $rw_sd !== '' ) : ?><span class="rw-vcard__dur"><?php echo esc_html( $rw_sd ); ?></span><?php endif; ?>
+							<?php echo rw_new_badge(); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 						</span>
 						<span class="rw-item__body">
 							<span class="rw-item__title"><?php the_title(); ?></span>

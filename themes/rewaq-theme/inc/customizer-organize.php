@@ -151,7 +151,8 @@ add_action( 'customize_register', function ( $wp ) {
 	if ( $has( 'rw_o_cd_card' ) ) {
 		$mv( 'rwcd_', array( 'show_card_note', 'note_card' ), 'rw_o_cd_card' );
 	}
-	$sec( 'rw_bagfeat', 'rw_p_lists', 4, 'صفحة الحقائب: القسم العلوي المميّز' );
+	$sec( 'rw_newbadge', 'rw_p_lists', 4 );
+	$sec( 'rw_bagfeat', 'rw_p_lists', 5, 'صفحة الحقائب: القسم العلوي المميّز' );
 
 	/* ======================================================================
 	 * ٦) صفحة المساق: كل جزء يتبعه قسم ألوانه مباشرة

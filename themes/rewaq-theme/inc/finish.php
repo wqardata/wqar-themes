@@ -75,7 +75,7 @@ add_action( 'wp_footer', function () {
         <?php foreach ( $list as $p ) : $th = get_the_post_thumbnail_url( $p, 'thumbnail' ); ?>
         <li><a href="<?php echo esc_url( get_permalink( $p ) ); ?>">
           <?php echo $th ? '<img src="' . esc_url( $th ) . '" alt="" loading="lazy" width="52" height="52">' : '<span class="rw-fin__ph" aria-hidden="true"></span>'; // phpcs:ignore WordPress.Security.EscapeOutput ?>
-          <b><?php echo esc_html( get_the_title( $p ) ); ?></b></a></li>
+          <b><?php echo esc_html( get_the_title( $p ) ); ?></b><?php echo rw_new_badge( $p, true ); // phpcs:ignore WordPress.Security.EscapeOutput ?></a></li>
         <?php endforeach; ?>
       </ul>
       <?php else : ?><p class="rw-fin__none"><?php echo esc_html( $o['fin_none'] ); ?></p><?php endif; ?>

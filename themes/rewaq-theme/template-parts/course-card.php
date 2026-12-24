@@ -13,6 +13,7 @@ $rw_cb = array_unique( $rw_cb );
   <a href="<?php the_permalink(); ?>" tabindex="-1" aria-hidden="true">
     <?php if ( has_post_thumbnail() ) { the_post_thumbnail( rw_card_image_size(), array( 'class' => 'rw-card__img', 'loading' => 'lazy' ) ); } else { echo '<div class="rw-card__img"></div>'; } ?>
     <?php echo rw_course_card_badge( $cid ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
+    <?php echo rw_new_badge(); // phpcs:ignore WordPress.Security.EscapeOutput ?>
     <?php if ( ! empty( $n['lessons'] ) ) : ?><span class="rw-cap rw-cap--n" title="<?php echo esc_attr( $n['lessons'] . ' درس' ); ?>"><svg class="rw-cap__ico" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5z"/></svg><span class="rw-cap__num"><?php echo esc_html( number_format_i18n( (int) $n['lessons'] ) ); ?></span></span><?php endif; ?>
   </a>
   <div class="rw-card__body">
