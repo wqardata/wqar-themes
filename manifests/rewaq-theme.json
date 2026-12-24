@@ -1,9 +1,9 @@
 {
  "theme": "rewaq-theme",
- "version": "3.1",
- "package": "https://github.com/wqardata/wqar-themes/releases/download/rewaq-theme-v3.1/rewaq-theme-3.1.zip",
- "sha256": "165505470d3aa6cfc20e14da587021b6ac4dcdfdb1d2f7dd9563fb99659ad66d",
+ "version": "3.2",
+ "package": "https://github.com/wqardata/wqar-themes/releases/download/rewaq-theme-v3.2/rewaq-theme-3.2.zip",
+ "sha256": "10d4b5c9968a95bce96a1f021ab51fb1650ba634039c1d9785ad20123f895a04",
  "requires": "6.0",
  "requires_php": "7.4",
- "notes": "إصلاح قائمة الحساب في شريط اللوحة: لم تعد تنقطع عند حافة الشاشة"
+ "notes": "شارة «جديد» الحمراء على المساقات والكتب والدقائق الحديثة مع ضبطها من اللوحة، وغلاف تلقائي لفيديوهات يوتيوب، وسحب أنعم على الجوال، وتكبير ناعم للأغلفة"
 }
