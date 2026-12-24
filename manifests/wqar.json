@@ -1,9 +1,9 @@
 {
  "theme": "wqar",
- "version": "3.0",
- "package": "https://github.com/wqardata/wqar-themes/releases/download/wqar-v3.0/wqar-3.0.zip",
- "sha256": "d8d9694fe721f9c2204f4f0e7b0a2f64ece47a49ca44cf52f6baa8daaa75c62d",
+ "version": "3.1",
+ "package": "https://github.com/wqardata/wqar-themes/releases/download/wqar-v3.1/wqar-3.1.zip",
+ "sha256": "5f0e761d76bce3b48f78f5c077983d690494000b0ffe456de24855ecec98edb4",
  "requires": "6.0",
  "requires_php": "7.4",
- "notes": "تبقى ثلاث نسخ محفوظة بعد تحديث فاشل"
+ "notes": "رئيسية جديدة فيها المنصات، وقسما التطبيقات وألعاب الصغار ولكل منهما صفحة، وهيدر وقائمة جديدان، وشريط تثبيت التطبيق، والروابط تفتح في الشاشة نفسها، وعدد المشاهدات على بطاقات المرئيات"
 }
