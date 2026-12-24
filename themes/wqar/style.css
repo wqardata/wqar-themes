@@ -724,6 +724,3 @@ html.smodal-open { overflow: hidden; }
 .vcard__thumb .vcard__dur, .yt-item__thumb .vcard__dur { inset-inline: .45rem auto; }
 .yt-item__thumb .vcard__dur { inset-inline-start: 4px; bottom: 4px; font-size: .72rem; }
 .rmini .vpill { top: 4px; bottom: auto; }
-/* المدة بلون كبسولة المشاهدات وشكلها */
-.vcard__thumb .vcard__dur, .yt-item__thumb .vcard__dur, .rmini__dur { padding: .16rem .6rem; border-radius: 99px; background: var(--ink); line-height: 1.4; font-weight: 700; box-shadow: 0 1px 4px rgba(0, 0, 0, .3); }
-.yt-item__thumb .vcard__dur, .rmini__dur { padding: .05rem .45rem; }

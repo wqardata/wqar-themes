@@ -33,8 +33,8 @@
 .nh-app { display: grid; grid-template: auto auto 1fr / 60px minmax(0, 1fr); gap: 0 14px; align-items: center; height: 580px; padding: 20px 18px 0; border-radius: 24px; overflow: hidden; background: var(--c); color: #fff; text-decoration: none; }
 .nh-app__i { width: 60px; height: 60px; border-radius: 16px; overflow: hidden; background: #fff; display: grid; place-items: center; }
 .nh-app__i img { width: 100%; height: 100%; object-fit: cover; }
-.is-logo .nh-app__i { background: rgba(255, 255, 255, .16); }
-.is-logo .nh-app__i img { width: 68%; height: 68%; object-fit: contain; }
+/* أيقونات المنصات كما تظهر عند التثبيت: شفافة، فوق بياض */
+.is-logo .nh-app__i img { width: 86%; height: 86%; object-fit: contain; }
 .nh-app__t { min-height: 5.1rem; display: flex; flex-direction: column; justify-content: center; }
 .nh-app__t b { font: 700 1.18rem/1.5 var(--font-head); }
 .nh-app__t small { font-size: .92rem; line-height: 1.5; opacity: .92; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
@@ -45,7 +45,7 @@
 .nh-app:hover .nh-app__p > img { transform: translateY(-34px); }
 .nh-splash { display: flex; flex-direction: column; align-items: center; gap: 18px; height: 100%; padding-top: 34%; border-radius: 28px 28px 0 0; background: linear-gradient(#fff, #e8eeee); color: #10201f; text-align: center; }
 .nh-splash img { width: 96px; height: 96px; border-radius: 24px; object-fit: cover; box-shadow: 0 12px 30px -8px rgba(0, 30, 36, .35); }
-.is-logo .nh-splash img { background: var(--c); object-fit: contain; padding: 14px; }
+.is-logo .nh-splash img { background: #fff; object-fit: contain; padding: 14px; }
 .nh-splash b { font: 700 1.4rem/1.4 var(--font-head); padding-inline: 10px; }
 
 /* الألعاب: سطر واحد دائمًا */

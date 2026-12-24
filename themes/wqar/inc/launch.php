@@ -19,9 +19,9 @@ function wqar_launch_seed($kind) {
 	if ($kind === 'apps') {
 		foreach ([
 			['nazm', 'نظم', 'https://nazm.wqargroup.com/', 'مهامك ومواعيدك ومصروفاتك', '#0f6e63', 'nazm', ''],
-			['kids', '', 'https://kids.wqargroup.com/', 'ترفيه آمن للأطفال', '#0b6f9c', 'p-kids', 'kids'],
-			['edu', '', 'https://edu.wqargroup.com/', 'لتيسير العلوم الشرعية', '#14506a', 'p-edu', 'edu'],
-			['radio', '', 'https://radio.wqargroup.com/', 'صوتيات نقية في كل وقت', '#1d2b31', 'p-radio', 'anasheed'],
+			['kids', '', 'https://kids.wqargroup.com/', 'ترفيه آمن للأطفال', '#0b6f9c', 'i-kids', 'kids'],
+			['edu', '', 'https://edu.wqargroup.com/', 'لتيسير العلوم الشرعية', '#14506a', 'i-edu', 'edu'],
+			['radio', '', 'https://radio.wqargroup.com/', 'صوتيات نقية في كل وقت', '#1d2b31', 'i-radio', 'anasheed'],
 		] as $a) {
 			$out[] = ['id' => $a[0], 'name' => $a[1], 'url' => $a[2], 'desc' => $a[3], 'color' => $a[4], 'icon' => 'seed:' . $a[5], 'shot' => 'seed:s-' . $a[0], 'pf' => $a[6]];
 		}
@@ -58,7 +58,7 @@ function wqar_launch_name($it) {
 }
 
 function wqar_launch_src($v, $size = 'medium_large') {
-	if (is_string($v) && preg_match('/^seed:([a-z0-9-]+)$/', $v, $m)) return get_template_directory_uri() . '/assets/launch/' . $m[1] . '.webp';
+	if (is_string($v) && preg_match('/^seed:([a-z0-9-]+)$/', $v, $m)) return get_template_directory_uri() . '/assets/launch/' . preg_replace('/^p-/', 'i-', $m[1]) . '.webp'; /* p- أسماء محفوظة قبل 3.2 */
 	return (int) $v > 0 ? (string) wp_get_attachment_image_url((int) $v, $size) : '';
 }
 
