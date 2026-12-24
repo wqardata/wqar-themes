@@ -2,6 +2,7 @@
 (function () {
   "use strict";
   var W = window.WK || {};
+  W.postId = Number(W.postId) || 0; // ووردبريس يرسله نصًا، و"0" النصية تُعدّ فيديو
   var C = window.WKCore || null;
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
@@ -157,7 +158,12 @@
   });
 
   /* ───────── السجل والمشاهدات ───────── */
-  function history() { return store.get("wk-history", []); }
+  /** السجل بأرقام صحيحة وبلا تكرار: ما حُفظ قبل 4.8 فيه "0" من الصفحات التي ليست فيديو وأرقام نصية. */
+  function history() {
+    var seen = {}, list = store.get("wk-history", []);
+    return (Array.isArray(list) ? list : []).map(function (h) { return { id: Number(h && h.id) || 0, at: h && h.at }; })
+      .filter(function (h) { return h.id > 0 && !seen[h.id] && (seen[h.id] = true); });
+  }
   function addHistory(id) {
     var list = history().filter(function (h) { return h.id !== id; });
     list.unshift({ id: id, at: Date.now() });
