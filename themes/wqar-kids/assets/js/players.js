@@ -603,33 +603,44 @@
   var name = (window.WK || {}).siteName || document.title;
   var fill = function (t) { return String(t || "").replace(/\{name\}/g, name); };
   var esc = function (s) { var d = document.createElement("div"); d.textContent = s; return d.innerHTML.replace(/"/g, "&quot;").replace(/'/g, "&#39;"); };
-  function snoozed() {
-    if (cfg.snoozeDays <= 0) return false;
-    try { var t = Number(localStorage.getItem(KEY)); return isFinite(t) && t > 0 && Date.now() - t < cfg.snoozeDays * 864e5; } catch (e) { return false; }
+  // المحفوظ وقت انتهاء الإخفاء (وكان قبل 4.9 وقت الإغلاق، فيُقرأ كأنه انتهى). ويُحفظ في الموقع أيضًا لأن سفاري يمحو ما تحفظه الصفحة بعد 7 أيام.
+  var DAY = 864e5, EVER = 3650, how = false;
+  var links = document.querySelectorAll("[data-wk-install]");
+  function until() { try { return Number(localStorage.getItem(KEY)) || 0; } catch (e) { return 0; } }
+  function keep(days) {
+    try { localStorage.setItem(KEY, String(Date.now() + days * DAY)); } catch (e) {}
+    if (window.fetch) fetch(swScope + "?wk_pwa=hide&d=" + Math.min(days, 400), { cache: "no-store", keepalive: true }).catch(function () {});
   }
+  function atLeast(days) { if (until() < Date.now() + days * DAY) keep(days); }
+  function snoozed() { return Date.now() < until() || ("; " + document.cookie).indexOf("; wk_pwa_hide=1") > -1; }
+  function link(on) { on = on && cfg.enabled && (mobile ? cfg.mobile : cfg.desktop); links.forEach(function (b) { b.hidden = !on; }); }
   function eligible() {
     return cfg.enabled && (mobile ? cfg.mobile : cfg.desktop) && (evt || manual) && !standalone && !closed && (!cfg.homeOnly || cfg.isHome);
   }
-  function dismiss() { closed = true; try { localStorage.setItem(KEY, String(Date.now())); } catch (e) {} hide(); }
+  function dismiss() { closed = true; var d = Number(manual && !evt ? cfg.snoozeIos : cfg.snoozeDays); if (d > 0) atLeast(d); hide(); }
+  // «ثبّته من قبل»: لا تعود. ومن رأى الخطوات فقد ثبّت غالبًا: لا تعود وحدها قبل 90 يومًا.
+  function had() { closed = true; keep(EVER); hide(); }
+  function steps() { how = true; atLeast(90); hide(); show(true); }
   function hide() { if (shown) { shown.remove(); shown = null; } }
   function install() {
     if (!evt) return;
     closed = true; hide();
     evt.prompt();
-    evt.userChoice.catch(function () { return { outcome: "dismissed" }; }).then(function (r) { evt = null; if (r.outcome === "dismissed") { try { localStorage.setItem(KEY, String(Date.now())); } catch (e) {} } });
+    evt.userChoice.catch(function () { return { outcome: "dismissed" }; }).then(function (r) { evt = null; if (r.outcome === "dismissed" && Number(cfg.snoozeDays) > 0) atLeast(Number(cfg.snoozeDays)); });
   }
-  function show() {
-    if (shown || !eligible()) return;
+  function show(force) {
+    if (shown || (force !== true && !eligible())) return;
     shown = document.createElement("div");
     shown.className = "install install--m-" + cfg.posMobile + " install--d-" + cfg.posDesktop;
     shown.setAttribute("role", "dialog");
     shown.setAttribute("aria-label", "تثبيت التطبيق");
     shown.innerHTML = '<div class="install-head"><img src="' + esc(cfg.icon) + '" alt=""><div><strong>' + esc(fill(cfg.title)) + "</strong><small>" + esc(fill(cfg.subtitle)) + '</small></div><button type="button" class="install-x" aria-label="إغلاق">✕</button></div>' +
-      (evt ? '<button type="button" class="btn">' + esc(fill(cfg.button)) + "</button>"
+      (evt || !how ? '<button type="button" class="btn">' + esc(fill(cfg.button)) + "</button>" + (evt ? "" : '<button type="button" class="install-had">ثبّته من قبل</button>')
         // على آيفون قد يكون المتصفح كروم أو غيره (كلها تضيف للشاشة الرئيسية من زر المشاركة)، فلا نذكر سفاري إلا إن كان هو.
         : '<p class="install-steps">' + (safariDesktop ? "من قائمة <b>ملف</b> في سفاري اختر <b>«إضافة إلى Dock»</b>." : "اضغط زر المشاركة <b>⎋</b>" + (isSafari ? " في أسفل سفاري" : " في المتصفح") + "، ثم اختر <b>«إضافة إلى الشاشة الرئيسية»</b>.") + "</p>");
     shown.querySelector(".install-x").addEventListener("click", dismiss);
-    var b = shown.querySelector(".btn"); if (b) b.addEventListener("click", install);
+    var b = shown.querySelector(".btn"); if (b) b.addEventListener("click", function () { if (evt) install(); else steps(); });
+    var h = shown.querySelector(".install-had"); if (h) h.addEventListener("click", had);
     document.body.appendChild(shown);
   }
   function schedule() {
@@ -637,9 +648,18 @@
     if (!eligible() || snoozed()) return;
     timer = setTimeout(show, Math.max(cfg.delaySec, manual && !evt ? 1.5 : 0) * 1000);
   }
-  function onBip(e) { e.preventDefault && e.preventDefault(); evt = e; hide(); schedule(); }
+  // الحدث لا يصل إن كان التطبيق مثبّتًا، فوصوله بعد التثبيت يعني أنه حُذف.
+  function onBip(e) { e.preventDefault && e.preventDefault(); evt = e; link(true); if (until() > Date.now() + 1000 * DAY) keep(0); hide(); schedule(); }
+  function gone() { evt = null; closed = true; window.__bip = null; hide(); link(false); keep(EVER); }
+  if (standalone) { if (until() < Date.now() + 1000 * DAY) keep(EVER); return; } // فُتح من أيقونته: يُحفظ ليُعرف في المتصفح أيضًا (أندرويد)
+  if (manual) link(true);
+  links.forEach(function (b) { b.addEventListener("click", function () {
+    var x = document.querySelector('[data-wk-acct][aria-expanded="true"]'); if (x) x.click();
+    if (evt) install(); else if (manual) steps();
+  }); });
+  if (navigator.getInstalledRelatedApps) navigator.getInstalledRelatedApps().then(function (a) { if (a.length) gone(); }, function () {});
   window.addEventListener("beforeinstallprompt", onBip);
   window.addEventListener("bip-ready", function () { if (window.__bip) onBip(window.__bip); });
-  window.addEventListener("appinstalled", function () { evt = null; closed = true; window.__bip = null; hide(); });
+  window.addEventListener("appinstalled", gone);
   if (window.__bip) onBip(window.__bip); else schedule();
 })();

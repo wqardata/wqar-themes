@@ -13,7 +13,7 @@ function wk_defaults(): array {
     }
     $json['install'] = [
         'enabled' => true, 'mobile' => true, 'desktop' => true, 'posMobile' => 'bottom', 'posDesktop' => 'bottom-end',
-        'delaySec' => 0, 'snoozeDays' => 3, 'homeOnly' => false,
+        'delaySec' => 0, 'snoozeDays' => 3, 'snoozeIos' => 30, 'homeOnly' => false,
         'title' => 'ثبّت تطبيق {name}', 'subtitle' => 'وصول أسرع، وتفتح في نافذة مستقلة كأي برنامج', 'button' => 'تثبيت التطبيق', 'appIconBg' => '',
     ];
     $json['watchPage'] = [
@@ -179,6 +179,7 @@ function wk_clean_settings($raw): array {
     if (!in_array($in['posDesktop'], ['bottom-end', 'bottom-start', 'bottom-center', 'top-end', 'top-start', 'top-center', 'center'], true)) $in['posDesktop'] = 'bottom-end';
     $in['delaySec'] = max(0, min(120, (int) $in['delaySec']));
     $in['snoozeDays'] = max(0, min(365, (int) $in['snoozeDays']));
+    $in['snoozeIos'] = max(0, min(365, (int) $in['snoozeIos']));
     $in['appIconBg'] = preg_match('/^#[0-9a-fA-F]{6}$/', (string) $in['appIconBg']) ? $in['appIconBg'] : '';
     unset($in);
     $wp = &$out['watchPage'];

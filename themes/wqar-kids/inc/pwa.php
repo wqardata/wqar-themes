@@ -187,6 +187,14 @@ add_action('template_redirect', function () {
         echo "self.addEventListener('install', () => self.skipWaiting());\nself.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));\nself.addEventListener('fetch', () => {});\n";
         exit;
     }
+    if ($what === 'hide') { // سفاري يمحو ما تحفظه الصفحة بنفسها بعد 7 أيام، ولا يمحو ما يحفظه الموقع
+        $d = isset($_GET['d']) ? min(400, absint($_GET['d'])) : 0;
+        status_header(204);
+        nocache_headers();
+        header('X-LiteSpeed-Cache-Control: no-cache');
+        setcookie('wk_pwa_hide', '1', ['expires' => $d ? time() + $d * DAY_IN_SECONDS : 1, 'path' => wk_app_base(), 'secure' => is_ssl(), 'samesite' => 'Lax']);
+        exit;
+    }
     $in = wk_setting('install', 'appIconBg', '') ?: '#0f1a24';
     header('Content-Type: application/manifest+json; charset=utf-8');
     header('Cache-Control: public, max-age=300');
@@ -194,6 +202,8 @@ add_action('template_redirect', function () {
         'name' => wk_app_name(), 'short_name' => wk_app_short_name(), 'description' => wk_setting('site', 'description', get_bloginfo('description')),
         'lang' => 'ar', 'dir' => 'rtl', 'id' => wk_app_base(), 'start_url' => wk_app_base(), 'scope' => wk_app_base(), 'display' => 'standalone',
         'background_color' => $in, 'theme_color' => $in, 'icons' => wk_manifest_icons(),
+        // يتيح سؤال المتصفح: هل التطبيق مثبّت؟
+        'prefer_related_applications' => false, 'related_applications' => [['platform' => 'webapp', 'url' => home_url('/manifest.webmanifest')]],
     ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     exit;
 }, 1);

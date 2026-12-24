@@ -327,6 +327,7 @@ function wk_page_install(array $s): void {
     wkl_select("{$n}[posDesktop]", $v['posDesktop'], 'مكانها على الكمبيوتر', ['bottom-end' => 'أسفل اليسار', 'bottom-start' => 'أسفل اليمين', 'bottom-center' => 'أسفل الوسط', 'top-end' => 'أعلى اليسار', 'top-start' => 'أعلى اليمين', 'top-center' => 'أعلى الوسط', 'center' => 'منتصف الشاشة']);
     wkl_text("{$n}[delaySec]", $v['delaySec'], 'تظهر بعد (ثوانٍ)', 'number', '', ['min' => 0, 'max' => 120]);
     wkl_text("{$n}[snoozeDays]", $v['snoozeDays'], 'بعد إغلاقها لا تعود قبل (أيام)', 'number', '0 = تعود في كل زيارة', ['min' => 0, 'max' => 365]);
+    wkl_text("{$n}[snoozeIos]", $v['snoozeIos'], 'وعلى آيفون وسفاري (أيام)', 'number', 'لا يخبران الموقع أن التطبيق مثبّت، فالمدة أطول', ['min' => 0, 'max' => 365]);
     wkl_card_end();
     wkl_card('text', 'النصوص واللون', '{name} = اسم الموقع. أيقونة التطبيق هي «أيقونة الموقع» في «الهوية والمشاركة».');
     wkl_text("{$n}[title]", $v['title'], 'العنوان');

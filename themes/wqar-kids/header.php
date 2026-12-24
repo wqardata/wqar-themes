@@ -62,6 +62,7 @@ $wk_more = wk_more_items();
             <a href="<?php echo esc_url(wp_logout_url(home_url('/'))); ?>" class="acct-btn">تسجيل الخروج</a>
         </div>
         <?php endif; ?>
+        <button type="button" class="acct-btn" data-wk-install hidden>ثبّت التطبيق</button>
         <div class="acct-mode" role="radiogroup" aria-label="لون العرض">
             <span>لون العرض</span>
             <div class="seg">

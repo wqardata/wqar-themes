@@ -451,6 +451,8 @@ html, body { overflow-x: clip; }
 .acct-actions { display: grid; gap: 10px; }
 .acct-menu > .acct-actions:first-child { padding-inline-end: 44px; }
 .acct-btn { display: flex; align-items: center; justify-content: center; height: 46px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-weight: 600; }
+.acct-btn[hidden] { display: none; }
+.install-had { display: block; margin: 8px auto 0; padding: 6px 12px; border: 0; background: none; color: inherit; font: inherit; font-size: .9rem; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 .acct-btn:hover { border-color: var(--accent); }
 .acct-btn--primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 .acct-more hr { border: 0; border-top: 1px solid var(--line); margin: 14px 0 8px; }
