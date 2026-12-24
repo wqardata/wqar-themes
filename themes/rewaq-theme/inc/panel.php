@@ -663,6 +663,7 @@ html{margin-top:32px!important}
 .rwp-bar__home{font-weight:700}
 .rwp-bar__home .dashicons{color:var(--rwp-gold)}
 .rwp-bar__gap{flex:1}
+.rwp-bar__gap~.rwp-bar__dd ul{inset-inline:auto 0}
 .rwp-upd__n{min-width:18px;padding:2px 5px;border-radius:9px;background:var(--rwp-gold);color:#1b1b1b;font-size:11px;line-height:14px;text-align:center}
 .rwp-bar__dd{position:relative}
 .rwp-bar__dd ul{display:none;position:absolute;top:32px;inset-inline-start:0;min-width:180px;margin:0;padding:6px 0;list-style:none;background:var(--rwp-acc2);box-shadow:0 8px 20px rgba(0,0,0,.25);border-radius:0 0 8px 8px}
