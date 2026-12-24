@@ -1,9 +1,9 @@
 {
  "theme": "wqar-kids",
- "version": "4.7",
- "package": "https://github.com/wqardata/wqar-themes/releases/download/wqar-kids-v4.7/wqar-kids-4.7.zip",
- "sha256": "828d3283a6c76288ba29e146e0650e57ce8516d55c16af519211b32885f0691e",
+ "version": "4.8",
+ "package": "https://github.com/wqardata/wqar-themes/releases/download/wqar-kids-v4.8/wqar-kids-4.8.zip",
+ "sha256": "d6877eb623f6027cc9d27fd557fdf30354e61499d6d740800f9c7fc2b2b7b084",
  "requires": "6.0",
  "requires_php": "7.4",
- "notes": "صورة الاختصار شفافة وبمقاسها الصحيح بلا تشوّه، واسم الاختصار هو اسم الموقع"
+ "notes": "شارة «جديد» الحمراء على الفيديوهات والحلقات الحديثة مع ضبطها من اللوحة، والأرقام كلها إنجليزية، وإصلاح سجل المشاهدة"
 }
