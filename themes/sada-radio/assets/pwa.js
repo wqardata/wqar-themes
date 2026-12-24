@@ -3,6 +3,8 @@
 	function boot() {
 	var box = document.getElementById('sada-pwa');
 	if (!box) return;
+	/* معروض داخل تطبيق وقار: لا عرض تثبيت، ولا يُحفظ أنه مثبّت */
+	if (window.self !== window.top) return;
 	/* الإعدادات تُقرأ من عنصر النافذة نفسه (لا تتأثر بتأخير/دمج السكربتات في إضافات الكاش)، مع الرجوع إلى SADAPWA إن وُجد */
 	var cfg = window.SADAPWA || {};
 	function num(v, d) { v = parseInt(v, 10); return isNaN(v) ? d : v; }
