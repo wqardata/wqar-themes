@@ -1,9 +1,9 @@
 {
  "theme": "rewaq-theme",
- "version": "3.5",
- "package": "https://github.com/wqardata/wqar-themes/releases/download/rewaq-theme-v3.5/rewaq-theme-3.5.zip",
- "sha256": "df506640f38babe1a7c3739d23d3925f5f54d634b408b047a555ab89a2cd1eec",
+ "version": "3.6",
+ "package": "https://github.com/wqardata/wqar-themes/releases/download/rewaq-theme-v3.6/rewaq-theme-3.6.zip",
+ "sha256": "da4a97c3559e50653e5da408852b3035bf6dcaf8d08aff60aff0d71d7ad10795",
  "requires": "6.0",
  "requires_php": "7.4",
- "notes": "دروس أخف، ومؤقت الاختبار يتوقف عند مغادرته، وتجهيز رواق للعمل داخل تطبيق وقار"
+ "notes": "داخل التطبيق: السحب لأسفل من أعلى الصفحة يحدّثها"
 }
