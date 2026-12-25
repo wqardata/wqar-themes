@@ -509,6 +509,7 @@ add_action('wp_head', 'sada_default_favicon');
 
 /* تثبيت الموقع كتطبيق: manifest ونافذة التثبيت */
 require_once get_template_directory() . '/inc/pwa.php';
+require_once get_template_directory() . '/inc/app-bridge.php'; /* الإذاعة داخل تطبيق وقار */
 
 /* تحكم كامل في ألوان وأحجام وأقسام الصفحة الرئيسية */
 require_once get_template_directory() . '/inc/design.php';

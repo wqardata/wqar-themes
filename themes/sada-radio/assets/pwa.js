@@ -35,7 +35,7 @@
 		return;
 	}
 
-	if ('serviceWorker' in navigator && SW) { navigator.serviceWorker.register(SW, { scope: SCOPE }).catch(function (err) { if (TEST && window.console) console.warn('SW register failed', err); }); }
+	if ('serviceWorker' in navigator && SW) { navigator.serviceWorker.getRegistration(SCOPE).then(function (r) { if (!r) return navigator.serviceWorker.register(SW, { scope: SCOPE }); }).catch(function (err) { if (TEST && window.console) console.warn('SW register failed', err); }); }
 
 	function hidden() { return Date.now() < until() || ('; ' + document.cookie).indexOf('; sada_pwa_hide=1') > -1; }
 	var bk = window.wqBack ? wqBack.handle(function () { close(true); }) : { open: function () {}, release: function () {} };

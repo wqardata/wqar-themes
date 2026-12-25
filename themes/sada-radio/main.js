@@ -434,14 +434,14 @@
   }
 
   /* إن رفض المتصفح رابطًا ننتقل للذي بعده، ثم (والصفحة ظاهرة) مشغّل درايف نفسه */
-  var srcQueue = [], srcIdx = 0, lastFailed = '';
+  var srcQueue = [], srcIdx = 0, lastFailed = '', hiddenFails = 0;
   function fail(src) {
     if (current < 0 || embedded) return;
     /* الفشل الواحد يصل مرتين (حدث error ورفض play)؛ نحسبه مرة واحدة، ونتجاهل فشلًا قديمًا لرابط تركناه */
     src = src || audio.src;
     if (src !== audio.src || src === lastFailed) return;
     lastFailed = src;
-    if (!reportedFail) { reportedFail = true; report('fail'); }   /* يُبلَّغ حتى لو أنقذه رابط بديل: علامة مبكرة على «حد التنزيل» */
+    if (!reportedFail && navigator.onLine !== false) { reportedFail = true; report('fail'); }   /* يُبلَّغ حتى لو أنقذه رابط بديل: علامة مبكرة على «حد التنزيل» */
     if (srcIdx + 1 < srcQueue.length) {
       if (audio.currentTime > 3) pendingSeek = audio.currentTime;   /* انقطع في المنتصف: نكمل من الموضع نفسه لا من البداية */
       audio.src = srcQueue[++srcIdx];
@@ -454,7 +454,8 @@
     setPlaying(false);
     var id = tracks[current].getAttribute('data-drive') || tracks[current].getAttribute('data-drive2');
     /* الشاشة مقفلة أو الصفحة في الخلفية: مشغّل درايف المضمّن لا يعمل هناك، فننتقل للتالي بدل أن يتوقف التتابع */
-    if (document.hidden) {
+    /* ثلاث محاولات متتابعة على الأكثر، ولا شيء عند انقطاع الاتصال: كان يمرّ على القائمة كلها دفعة واحدة */
+    if (document.hidden && navigator.onLine !== false && ++hiddenFails <= 3) {
       var n = step(1);
       if (n > -1) { load(n, true); return; }
     }
@@ -510,7 +511,7 @@
   audio.addEventListener('durationchange', tick);
   audio.addEventListener('timeupdate', tick);
   audio.addEventListener('play', function () { setPlaying(true); sessionState('playing'); });
-  audio.addEventListener('playing', function () { loading(false); sessionPos(); remember(); if (!reportedPlay) { reportedPlay = true; report('play'); } });   /* «آخر ما سُمع» يُحفظ حين يبدأ الصوت فعلًا، لا عند طلب رابط قد يفشل */
+  audio.addEventListener('playing', function () { hiddenFails = 0; loading(false); sessionPos(); remember(); if (!reportedPlay) { reportedPlay = true; report('play'); } });   /* «آخر ما سُمع» يُحفظ حين يبدأ الصوت فعلًا، لا عند طلب رابط قد يفشل */
   audio.addEventListener('ratechange', sessionPos);
   audio.addEventListener('seeked', sessionPos);
   audio.addEventListener('waiting', function () { if (!audio.paused) loading(true); });
@@ -747,7 +748,7 @@
       if (audio.paused) load(want > -1 ? want : order[0], false);   // لا شيء يعمل: جهّز السورة المستعادة أو أول سورة دون تشغيل
       else updateNav();
     };
-    var restoreId = '';
+    var restoreId = '', lists = {};   /* القوائم التي جُلبت: الرجوع إلى قارئ سبق اختياره بلا طلب جديد */
     /* تحميل سور القارئ المختار بالنوع المختار (النوع يُرسل فقط حين تكون قائمة النوع ظاهرة) */
     var load2 = function () {
       var r = names.selected();
@@ -757,9 +758,10 @@
       var url = dd.getAttribute('data-ajax') + '?action=sada_mushaf_list&term=' + encodeURIComponent(r.getAttribute('data-term'));
       var ts = (typeRoot && !typeRoot.hidden) ? types.selected() : null;
       if (ts) url += '&type=' + encodeURIComponent(ts.getAttribute('data-type'));
+      if (lists[url]) { setPlaylist(lists[url]); return; }
       fetch(url, { credentials: 'same-origin' })
         .then(function (res) { if (!res.ok) throw new Error('http'); return res.text(); })
-        .then(function (html) { if (my === reqId) setPlaylist(html); })
+        .then(function (html) { lists[url] = html; if (my === reqId) setPlaylist(html); })
         .catch(function () {
           if (my !== reqId) return;
           if (msg) { msg.textContent = 'تعذّر تحميل قائمة هذا المصحف، حاول مرة أخرى.'; msg.hidden = false; }
