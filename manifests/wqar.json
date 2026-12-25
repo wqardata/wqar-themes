@@ -1,9 +1,9 @@
 {
  "theme": "wqar",
- "version": "3.5",
- "package": "https://github.com/wqardata/wqar-themes/releases/download/wqar-v3.5/wqar-3.5.zip",
- "sha256": "b25e2a5ca34a2c43deed65f5740553cc44e1a8d100aaf33e249b5f983d6f11e8",
+ "version": "3.6",
+ "package": "https://github.com/wqardata/wqar-themes/releases/download/wqar-v3.6/wqar-3.6.zip",
+ "sha256": "c97addbd9b30a191124abd766693c0252c310105e2dc40851c05667fb0e83ebd",
  "requires": "6.0",
  "requires_php": "7.4",
- "notes": "في التطبيق المثبّت: رواق والإذاعة يفتحان داخل وقار والشريط باقٍ، ولهما مفتاح في اللوحة."
+ "notes": "عودة الموقع بلا شريط المجموعة، وصفحات أخف، وتجهيز التطبيق الجامع (مطفأ حتى تفعيله من اللوحة)"
 }
