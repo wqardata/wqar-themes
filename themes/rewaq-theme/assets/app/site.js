@@ -117,6 +117,29 @@
 		u = new URL(f.action); if (hosts.indexOf(u.origin) < 0) return;
 		e.preventDefault(); u.search = new URLSearchParams(new FormData(f)).toString(); say({ wq: 'nav', url: u.href, y: window.scrollY });
 	});
+	/* ---------- السحب لأسفل من أعلى الصفحة يحدّثها ----------
+	   لا يبدأ من داخل صندوق له تمريره، ولا مع السحب الجانبي، ولا ونافذة مفتوحة فوق الصفحة */
+	var y0 = null, x0 = 0, far = 0;
+	function locked() { return big || [root, document.body].some(function (n) { return getComputedStyle(n).overflowY === 'hidden'; }); }
+	addEventListener('touchstart', function (e) {
+		y0 = null; far = 0;
+		if (!hosts || e.touches.length > 1 || scrollY > 0 || locked()) return;
+		for (var n = e.target; n && n !== document.body && n.nodeType === 1; n = n.parentNode) if (n.scrollTop > 0 || /^(INPUT|TEXTAREA|SELECT|VIDEO|AUDIO)$/.test(n.tagName)) return;
+		y0 = e.touches[0].clientY; x0 = e.touches[0].clientX;
+	}, { passive: true });
+	addEventListener('touchmove', function (e) {
+		if (y0 === null) return;
+		var dy = e.touches[0].clientY - y0, dx = Math.abs(e.touches[0].clientX - x0);
+		if (e.touches.length > 1 || scrollY > 0 || !far && dx > Math.abs(dy)) { y0 = null; if (far) say({ wq: 'pull', d: far = 0 }); return; }
+		if (dy < 12 && !far) return;
+		far = Math.max(0, (dy - 12) * .5); say({ wq: 'pull', d: far });
+	}, { passive: true });
+	function drop(e) {
+		if (y0 === null || !far) return; y0 = null;
+		if (e.type === 'touchend' && far >= 60) { say({ wq: 'pull', run: 1 }); location.reload(); } else say({ wq: 'pull', d: 0 });
+		far = 0;
+	}
+	addEventListener('touchend', drop); addEventListener('touchcancel', drop);
 	/* ---------- الترويسة ---------- */
 	var B = document.body, hero = radio ? B.classList.contains('home') && document.querySelector('.hero') : B.classList.contains('wqar-header-overlay') && document.querySelector('.hero') || B.classList.contains('rw-header-overlay') && document.querySelector('.rw-hero--home,.rw-course .rw-chero');
 	var hd = document.querySelector('.site-header,.rw-header');

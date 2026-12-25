@@ -12,7 +12,9 @@ $wqar_name  = $wqar_sites[0]['name'];
 <meta charset="utf-8">
 <?php if (!$wqar_test) : /* من متصفح عادي: إلى الرئيسية */ ?><script data-cfasync="false" data-no-optimize="1" data-no-defer="1">if(!(navigator.standalone===true||['standalone','minimal-ui','fullscreen'].some(function(m){return matchMedia('(display-mode: '+m+')').matches}))){document.documentElement.style.display='none';location.replace(<?php echo wp_json_encode(wqar_pwa_base()); ?>)}</script>
 <?php endif; ?>
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<?php /* أندرويد: لا يُرسم شيء خلف أزرار الهاتف (بعض الهواتف لا تخبر الصفحة بارتفاعها فيدخل الشريط تحتها). والآيفون يحتاج ملء الشاشة ويخبر به */ ?>
+<script data-cfasync="false" data-no-optimize="1" data-no-defer="1">if(/iP(hone|ad|od)/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)document.querySelector('meta[name=viewport]').content+=',viewport-fit=cover'</script>
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="origin">
 <meta name="theme-color" content="<?php echo esc_attr($wqar_sites[0]['bar']); ?>">
