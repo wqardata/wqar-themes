@@ -1,9 +1,9 @@
 {
  "theme": "rewaq-theme",
- "version": "3.4",
- "package": "https://github.com/wqardata/wqar-themes/releases/download/rewaq-theme-v3.4/rewaq-theme-3.4.zip",
- "sha256": "ba4fac1155880c7b4a8b84f75f64b7d7d8113f745fef15e34ab8a28a25f43bd6",
+ "version": "3.5",
+ "package": "https://github.com/wqardata/wqar-themes/releases/download/rewaq-theme-v3.5/rewaq-theme-3.5.zip",
+ "sha256": "df506640f38babe1a7c3739d23d3925f5f54d634b408b047a555ab89a2cd1eec",
  "requires": "6.0",
  "requires_php": "7.4",
- "notes": "يعمل رواق داخل تطبيق وقار المثبّت، بلا عرض تثبيت فيه."
+ "notes": "دروس أخف، ومؤقت الاختبار يتوقف عند مغادرته، وتجهيز رواق للعمل داخل تطبيق وقار"
 }
