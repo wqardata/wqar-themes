@@ -9,7 +9,8 @@ if (!defined('ABSPATH')) exit;
    الشعار والرابط والاسم من بطاقة التطبيق في اللوحة. ملف العمل بلا اتصال: assets/app/sw.js. */
 
 function wqar_app_defaults() {
-	return ['show' => true, 'title' => 'تطبيقاتنا', 'games' => true, 'tag_w' => 'وقار', 'tag_r' => 'رواق', 'tag_s' => 'الإذاعة'];
+	/* show مطفأ حتى يُسمح بعنوان وقار في مفتاح Google للإذاعة، وإلا فلا صوت لها في التطبيق */
+	return ['show' => false, 'title' => 'تطبيقاتنا', 'games' => true, 'tag_w' => 'وقار', 'tag_r' => 'رواق', 'tag_s' => 'الإذاعة'];
 }
 function wqar_app($k) { return get_theme_mod('wqar_app_' . $k, wqar_app_defaults()[$k]); }
 
