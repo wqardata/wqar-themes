@@ -478,6 +478,18 @@
   window.addEventListener("scroll", onScroll, { passive: true });
   onScroll();
 
+  // صفحة الفيديو قد تكون مخزّنة (cache): نحدّث عدد الإعجابات والمشاهدات من الخادم.
+  var counted = false;
+  function freshCounts(list) {
+    var it = (Array.isArray(list) ? list : []).filter(function (v) { return v.id === W.postId; })[0];
+    if (!it) return;
+    var vEl = $("[data-wk-views]");
+    if (vEl && typeof it.viewsN === "number") vEl.textContent = viewsOld(it.viewsN);
+    $$("[data-wk-like=\"" + W.postId + "\"] [data-wk-likes]").forEach(function (s) {
+      // لا نكتب فوق رقم أحدث جاء للتو من ضغطة إعجاب.
+      if (typeof it.likes === "number" && !s.closest("[data-wk-like]").disabled) s.textContent = nf.format(it.likes);
+    });
+  }
   var sugList = $("[data-wk-sug]");
   if (sugList) (function () {
     var parse = function (k) { try { return JSON.parse(sugList.getAttribute(k)) || []; } catch (e) { return []; } };
@@ -485,8 +497,12 @@
     var pick = shuffleArr(parse("data-cat")).slice(0, catN);
     shuffleArr(parse("data-all")).some(function (id) { if (pick.indexOf(id) < 0) pick.push(id); return pick.length >= total; });
     if (!pick.length) return;
-    api("videos?ids=" + pick.join(",")).then(function (list) {
+    // المقترحات وأعداد هذا الفيديو في طلب واحد.
+    var own = W.postId && pick.indexOf(W.postId) < 0 ? [W.postId] : [];
+    counted = own.length > 0;
+    api("videos?ids=" + pick.concat(own).join(",")).then(function (list) {
       if (!Array.isArray(list) || !list.length) return;
+      if (counted) freshCounts(list);
       var by = {}; list.forEach(function (v) { by[v.id] = v; });
       var html = pick.filter(function (id) { return by[id]; }).map(function (id) {
         var v = by[id];
@@ -499,19 +515,7 @@
     }).catch(function () {});
   })();
 
-  // صفحة الفيديو قد تكون مخزّنة (cache): نحدّث عدد الإعجابات والمشاهدات من الخادم.
-  if (W.postId && $("[data-wk-views], [data-wk-likes]")) {
-    api("videos?ids=" + W.postId).then(function (list) {
-      var it = Array.isArray(list) && list[0];
-      if (!it || it.id !== W.postId) return;
-      var vEl = $("[data-wk-views]");
-      if (vEl && typeof it.viewsN === "number") vEl.textContent = viewsOld(it.viewsN);
-      $$("[data-wk-like=\"" + W.postId + "\"] [data-wk-likes]").forEach(function (s) {
-        // لا نكتب فوق رقم أحدث جاء للتو من ضغطة إعجاب.
-        if (typeof it.likes === "number" && !s.closest("[data-wk-like]").disabled) s.textContent = nf.format(it.likes);
-      });
-    }).catch(function () {});
-  }
+  if (!counted && W.postId && $("[data-wk-views], [data-wk-likes]")) api("videos?ids=" + W.postId).then(freshCounts).catch(function () {});
   function bindShare(b) {
     if (b.dataset.bound) return;
     b.dataset.bound = "1";
@@ -1166,9 +1170,11 @@
 
   function watchClock() {
     if (!C) return;
+    var adhanOn = adhanCfg && adhanCfg.enabled && (!W.isAdmin || adhanCfg.adminShow);
+    if (!adhanOn && !(W.adhkar && !reader)) return;
     var now = new Date();
     var all = slots(now);
-    if (adhanCfg && adhanCfg.enabled && (!W.isAdmin || adhanCfg.adminShow)) {
+    if (adhanOn) {
       var reminding = false;
       all.forEach(function (s) {
         if (!adhanCfg.prayers[s.id]) return;

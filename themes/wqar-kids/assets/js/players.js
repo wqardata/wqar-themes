@@ -591,7 +591,7 @@
   // النطاق = مسار الموقع («/» أو «/مجلد/» إن كان ووردبريس في مجلد فرعي)، مطابقًا لترويسة Service-Worker-Allowed.
   var swScope = "/";
   try { swScope = new URL((window.WK || {}).home || "/", location.href).pathname; } catch (e) {}
-  if ("serviceWorker" in navigator) navigator.serviceWorker.register(cfg.sw, { scope: swScope }).catch(function () {});
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register(cfg.sw, { scope: swScope, updateViaCache: "all" }).catch(function () {});
   var KEY = "install-dismissed";
   var standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
   var ua = navigator.userAgent;

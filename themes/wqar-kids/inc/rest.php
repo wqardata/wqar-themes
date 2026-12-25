@@ -74,7 +74,7 @@ add_action('rest_api_init', function () {
         'callback' => function () {
             $out = wk_notices_for_visitor();
             $res = rest_ensure_response($out);
-            $res->header('Cache-Control', is_user_logged_in() ? 'private, no-store' : 'public, max-age=120');
+            $res->header('Cache-Control', is_user_logged_in() ? 'private, no-store' : 'public, max-age=600'); // المتصفح يسأل مرة كل 10 دقائق لا مع كل صفحة
             return $res;
         },
     ]);

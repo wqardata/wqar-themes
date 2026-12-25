@@ -182,7 +182,7 @@ add_action('template_redirect', function () {
     if ($what === 'sw') {
         header('Content-Type: application/javascript; charset=utf-8');
         header('Service-Worker-Allowed: ' . wk_app_base());
-        header('Cache-Control: no-cache');
+        header('Cache-Control: public, max-age=86400'); // يفحصه المتصفح مرة في اليوم (updateViaCache في players.js) لا مع كل صفحة
         // نفس public/sw.js في الموقع القديم: يجعل الموقع قابلًا للتثبيت، ولا يخزّن شيئًا (كل الطلبات تمرّ للشبكة).
         echo "self.addEventListener('install', () => self.skipWaiting());\nself.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));\nself.addEventListener('fetch', () => {});\n";
         exit;
