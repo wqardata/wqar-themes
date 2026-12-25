@@ -23,6 +23,7 @@ require_once get_template_directory() . '/inc/courses-admin.php';
 require_once get_template_directory() . '/inc/materials-admin.php'; /* صفحة الملفات المرفقة تحت المساقات */
 require_once get_template_directory() . '/inc/fab.php';
 require_once get_template_directory() . '/inc/pwa.php';
+require_once get_template_directory() . '/inc/app-bridge.php'; /* رواق داخل تطبيق وقار */
 require_once get_template_directory() . '/inc/bags.php';
 require_once get_template_directory() . '/inc/security.php'; /* تحصينات أمنية: رؤوس، REST، أسماء المستخدمين، حد الدخول */
 require_once get_template_directory() . '/inc/privacy.php'; /* خصوصية الموقع */

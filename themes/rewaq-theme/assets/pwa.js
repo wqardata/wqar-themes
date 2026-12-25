@@ -22,7 +22,7 @@
 	var isDeskChromium = !isIOS && !isAndroid && !/mobile/i.test(ua) && /chrome|edg/i.test(ua) && !/opr\/|opera/i.test(ua);
 	if (standalone) { if (until() < Date.now() + 1000 * DAY) { hide(EVER); } return; } /* فُتح من أيقونته: نحفظ أنه مثبّت ليُعرف في المتصفح أيضًا (أندرويد) */
 
-	if ('serviceWorker' in navigator) { navigator.serviceWorker.register(RWPWA.sw, { scope: RWPWA.scope || '/' }).catch(function () {}); }
+	if ('serviceWorker' in navigator) { navigator.serviceWorker.getRegistration(RWPWA.scope || '/').then(function (r) { if (!r) return navigator.serviceWorker.register(RWPWA.sw, { scope: RWPWA.scope || '/' }); }).catch(function () {}); }
 
 	function hidden() { return Date.now() < until() || ('; ' + document.cookie).indexOf('; rw_pwa_hide=1') > -1; }
 	var bk = rwBack.handle(function () { close(false); });

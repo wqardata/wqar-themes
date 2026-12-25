@@ -78,7 +78,7 @@ function rw_live_search() {
 			'badge' => rw_new_text( $p ),
 		);
 	}
-	wp_send_json( array( 'items' => $items, 'total' => (int) $wq->found_posts ) );
+	wp_send_json( array( 'items' => $items, 'total' => rw_setting( 'guest_open' ) || current_user_can( 'edit_others_posts' ) ? (int) $wq->found_posts : count( $items ) ) );
 }
 add_action( 'wp_ajax_rw_live_search', 'rw_live_search' );
 add_action( 'wp_ajax_nopriv_rw_live_search', 'rw_live_search' );

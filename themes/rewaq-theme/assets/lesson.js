@@ -41,9 +41,11 @@
 				if (startBtn) startBtn.hidden = true;
 				showQs(true); lock(false); finished = false;
 				if (!mins) return;
+				var end = Date.now() + mins * 60000; /* بالساعة لا بعدّ الثواني: العدّ يبطؤ والصفحة في الخلفية */
 				left = mins * 60; clock.hidden = false; clock.textContent = 'الوقت المتبقي: ' + fmt(left);
 				timer = setInterval(function () {
-					left--; clock.textContent = 'الوقت المتبقي: ' + fmt(Math.max(left, 0));
+					if (!f.isConnected) { clearInterval(timer); timer = null; return; } /* انتقل إلى درس آخر: لا تُحسب محاولة */
+					left = Math.ceil((end - Date.now()) / 1000); clock.textContent = 'الوقت المتبقي: ' + fmt(Math.max(left, 0));
 					clock.classList.toggle('is-low', left <= 60);
 					if (left <= 0) { stopTimer(); f.dispatchEvent(new Event('submit', { cancelable: true })); }
 				}, 1000);

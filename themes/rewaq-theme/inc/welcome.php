@@ -285,7 +285,7 @@ function rw_welcome_resume_html() {
 		$p = rw_course_progress( $cid );
 		if ( $p['total'] > 0 && $p['done'] >= $p['total'] ) { continue; } /* مكتمل */
 		$next = 0; $doneS = array_flip( $p['ids'] );
-		foreach ( rw_course_lessons( $cid ) as $l ) { if ( ! isset( $doneS[ (int) $l->ID ] ) ) { $next = (int) $l->ID; break; } }
+		foreach ( rw_course_lesson_ids( $cid ) as $l ) { if ( ! isset( $doneS[ (int) $l ] ) ) { $next = (int) $l; break; } }
 		$last = isset( $stats[ $cid ]['last'] ) ? (int) strtotime( $stats[ $cid ]['last'] . ' UTC' ) : 0;
 		$rows[] = array( 'c' => $c, 'p' => $p, 'url' => $next ? rw_lesson_url( $cid, $next ) : get_permalink( $cid ), 'last' => $last );
 	}
@@ -304,7 +304,7 @@ function rw_welcome_resume_html() {
 add_action( 'wp_ajax_rw_welcome_level', 'rw_welcome_level_ajax' );
 add_action( 'wp_ajax_nopriv_rw_welcome_level', 'rw_welcome_level_ajax' );
 function rw_welcome_level_ajax() {
-	check_ajax_referer( 'rw_welcome', 'n' );
+	if ( is_user_logged_in() ) { check_ajax_referer( 'rw_welcome', 'n' ); } /* الزائر: قراءة عامة، وصفحته قد تكون محفوظة أطول من عمر الرمز */
 	$resume = rw_welcome_resume_html(); /* مسجَّل في مساقات لم تكتمل: يختار منها ما يتابعه */
 	if ( $resume !== '' ) {
 		$o = rw_welcome_opts();

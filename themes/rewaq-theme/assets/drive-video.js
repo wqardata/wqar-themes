@@ -22,10 +22,12 @@
 	function scanFrames(root) {
 		if (!isMobile()) return;
 		(root || document).querySelectorAll('.rw-cs-about iframe[src*="drive.google.com"]:not(.rw-scaled), .rw-cs-viewer iframe[src*="drive.google.com"]:not(.rw-scaled), .rw-embed iframe[src*="drive.google.com"]:not(.rw-scaled)').forEach(function (f) {
+			if (f.closest('.rw-aud')) return; /* مشغّل الصوت شريط قصير له مقاسه في drive-audio.css، وتصغيره يجعل أزراره لا تُلمس */
 			var box = f.parentNode;
 			if (!box.classList || !box.classList.contains('rw-embed')) {
 				box = document.createElement('div'); box.className = 'rw-embed';
 				f.parentNode.insertBefore(box, f);
+				f.parentNode.removeChild(f); /* يُحذف الأصل: بقاؤه يعيد هذا الفحص بلا نهاية فتتجمّد الصفحة */
 			}
 			mountScaled(box, f.getAttribute('src'), f.getAttribute('title'));
 		});

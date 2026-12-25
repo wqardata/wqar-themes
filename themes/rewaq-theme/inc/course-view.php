@@ -156,18 +156,15 @@ function rw_course_counts( $course_id ) {
 	return $n;
 }
 
-/** الدرس السابق والتالي داخل المساق */
+/** الدرس السابق والتالي داخل المساق (الرقم وحده، دون تحميل نصوص الدروس كلها مع كل درس يُفتح) */
 function rw_lesson_neighbors( $lesson ) {
-	$list = rw_course_lessons( (int) $lesson->post_parent );
-	$prev = $next = null;
-	foreach ( $list as $i => $l ) {
-		if ( (int) $l->ID === (int) $lesson->ID ) {
-			$prev = $list[ $i - 1 ] ?? null;
-			$next = $list[ $i + 1 ] ?? null;
-			break;
-		}
-	}
-	return array( $prev, $next );
+	$list = array_values( rw_course_lesson_ids( (int) $lesson->post_parent ) );
+	$i    = array_search( (int) $lesson->ID, array_map( 'intval', $list ), true );
+	if ( $i === false ) { return array( null, null ); }
+	return array(
+		isset( $list[ $i - 1 ] ) ? (object) array( 'ID' => (int) $list[ $i - 1 ] ) : null,
+		isset( $list[ $i + 1 ] ) ? (object) array( 'ID' => (int) $list[ $i + 1 ] ) : null,
+	);
 }
 
 /** يطبع الاختبار: الأسئلة كأزرار اختيار، والتصحيح في المتصفح (assets/lesson.js) */

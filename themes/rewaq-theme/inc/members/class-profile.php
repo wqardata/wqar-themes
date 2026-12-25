@@ -140,7 +140,7 @@ class RWM_Profile {
 			$pct   = $p['total'] > 0 ? (int) floor( $p['done'] * 100 / $p['total'] ) : 0;
 			$next  = 0;
 			$doneS = array_flip( $p['ids'] );
-			foreach ( rw_course_lessons( $cid ) as $l ) { if ( ! isset( $doneS[ (int) $l->ID ] ) ) { $next = (int) $l->ID; break; } }
+			foreach ( rw_course_lesson_ids( $cid ) as $l ) { if ( ! isset( $doneS[ (int) $l ] ) ) { $next = (int) $l; break; } }
 			$o     = rw_opts( $cid );
 			$last  = isset( $stats[ $cid ] ) ? self::ts( $stats[ $cid ]['last'] ) : 0;
 			$at    = RWM_Repo::enrolled_at_ts( $uid, $cid );
