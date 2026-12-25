@@ -1,9 +1,9 @@
 {
  "theme": "sada-radio",
- "version": "3.6",
- "package": "https://github.com/wqardata/wqar-themes/releases/download/sada-radio-v3.6/sada-radio-3.6.zip",
- "sha256": "7da37fe843af3bfa067bc937f0c9d799a082cb1d6351437873f210f4978f8cf3",
+ "version": "3.7",
+ "package": "https://github.com/wqardata/wqar-themes/releases/download/sada-radio-v3.7/sada-radio-3.7.zip",
+ "sha256": "ad099f075c0446e8c327b7c1b15652146ce2b5b2266b0ffce4dff98786f118e5",
  "requires": "5.8",
  "requires_php": "7.4",
- "notes": "لا تقفز بين الحلقات عند انقطاع الاتصال، والرجوع إلى قارئ سابق فوري، وتجهيز الإذاعة للعمل داخل تطبيق وقار"
+ "notes": "داخل التطبيق: السحب لأسفل من أعلى الصفحة يحدّثها"
 }
