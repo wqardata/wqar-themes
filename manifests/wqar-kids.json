@@ -1,9 +1,9 @@
 {
  "theme": "wqar-kids",
- "version": "4.9",
- "package": "https://github.com/wqardata/wqar-themes/releases/download/wqar-kids-v4.9/wqar-kids-4.9.zip",
- "sha256": "0847f325bcb405fb6156ba9dd6eec5f49616f2b68ea81df50ff7bacccc508700",
+ "version": "5.0",
+ "package": "https://github.com/wqardata/wqar-themes/releases/download/wqar-kids-v5.0/wqar-kids-5.0.zip",
+ "sha256": "f57011121087920865a2ac6bc3cf9243891ff5c493a8203d74f7fab8c9ce7fe0",
  "requires": "6.0",
  "requires_php": "7.4",
- "notes": "لا يظهر عرض التثبيت لمن ثبّت التطبيق، وزر «ثبّته من قبل» على الآيفون، ورابط التثبيت في القائمة."
+ "notes": "طلبات أقل من الموقع في صفحات المشاهدة والإشعارات"
 }
