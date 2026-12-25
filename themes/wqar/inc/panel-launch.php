@@ -95,7 +95,7 @@ function wqp_launch_edit( $kind, $it ) {
 		echo '<div class="wqp-field"><label for="wqp-l-desc">وصف قصير</label><input type="text" id="wqp-l-desc" name="desc" maxlength="80" value="' . esc_attr( $it['desc'] ) . '"></div>';
 		echo '<div class="wqp-field"><label for="wqp-l-color">لون البطاقة</label><input type="color" id="wqp-l-color" name="color" value="' . esc_attr( wqar_launch_color( $it['color'] ) ) . '"></div>';
 		wqp_launch_image( 'icon', 'الأيقونة', 'مربعة، 512×512.', $it );
-		echo '<div class="wqp-field"><label class="wqp-lchk"><input type="checkbox" name="win" value="1"' . checked( ! $it['nowin'], true, false ) . '> يظهر في نافذة «' . esc_html( wqar_gb( 'title' ) ) . '» على الجوال</label></div>';
+		echo '<div class="wqp-field"><label class="wqp-lchk"><input type="checkbox" name="win" value="1"' . checked( ! $it['nowin'], true, false ) . '> يظهر في نافذة «' . esc_html( wqar_app( 'title' ) ) . '» داخل التطبيق</label></div>';
 		wqp_launch_image( 'shot', 'صورة شاشة التطبيق', 'التقطها من جوالك وارفعها كما هي. بدونها يظهر داخل الهاتف شعار التطبيق واسمه.', $it );
 	}
 	echo '</div><p class="wqp-lsave"><button type="submit" class="wqp-btn wqp-btn--primary">حفظ</button></p></form>';

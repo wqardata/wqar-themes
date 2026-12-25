@@ -85,13 +85,14 @@ function wqar_customizer_layout() {
 				['البطاقات (الإصدارات والمنصات)', ['wqar_c_card_bg', 'wqar_c_card_title']],
 				['الأزرار',                     array_merge(['wqar_c_btn_gold_text', 'wqar_c_btn_gold_hover', 'wqar_c_btn_sea_text'], $fp('buttons'))],
 			]],
-			'wqar_gb' => ['شريط المجموعة (الجوال)', 'شريط زجاجي أسفل الشاشة على الجوال، بشعارات مواقع المجموعة. شعاراتها وروابطها وتطبيقات النافذة من قسم «التطبيقات» في اللوحة.', [
-				['الشريط',                      ['wqar_gb_show', 'wqar_gb_rewaq', 'wqar_gb_radio', 'wqar_gb_apps', 'wqar_gb_inapp']],
-				['نافذة التطبيقات',             ['wqar_gb_title', 'wqar_gb_games']],
-			]],
 			'wqar_pwa' => ['تثبيت التطبيق', 'شريط أعلى الموقع يظهر لمن لم يثبّت التطبيق. اسم التطبيق وأيقونته هما اسم الموقع وأيقونته.', [
 				['الشريط',                      ['wqar_pwa_show', 'wqar_pwa_text', 'wqar_pwa_btn', 'wqar_pwa_bg', 'wqar_pwa_days', 'wqar_pwa_days_ios', 'wqar_pwa_had', 'wqar_pwa_menu']],
 				['خطوات التثبيت حيث لا يعمل الزر مباشرة', ['wqar_pwa_ios', 'wqar_pwa_mac', 'wqar_pwa_and']],
+			]],
+			'wqar_app' => ['التطبيق', 'ما يفتحه من ثبّت التطبيق. الشعارات والروابط وتطبيقات النافذة من قسم «التطبيقات» في اللوحة.', [
+				['التطبيق',                     ['wqar_app_show']],
+				['نافذة التطبيقات',             ['wqar_app_title', 'wqar_app_games']],
+				['الأسماء القصيرة بجانب عنوان الصوت', ['wqar_app_tag_w', 'wqar_app_tag_r', 'wqar_app_tag_s']],
 			]],
 			'wqar_totop' => ['الأزرار العائمة', 'زر بوت تليجرام وزر الصعود لأعلى في زاوية الشاشة.', [
 				['زر بوت تليجرام',              ['wqar_tgbot_show', 'wqar_tgbot_url', 'wqar_tgbot_label', 'wqar_tgbot_mobile', 'wqar_tgbot_bg', 'wqar_tgbot_hover', 'wqar_tgbot_icon']],

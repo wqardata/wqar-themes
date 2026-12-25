@@ -90,8 +90,8 @@ function wqp_sections() {
 		) ),
 
 		'features' => array( 'أدوات الموقع', 'admin-generic', 'edit_theme_options', 'الإعدادات', array(
-			array( 'cz_section', 'wqar_gb' ),
 			array( 'cz_section', 'wqar_pwa' ),
+			array( 'cz_section', 'wqar_app' ),
 			array( 'cz_section', 'wqar_totop' ),
 			array( 'cz_section', 'wqar', array( 'skip' => array_merge( $prot, array( 'wqar_release_cat' ) ), 'title' => 'المعاينة الحية' ) ),
 		) ),

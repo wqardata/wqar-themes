@@ -234,13 +234,17 @@ function wqar_rt_showcase() {
 	$base  = wqar_rt_base_url();
 
 	/* الأكثر مشاهدة من المطبوعات (المشاهدات مخزنة في _wqar_views؛ التحميل غير مسجّل) */
+	$cnt = 3; /* سطر واحد فقط: ثلاث بطاقات */
+	$top = get_transient('wqar_rt_top'); /* ساعة، ويُمسح عند أي تغيير في الإصدارات (wqar_release_ids_flush) */
+	if (!is_array($top)) {
 	$ids = wqar_releases(['post_type' => $types, 'posts_per_page' => 300, 'fields' => 'ids', 'no_found_rows' => true, 'orderby' => 'date', 'order' => 'DESC'])->posts;
 	if ($ids) update_meta_cache('post', array_map('intval', $ids)); /* مشاهدات الكل باستعلام واحد بدل استعلام لكل كتاب */
 	$rank = [];
 	foreach ($ids as $i => $pid) $rank[] = [(int) $pid, wqar_views($pid), $i];
 	usort($rank, function ($a, $b) { return $b[1] <=> $a[1] ?: $a[2] <=> $b[2]; });
-	$cnt = 3; /* سطر واحد فقط: ثلاث بطاقات */
 	$top = array_slice(array_column($rank, 0), 0, $cnt);
+	set_transient('wqar_rt_top', $top, HOUR_IN_SECONDS);
+	}
 	$prints = $top ? new WP_Query(['post_type' => $types, 'post__in' => $top, 'orderby' => 'post__in', 'posts_per_page' => $cnt, 'ignore_sticky_posts' => true, 'no_found_rows' => true]) : null;
 
 	$videos = new WP_Query(['post_type' => 'wqar_visual', 'post_status' => 'publish', 'posts_per_page' => 3, 'ignore_sticky_posts' => true, 'no_found_rows' => true]);

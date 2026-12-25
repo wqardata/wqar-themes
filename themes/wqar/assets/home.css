@@ -29,21 +29,23 @@
 .nh-sec--apps .section__subtitle { color: #fff; border-color: var(--gold); }
 .nh-sec--apps .section__all { color: var(--gold); }
 .section--home.nh-sec--apps .section__all:hover, .section--home.nh-sec--apps .section__all:focus-visible, .section--home.nh-sec--apps .section__all:active { color: #fff; }
-.nh-apps { grid-auto-flow: column; grid-auto-columns: calc((100% - 72px) / 4); overflow-x: auto; scrollbar-width: none; } /* سطر واحد مهما زاد العدد */
+.nh-apps { grid-auto-flow: column; grid-auto-columns: max(320px, calc((100% - 48px) / 3)); overflow-x: auto; scrollbar-width: none; } /* سطر واحد مهما زاد العدد */
 .nh-apps::-webkit-scrollbar { display: none; }
-.nh-app { display: grid; grid-template: auto auto 1fr / 60px minmax(0, 1fr); gap: 0 14px; align-items: center; height: 580px; padding: 20px 18px 0; border-radius: 24px; overflow: hidden; background: var(--c); color: #fff; text-decoration: none; }
+/* شكل واحد للهاتف والحاسوب: الأيقونة ثم الاسم ثم زر صغير، وتحتها الهاتف */
+.nh-app { display: grid; grid-template: auto 1fr / 60px minmax(0, 1fr) auto; gap: 0 14px; align-items: center; height: 520px; padding: 20px 18px 0; border-radius: 24px; overflow: hidden; background: var(--c); color: #fff; text-decoration: none; }
 .nh-app__i { width: 60px; height: 60px; border-radius: 16px; overflow: hidden; background: #fff; display: grid; place-items: center; }
 .nh-app__i img { width: 100%; height: 100%; object-fit: cover; }
 /* أيقونات المنصات كما تظهر عند التثبيت: شفافة، فوق بياض */
 .is-logo .nh-app__i img { width: 86%; height: 86%; object-fit: contain; }
-.nh-app__t { min-height: 5.1rem; display: flex; flex-direction: column; justify-content: center; }
+.nh-app__t { display: flex; flex-direction: column; justify-content: center; }
 .nh-app__t b { font: 700 1.18rem/1.5 var(--font-head); }
+.nh-app__t a, .nh-page--apps .rhero__name a { color: inherit; text-decoration: none; }
+.nh-app__t a:hover, .nh-app__t a:focus-visible, .nh-page--apps .rhero__name a:hover { color: inherit; text-decoration: underline; text-underline-offset: .3em; }
 .nh-app__t small { font-size: .92rem; line-height: 1.5; opacity: .92; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.nh-app__b { grid-column: 1 / -1; margin-top: 14px; padding: 9px; border-radius: 13px; background: var(--gold); color: #17130a; font-weight: 700; text-align: center; }
-.nh-app__p { grid-column: 1 / -1; grid-row: 3; align-self: start; justify-self: center; margin-top: 20px; width: min(272px, 88%); aspect-ratio: 390 / 800; border: 9px solid #0b1214; border-bottom: 0; border-radius: 38px 38px 0 0; overflow: hidden; background: #0b1214; box-shadow: 0 18px 44px -10px rgba(0, 0, 0, .5); }
+.nh-app__b { display: grid; place-items: center; min-height: 44px; padding: 6px 20px; border-radius: 99px; font-size: .95rem; background: var(--gold); color: #17130a; font-weight: 700; text-align: center; text-decoration: none; transition: background .25s; }
+.nh-app__b:hover, .nh-app__b:focus-visible { background: color-mix(in srgb, var(--gold) 80%, #fff); color: #17130a; text-decoration: none; }
+.nh-app__p { grid-column: 1 / -1; grid-row: 2; align-self: start; justify-self: center; margin-top: 20px; width: min(272px, 88%); aspect-ratio: 390 / 800; border: 9px solid #0b1214; border-bottom: 0; border-radius: 38px 38px 0 0; overflow: hidden; background: #0b1214; box-shadow: 0 18px 44px -10px rgba(0, 0, 0, .5); }
 .nh-app__p > img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; border-radius: 28px 28px 0 0; }
-.nh-app__p > * { transition: transform 1.1s var(--nh-e); }
-.nh-app:hover .nh-app__p > img { transform: translateY(-34px); }
 .nh-splash { display: flex; flex-direction: column; align-items: center; gap: 18px; height: 100%; padding-top: 34%; border-radius: 28px 28px 0 0; background: linear-gradient(#fff, #e8eeee); color: #10201f; text-align: center; }
 .nh-splash img { width: 96px; height: 96px; border-radius: 24px; object-fit: cover; box-shadow: 0 12px 30px -8px rgba(0, 30, 36, .35); }
 .is-logo .nh-splash img { background: #fff; object-fit: contain; padding: 14px; }
@@ -51,7 +53,7 @@
 
 /* شارة «جديد»: في طرف الغلاف المقابل لشارة «لعبة مختارة»، وفي التطبيق على حافة الهاتف العليا */
 .card__badge.nh-new { position: absolute; top: 10px; inset-inline: auto 10px; padding: 0 .9em .4em; border-radius: 99px; font-size: .78rem; font-weight: 800; line-height: 1.7; white-space: nowrap; box-shadow: 0 2px 8px rgba(0, 0, 0, .3); }
-.nh-app .card__badge.nh-new { position: relative; top: auto; inset-inline: auto; grid-column: 1 / -1; grid-row: 3; align-self: start; justify-self: center; margin-top: 10px; }
+.nh-app .card__badge.nh-new { position: relative; top: auto; inset-inline: auto; grid-column: 1 / -1; grid-row: 2; align-self: start; justify-self: center; margin-top: 10px; }
 .nh-tags { display: flex; flex-wrap: wrap; gap: 6px; }
 .nh-page--games .nh-tags { display: contents; }
 .nh-page--games .rhero__latest .nh-new { top: .75rem; inset-inline-end: .75rem; font-size: .8rem; }
@@ -60,23 +62,19 @@
 /* الألعاب: سطر واحد دائمًا */
 .nh-games { grid-auto-flow: column; grid-auto-columns: calc((100% - 72px) / 4); overflow-x: auto; scrollbar-width: none; padding-block: 4px; }
 .nh-games::-webkit-scrollbar { display: none; }
-.nh-game { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 11px 10px; align-items: center; align-content: start; color: var(--text); text-decoration: none; }
-.nh-game__c { grid-column: 1 / -1; display: grid; place-items: center; aspect-ratio: 1200 / 630; border-radius: 18px; overflow: hidden; background: linear-gradient(225deg, #006d49, #006b8c); color: #fff; }
+.nh-game { position: relative; display: grid; grid-template: auto 1fr / minmax(0, 1fr) auto; gap: 0 10px; align-items: center; align-content: stretch; border-radius: 16px; overflow: hidden; background: var(--ink); color: #fff; text-decoration: none; transition: background .2s ease; }
+.nh-game__c { grid-column: 1 / -1; display: grid; place-items: center; aspect-ratio: 1200 / 630; overflow: hidden; background: linear-gradient(225deg, #006d49, #006b8c); color: #fff; }
 .nh-game__c img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s var(--nh-e); }
 .nh-game__c b { font: 700 1.3rem/1.5 var(--font-head); padding: 10px; text-align: center; }
 .nh-game:hover .nh-game__c img { transform: scale(1.045); }
-.nh-game__t b { display: block; font: 700 1.05rem/1.5 var(--font-head); }
-.nh-game__t small { display: block; color: #53666a; font-size: .88rem; line-height: 1.4; }
-.nh-game > i { width: 40px; height: 40px; border-radius: 50%; background: var(--gold) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2317130a'%3E%3Cpath d='M9 6.5v11l9-5.5z'/%3E%3C/svg%3E") center/25px no-repeat; }
+.nh-game__t b { font: 700 1.05rem/1.5 var(--font-head); }
+.nh-game__t small { display: block; color: rgba(255, 255, 255, .8); font-size: .88rem; line-height: 1.4; }
 .nh-game[hidden] { display: none; }
-/* في الرئيسية: بشكل بطاقة «لعبة مختارة» في صفحة الألعاب */
-.nh-row .nh-game { grid-template-rows: auto 1fr; gap: 0 10px; align-items: center; align-content: stretch; border-radius: 16px; overflow: hidden; background: var(--ink); color: #fff; transition: background .2s ease; }
-.nh-row .nh-game:hover { background: color-mix(in srgb, var(--ink) 88%, #000); }
-.nh-row .nh-game:focus-visible { outline: 3px solid var(--gold); outline-offset: -3px; }
-.nh-row .nh-game__c { border-radius: 0; }
-.nh-row .nh-game__t { min-width: 0; padding: 13px 14px 13px 0; }
-.nh-row .nh-game__t b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.nh-row .nh-game__t small { color: rgba(255, 255, 255, .8); }
+/* البطاقة بشكل «لعبة مختارة»، في الرئيسية وصفحة الألعاب */
+.nh-game:hover { background: color-mix(in srgb, var(--ink) 88%, #000); }
+.nh-game:focus-visible { outline: 3px solid var(--gold); outline-offset: -3px; }
+.nh-game__t { min-width: 0; padding: 13px 14px 13px 0; }
+.nh-game__t b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .nh-game__badge { position: absolute; top: 10px; inset-inline-start: 10px; padding: 0 .9em .4em; border-radius: 99px; background: #d92d20; color: #fff; font-size: .78rem; font-weight: 800; box-shadow: 0 2px 8px rgba(0, 0, 0, .3); }
 .nh-game__b { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; margin-inline-end: 12px; padding: 4px 14px; border-radius: 99px; background: var(--gold); color: #10201f; font-size: .92rem; font-weight: 700; white-space: nowrap; transition: background .2s ease; }
 .nh-game__b::before { content: ""; width: .65em; height: .8em; background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); }
@@ -109,22 +107,12 @@
 @media (max-width: 599px) { .nh-page--games .rhero__info { padding: .7rem .8rem; } .nh-page--games .rhero__name { font-size: 1.08rem; } }
 .nh-page .rhero__badge { white-space: nowrap; }
 .nh-page--apps .rhero__cover { aspect-ratio: 1; border-radius: 22%; }
+.nh-page--apps .rhero__latest:hover { background: rgba(255, 255, 255, .12); transform: none; } /* تُضغط الأيقونة والاسم والزر، لا البطاقة */
+.nh-page--apps .rhero__cta { justify-self: start; align-self: flex-start; display: inline-grid; place-items: center; min-height: 44px; margin-top: .5rem; padding: .3rem 1.6rem; border-radius: 99px; background: var(--gold); color: #10201f; font-size: 1rem; text-decoration: none; transition: background .25s; }
+.nh-page--apps .rhero__cta:hover, .nh-page--apps .rhero__cta:focus-visible { background: color-mix(in srgb, var(--gold) 80%, #fff); }
 .nh-grid { display: grid; gap: 30px 24px; }
-.nh-grid.nh-apps { grid-auto-flow: row; grid-auto-columns: auto; overflow: visible; }
-.nh-grid.nh-games { grid-auto-flow: row; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-columns: auto; overflow: visible; }
-/* التطبيقات: بطاقة عريضة، المعلومات والزر يمينًا والهاتف يسارًا */
-@media (min-width: 900px) {
-	.nh-grid.nh-apps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-	.nh-grid .nh-app { height: 400px; grid-template: 1fr auto auto auto 1fr / minmax(0, 1fr) minmax(0, 250px); gap: 0 28px; padding: 0 32px; }
-	.nh-grid .nh-app__i { grid-area: 2 / 1; width: 84px; height: 84px; border-radius: 22px; }
-	.nh-grid .nh-app__t { grid-area: 3 / 1; min-height: 0; margin-top: 16px; }
-	.nh-grid .nh-app__t b { font-size: 1.6rem; }
-	.nh-grid .nh-app__t small { font-size: 1.02rem; line-height: 1.7; -webkit-line-clamp: 3; }
-	.nh-grid .nh-app__b { grid-area: 4 / 1; justify-self: start; margin-top: 20px; padding: 10px 34px; }
-	.nh-grid .nh-app__p { grid-area: 1 / 2 / -1 / 3; align-self: start; width: 100%; margin-top: 34px; }
-	.nh-grid .nh-app .card__badge.nh-new { grid-area: 1 / 2 / -1 / 3; margin-top: 22px; }
-}
-
+.nh-grid.nh-apps { grid-auto-flow: row; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); grid-auto-columns: auto; overflow: visible; } /* البطاقة نفسها كما في الرئيسية */
+.nh-grid.nh-games { grid-auto-flow: row; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); grid-auto-columns: auto; overflow: visible; }
 /* السحب: الصف يتبع اليد (home.js)، وبلا سكربت يبقى التمرير العادي */
 .can-drag.can-drag { scroll-snap-type: none !important; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; }
 .can-drag.is-drag { cursor: grabbing; }
@@ -140,33 +128,25 @@
 html.nh-playing { overflow: hidden; }
 
 @media (min-width: 900px) and (max-width: 1199px) {
-	.nh-apps { gap: 16px; grid-auto-columns: calc((100% - 48px) / 4); }
-	.nh-app { height: min(49vw, 500px); grid-template-columns: 48px minmax(0, 1fr); gap: 0 10px; padding-inline: 14px; }
-	.nh-app__i { width: 48px; height: 48px; border-radius: 13px; }
-	.nh-app__t b { font-size: 1.02rem; }
-	.nh-app__t small { font-size: .84rem; }
+	.nh-apps { gap: 16px; }
+	.nh-app { height: 470px; }
 }
 @media (max-width: 899px) {
 	.nh-ar { display: none; }
 	.nh-row { display: grid; grid-template-columns: none; grid-auto-flow: column; justify-content: start; gap: 14px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; margin-inline: -1rem; padding-inline: 1rem; }
 	.nh-row::-webkit-scrollbar { display: none; }
 	.nh-apps { grid-auto-columns: min(82vw, 340px); }
-	.nh-app { height: 430px; grid-template: auto 1fr / 54px minmax(0, 1fr) auto; gap: 0 11px; padding: 18px 16px 0; border-radius: 22px; }
+	.nh-app { height: 430px; grid-template-columns: 54px minmax(0, 1fr) auto; gap: 0 11px; padding: 18px 16px 0; border-radius: 22px; }
 	.nh-app__i { width: 54px; height: 54px; border-radius: 15px; }
-	.nh-app__t { min-height: 0; }
 	.nh-app__t b { font-size: 1.06rem; }
 	.nh-app__t small { font-size: .82rem; }
-	.nh-app__b { grid-column: auto; margin: 0; padding: 6px 15px; border-radius: 99px; font-size: .92rem; }
-	.nh-app__p { grid-row: 2; margin-top: 18px; }
-	.nh-app .card__badge.nh-new { grid-row: 2; margin-top: 7px; }
+	.nh-app__p { margin-top: 18px; }
+	.nh-app .card__badge.nh-new { margin-top: 7px; }
 	.nh-games { grid-auto-columns: min(78vw, 300px); }
 	.nh-game__t b { font-size: 1rem; }
 }
 @media (max-width: 899px) {
 	.nh-grid { gap: 20px 14px; }
-	.nh-grid.nh-games { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-	.nh-grid .nh-game > i { width: 34px; height: 34px; background-size: 21px; }
-	.nh-grid.nh-apps { grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
 }
 @media (prefers-reduced-motion: reduce) { .nh-sec *, .nh-page *, .section--home .section__all * { transition: none !important; } }
 

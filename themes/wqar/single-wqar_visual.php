@@ -173,7 +173,7 @@ while (have_posts()) : the_post();
 		var cnt = document.getElementById('yt-like-n');
 		var liked = false;
 		try { liked = localStorage.getItem(key) === '1'; } catch (e) {}
-		var paint = function () { lk.classList.toggle('is-on', liked); lk.setAttribute('aria-pressed', liked ? 'true' : 'false'); cnt.textContent = n > 0 ? n.toLocaleString('ar-EG') : ''; };
+		var paint = function () { lk.classList.toggle('is-on', liked); lk.setAttribute('aria-pressed', liked ? 'true' : 'false'); cnt.textContent = n > 0 ? n.toLocaleString('en-US') : ''; };
 		paint();
 		lk.addEventListener('click', function () {
 			liked = !liked; n = Math.max(0, n + (liked ? 1 : -1)); paint();

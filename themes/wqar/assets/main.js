@@ -343,17 +343,26 @@ function wqarBack(fn) { return window.wqBack ? wqBack.handle(fn) : { open: funct
 		a.addEventListener('error', function () { fin(0); });
 		a.src = src;
 	}
+	/* نتيجة القياس تبقى في المتصفح: لا يُقرأ الملف ولا يُسأل الموقع مع كل زيارة. والفشل يُعاد بعد يوم */
+	function memo(el, v) {
+		var k = 'wqar_dur_' + el.getAttribute('data-wqar-probe') + '_' + (el.getAttribute('data-src') || '').slice(-40);
+		try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify({ s: v, at: Date.now() })); } catch (e) {}
+		return null;
+	}
 	function next() {
 		while (running < MAX && queue.length) {
 			(function (el) {
+				var m = memo(el);
+				if (m && m.s) { el.textContent = fmt(m.s); el.hidden = false; return; }
+				if (m && Date.now() - m.at < 864e5) return;
 				running++;
 				var srcs = [el.getAttribute('data-src')];
 				if (el.getAttribute('data-alt')) srcs.push(el.getAttribute('data-alt'));
 				(function t(i) {
-					if (i >= srcs.length) { running--; next(); return; }
+					if (i >= srcs.length) { memo(el, 0); running--; next(); return; }
 					probe(srcs[i], function (sec) {
 						if (!sec) { t(i + 1); return; }
-						el.textContent = fmt(sec); el.hidden = false;
+						el.textContent = fmt(sec); el.hidden = false; memo(el, Math.round(sec));
 						var fd = new FormData(); fd.append('action', 'wqar_save_dur'); fd.append('id', el.getAttribute('data-wqar-probe')); fd.append('secs', Math.round(sec));
 						fetch(el.getAttribute('data-ajax'), { method: 'POST', body: fd, credentials: 'same-origin' }).catch(function () {});
 						running--; next();

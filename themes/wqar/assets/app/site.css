@@ -1,0 +1,10 @@
+/* داخل التطبيق فقط. ترويسة الموقع تبقى في مكانها مخفية فلا تتغير مسافة واحدة في الصفحة، و--e هو ما يزيد به شريط التطبيق عليها */
+.in-app{--e:max(0px,calc(var(--app-top) - var(--hh,70px)));--gbar:var(--app-bottom)!important;scrollbar-width:none;overscroll-behavior-y:none;scroll-padding-top:var(--e)}.in-app::-webkit-scrollbar{display:none}
+.in-app .site-header,.in-app .site-header *,.in-app .rw-header,.in-app .rw-header *{visibility:hidden!important;transition:none!important}
+.in-app .pwa-bar,.in-app .rw-pwa,.in-app .sada-pwa,.in-app .pwa-link{display:none!important}
+.in-app body{padding-top:var(--e)!important;padding-bottom:var(--app-bottom)!important}
+.in-app body.wq-over{padding-top:0!important}.in-app .wq-hero{padding-top:calc(var(--hp) + var(--e))!important}
+.in-app .rw-fab{bottom:calc(24px + var(--app-bottom))}
+.in-app .book__side{top:calc(var(--hdr-h,70px) + var(--e) + 1.25rem)}.in-app .rw-lesson__side,.in-app .rw-cstudy__side,.in-app .rw-cstudy.rw-cs.has-lesson .rw-cs-curr{top:calc(var(--hdr-h,72px) + var(--e) + 16px)}
+.in-app{margin-top:0!important}.in-app #wpadminbar,.in-app .wqp-bar{display:none!important}
+.in-app .fab{bottom:calc(var(--app-bottom) + 14px)!important}

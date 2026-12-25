@@ -80,10 +80,10 @@ add_action('template_redirect', function () {
 		'short_name'       => $name,
 		'description'      => $app === 'games' ? (string) wqar_nh('games_sub') : html_entity_decode(get_bloginfo('description'), ENT_QUOTES, 'UTF-8'),
 		'id'               => $path,
-		'start_url'        => $path,
+		'start_url'        => $app === 'main' && wqar_app_on() ? wqar_app_path() : $path, /* المعرّف والملف كما كانا، فالتطبيق المثبّت من قبل يصير هو الجديد */
 		'scope'            => $path,
 		'display'          => 'standalone',
-		'launch_handler'   => ['client_mode' => ['navigate-existing', 'auto']],
+		'launch_handler'   => ['client_mode' => $app === 'main' && wqar_app_on() ? ['focus-existing', 'auto'] : ['navigate-existing', 'auto']],
 		'dir'              => 'rtl',
 		'lang'             => 'ar',
 		'background_color' => '#ffffff',

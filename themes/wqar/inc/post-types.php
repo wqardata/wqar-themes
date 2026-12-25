@@ -401,7 +401,7 @@ function wqar_media_duration($id) {
 	if ($secs > 0) return wqar_format_duration($secs);
 	/* ملف مرفوع إلى الموقع: نقرأ مدته مباشرة ونحفظها (محاولة واحدة يوميًا كحد أقصى عند الفشل) */
 	$murl = (string) get_post_meta($id, '_wqar_media_url', true);
-	if ($murl !== '' && !get_transient('wqar_loc_try_' . $id)) {
+	if ($murl !== '' && strpos(set_url_scheme($murl, 'https'), set_url_scheme(wp_get_upload_dir()['baseurl'], 'https') . '/') === 0 && !get_transient('wqar_loc_try_' . $id)) {
 		$ls = wqar_local_media_secs($murl);
 		if ($ls > 0) { update_post_meta($id, '_wqar_media_secs', $ls); return wqar_format_duration($ls); }
 		set_transient('wqar_loc_try_' . $id, 1, DAY_IN_SECONDS);
@@ -573,7 +573,14 @@ function wqar_media_render($id, $autoplay = false) {
 	if ($type === 'audio' && in_array($ext, ['mp3', 'm4a', 'ogg', 'wav', 'aac'], true)) {
 		return wp_audio_shortcode(['src' => $url]);
 	}
-	$embed = wp_oembed_get($url, ['discover' => false]);
+	/* رد يوتيوب وغيره يُحفظ، فلا ينتظره كل زائر. والفشل يُعاد بعد 10 دقائق */
+	$okey  = 'wqar_oe_' . md5($url);
+	$embed = get_transient($okey);
+	if ($embed === false) {
+		$embed = (string) wp_oembed_get($url, ['discover' => false]);
+		set_transient($okey, $embed, $embed !== '' ? 30 * DAY_IN_SECONDS : 10 * MINUTE_IN_SECONDS);
+	}
+	if ($embed === '') do_action('litespeed_control_set_ttl', 600, 'wqar oembed');
 	if ($embed && $autoplay && $type === 'video') {
 		$embed = preg_replace_callback('/(<iframe[^>]*\ssrc=")([^"]+)(")/i', function ($m) {
 			$src  = html_entity_decode($m[2]);

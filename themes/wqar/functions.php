@@ -355,6 +355,7 @@ function wqar_release_ids() {
 
 /* تفريغ التخزين عند أي تغيير يؤثر على قائمة الإصدارات */
 function wqar_release_ids_flush() {
+	delete_transient('wqar_rt_top');
 	$cat = wqar_release_cat();
 	if ($cat) delete_transient('wqar_rel_ids_' . md5($cat));
 }
@@ -1009,7 +1010,7 @@ require_once get_template_directory() . '/inc/customizer-layout.php';
 require_once get_template_directory() . '/inc/customizer-click.php';
 require_once get_template_directory() . '/inc/to-top.php';
 require_once get_template_directory() . '/inc/pwa.php'; /* تثبيت الموقع كتطبيق */
-require_once get_template_directory() . '/inc/group-bar.php'; /* شريط المجموعة أسفل الشاشة على الجوال */
+require_once get_template_directory() . '/inc/app.php'; /* ما يفتحه التطبيق المثبّت */
 
 require_once get_template_directory() . '/inc/site-core.php'; /* التحديث والبريد وصفحة الإنقاذ وحماية الدخول */
 require_once get_template_directory() . '/inc/privacy.php'; /* خصوصية الموقع */

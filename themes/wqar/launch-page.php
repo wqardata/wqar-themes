@@ -17,16 +17,18 @@ $wqar_top   = $wqar_all ? $wqar_all[0] : null; ?>
 			<?php if ($wqar_top) :
 				$wqar_nm  = wqar_launch_name($wqar_top);
 				$wqar_new = wqar_launch_new($wqar_kind, $wqar_top);
+				$wqar_at  = ' href="' . esc_url($wqar_top['url']) . '"' . ($wqar_games && !$wqar_top['ext'] ? ' data-game' : '') . ' data-track="' . ($wqar_games ? 'game' : 'app') . '" data-item="' . esc_attr($wqar_nm) . '"';
+				/* اللعبة بطاقتها كلها رابط، والتطبيق أيقونته واسمه وزره */
 				$wqar_src = wqar_launch_src($wqar_games ? $wqar_top['img'] : $wqar_top['icon'], 'medium_large'); ?>
-			<a class="rhero__latest" href="<?php echo esc_url($wqar_top['url']); ?>"<?php echo $wqar_games && !$wqar_top['ext'] ? ' data-game' : ''; ?> data-track="<?php echo $wqar_games ? 'game' : 'app'; ?>" data-item="<?php echo esc_attr($wqar_nm); ?>">
-				<span class="rhero__cover"<?php echo $wqar_games ? '' : ' style="background:' . esc_attr($wqar_top['pf'] !== '' ? wqar_launch_color($wqar_top['color']) : '#fff') . '"'; ?>><?php if ($wqar_src !== '') : ?><img src="<?php echo esc_url($wqar_src); ?>" alt=""><?php endif; ?></span>
+			<<?php echo $wqar_games ? 'a' . $wqar_at : 'div'; // phpcs:ignore WordPress.Security.EscapeOutput ?> class="rhero__latest">
+				<<?php echo $wqar_games ? 'span' : 'a' . $wqar_at . ' tabindex="-1" aria-hidden="true"'; // phpcs:ignore WordPress.Security.EscapeOutput ?> class="rhero__cover"<?php echo $wqar_games ? '' : ' style="background:' . esc_attr($wqar_top['pf'] !== '' ? wqar_launch_color($wqar_top['color']) : '#fff') . '"'; ?>><?php if ($wqar_src !== '') : ?><img src="<?php echo esc_url($wqar_src); ?>" alt=""><?php endif; ?></<?php echo $wqar_games ? 'span' : 'a'; ?>>
 				<span class="rhero__info">
 					<span class="nh-tags"><span class="rhero__badge"><?php echo esc_html(wqar_nh($wqar_kind . '_badge')); ?></span><?php echo $wqar_new; // phpcs:ignore WordPress.Security.EscapeOutput ?></span>
-					<strong class="rhero__name"><?php echo esc_html($wqar_nm); ?></strong>
+					<strong class="rhero__name"><?php echo $wqar_games ? esc_html($wqar_nm) : '<a' . $wqar_at . '>' . esc_html($wqar_nm) . '</a>'; // phpcs:ignore WordPress.Security.EscapeOutput ?></strong>
 					<?php if ($wqar_top['desc'] !== '') : ?><span class="rhero__meta"><?php echo esc_html($wqar_top['desc']); ?></span><?php endif; ?>
-					<span class="rhero__cta"><?php echo esc_html(wqar_nh($wqar_kind . '_btn')); ?></span>
+					<<?php echo $wqar_games ? 'span' : 'a' . $wqar_at . ' aria-label="' . esc_attr(wqar_nh('apps_btn') . ' ' . $wqar_nm) . '"'; // phpcs:ignore WordPress.Security.EscapeOutput ?> class="rhero__cta"><?php echo esc_html(wqar_nh($wqar_kind . '_btn')); ?></<?php echo $wqar_games ? 'span' : 'a'; ?>>
 				</span>
-			</a>
+			</<?php echo $wqar_games ? 'a' : 'div'; ?>>
 			<?php endif; ?>
 		</section>
 		<?php if (count($wqar_types) > 1) : ?>

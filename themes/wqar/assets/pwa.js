@@ -3,7 +3,9 @@
 	'use strict';
 	var bar = document.getElementById('pwa-bar');
 	if (!bar) return;
-	if ('serviceWorker' in navigator) navigator.serviceWorker.register(bar.dataset.sw, { scope: bar.dataset.scope }).catch(function () {});
+	/* داخل التطبيق: لا شريط، وللغلاف ملفه. ومن استعمل التطبيق لا يُستبدل ملفه بهذا */
+	var inApp = document.documentElement.classList.contains('in-app');
+	if (!inApp && 'serviceWorker' in navigator) navigator.serviceWorker.getRegistration(bar.dataset.scope).then(function (r) { if (!r) return navigator.serviceWorker.register(bar.dataset.sw, { scope: bar.dataset.scope }); }).catch(function () {});
 
 	var ua = navigator.userAgent || '', DAY = 864e5, EVER = 3650;
 	var app = bar.dataset.app, KEY = app === 'games' ? 'wqPwaHideGames' : 'wqPwaHide', CK = 'wqar_pwa_' + app;
