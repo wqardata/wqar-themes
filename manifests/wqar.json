@@ -1,9 +1,9 @@
 {
  "theme": "wqar",
- "version": "3.7",
- "package": "https://github.com/wqardata/wqar-themes/releases/download/wqar-v3.7/wqar-3.7.zip",
- "sha256": "a511e7f14ca91e723ce6cc00fbb13a684df59d940a6edc9bb111be6d3afb2146",
+ "version": "3.8",
+ "package": "https://github.com/wqardata/wqar-themes/releases/download/wqar-v3.8/wqar-3.8.zip",
+ "sha256": "4b409e4a5e8e89f6ff8119c44e2b2e4e8a7f1240e1a8a841bcac4f1c02a3707f",
  "requires": "6.0",
  "requires_php": "7.4",
- "notes": "التطبيق: الشريط السفلي فوق أزرار الهاتف، والسحب لأسفل يحدّث الصفحة"
+ "notes": "قائمة التطبيق صارت بطاقات تفاعلية في وسط الشاشة، وتُغلق بالسحب في أي اتجاه."
 }
