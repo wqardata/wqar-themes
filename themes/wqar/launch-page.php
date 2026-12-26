@@ -3,9 +3,9 @@
 get_header();
 $wqar_kind  = wqar_launch_view();
 $wqar_games = $wqar_kind === 'games';
-$wqar_all   = wqar_launch_list($wqar_kind);
-$wqar_types = $wqar_games ? array_values(array_unique(array_filter(array_column(wqar_launch_items($wqar_kind), 'desc'), 'strlen'))) : [];
-$wqar_top   = $wqar_all ? $wqar_all[0] : null; ?>
+$wqar_all   = wqar_launch_items($wqar_kind);
+$wqar_types = $wqar_games ? array_values(array_unique(array_filter(array_column($wqar_all, 'desc'), 'strlen'))) : [];
+$wqar_top   = wqar_launch_top($wqar_kind, $wqar_all); ?>
 <main id="main">
 <section class="section section--archive nh-page nh-page--<?php echo esc_attr($wqar_kind); ?>">
 	<div class="wrap">

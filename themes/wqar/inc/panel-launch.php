@@ -31,7 +31,7 @@ function wqp_launch_page( $kind ) {
 	if ( $kind === 'games' ) { wqp_launch_pick( $items ); }
 	$star = $kind === 'games' && wqar_games_pick()['mode'] === 'star' ? wqar_games_pick()['id'] : '';
 
-	echo '<section class="wqp-card"><header class="wqp-card__head"><h2>المضاف: ' . esc_html( number_format_i18n( count( $items ) ) ) . '</h2><p>الترتيب هنا هو ترتيب الظهور في الرئيسية' . ( $kind === 'games' ? '، وتتقدمها اللعبة المختارة' : '' ) . '.</p></header>';
+	echo '<section class="wqp-card"><header class="wqp-card__head"><h2>المضاف: ' . esc_html( number_format_i18n( count( $items ) ) ) . '</h2><p>' . ( $kind === 'games' ? 'الأحدث إضافةً يظهر أولًا، هنا وفي الموقع. والسهمان لترتيب الألعاب القديمة التي لا تاريخ لإضافتها.' : 'الترتيب هنا هو ترتيب الظهور في الرئيسية.' ) . '</p></header>';
 	if ( ! $items ) { echo '<p>لا شيء بعد.</p>'; }
 	echo '<ul class="wqp-llist">';
 	$n = count( $items );
@@ -44,8 +44,10 @@ function wqp_launch_page( $kind ) {
 			$on = $star === $it['id'];
 			wqp_launch_btn( $kind, 'star', $it['id'], $on ? 'star-filled' : 'star-empty', $on ? 'هذه هي اللعبة التي اخترتها' : 'اجعلها اللعبة المختارة', $it['hide'] || $name === '' );
 		}
-		wqp_launch_btn( $kind, 'up', $it['id'], 'arrow-up-alt2', 'تقديم', $i === 0 );
-		wqp_launch_btn( $kind, 'down', $it['id'], 'arrow-down-alt2', 'تأخير', $i === $n - 1 );
+		if ( $kind !== 'games' || ! $it['added'] ) { /* اللعبة ذات التاريخ مكانها بتاريخها */
+			wqp_launch_btn( $kind, 'up', $it['id'], 'arrow-up-alt2', 'تقديم', $i === 0 || ( $kind === 'games' && $items[ $i - 1 ]['added'] ) );
+			wqp_launch_btn( $kind, 'down', $it['id'], 'arrow-down-alt2', 'تأخير', $i === $n - 1 );
+		}
 		wqp_launch_btn( $kind, 'toggle', $it['id'], $it['hide'] ? 'hidden' : 'visibility', $it['hide'] ? 'إظهار في الرئيسية' : 'إخفاء من الرئيسية' );
 		echo '<a class="wqp-btn wqp-lbtn" title="تعديل" aria-label="تعديل" href="' . esc_url( wqp_url( $kind, array( 'item' => $it['id'] ) ) ) . '"><span class="dashicons dashicons-edit"></span></a>';
 		wqp_launch_btn( $kind, 'del', $it['id'], 'trash', 'حذف', false, 'حذف «' . $name . '» من القائمة؟' );
@@ -57,15 +59,16 @@ function wqp_launch_page( $kind ) {
 /** بطاقة «اللعبة المختارة»: طريقة الاختيار، ولعبة اليوم */
 function wqp_launch_pick( $items ) {
 	$p    = wqar_games_pick();
-	$list = wqar_launch_list( 'games' );
-	echo '<section class="wqp-card wqp-lpick"><header class="wqp-card__head"><h2>اللعبة المختارة</h2><p>' . ( $list ? 'المعروضة اليوم: <b>' . esc_html( wqar_launch_name( $list[0] ) ) . '</b>. تظهر أولًا في الرئيسية وفي أعلى صفحة الألعاب.' : 'لا توجد لعبة ظاهرة الآن.' ) . '</p></header>';
+	$list = wqar_launch_items( 'games' );
+	$top  = wqar_launch_top( 'games', $list );
+	echo '<section class="wqp-card wqp-lpick"><header class="wqp-card__head"><h2>اللعبة المختارة</h2><p>' . ( $top ? 'المعروضة اليوم: <b>' . esc_html( wqar_launch_name( $top ) ) . '</b>. تظهر في أعلى صفحة الألعاب وحدها.' : 'لا توجد لعبة ظاهرة الآن.' ) . '</p></header>';
 	if ( $p['mode'] === 'star' && ! in_array( $p['id'], array_column( $list, 'id' ), true ) ) {
 		$at = array_search( $p['id'], array_column( $items, 'id' ), true );
 		echo '<p class="wqp-note">' . ( $at === false ? 'اللعبة التي اخترتها بالنجمة حُذفت' : 'اللعبة التي اخترتها بالنجمة «' . esc_html( wqar_launch_name( $items[ $at ] ) ) . '» مخفية' ) . '، فتتغير اللعبة كل يوم ' . ( $at === false ? 'حتى تختار غيرها.' : 'حتى تُظهرها أو تختار غيرها.' ) . '</p>';
 	}
 	wqp_launch_form( 'games', 'pick' );
 	echo '<div class="wqp-radios" role="radiogroup" aria-label="طريقة اختيار اللعبة">';
-	foreach ( array( 'daily' => 'تتغير كل يوم', 'star' => 'لعبة أختارها بالنجمة', 'first' => 'الأولى في الترتيب' ) as $m => $label ) {
+	foreach ( array( 'daily' => 'تتغير كل يوم', 'star' => 'لعبة أختارها بالنجمة', 'first' => 'أحدث لعبة' ) as $m => $label ) {
 		echo '<label class="wqp-check"><input type="radio" name="mode" value="' . esc_attr( $m ) . '"' . checked( $p['mode'], $m, false ) . '> ' . esc_html( $label ) . '</label>';
 	}
 	echo '</div><button type="submit" class="wqp-btn wqp-btn--primary">حفظ</button></form></section>';
@@ -171,7 +174,7 @@ add_action( 'admin_post_wqp_launch', function () {
 		update_option( 'wqar_games_pick', $p, true );
 		do_action( 'litespeed_purge_all' );
 		if ( $p['mode'] === 'daily' ) { $go( 'ok', 'حُفظ. تتغير اللعبة المختارة كل يوم.' ); }
-		if ( $p['mode'] === 'first' ) { $go( 'ok', 'حُفظ. اللعبة المختارة هي الأولى في الترتيب.' ); }
+		if ( $p['mode'] === 'first' ) { $go( 'ok', 'حُفظ. اللعبة المختارة هي أحدث لعبة.' ); }
 		$i = array_search( $p['id'], $ids, true );
 		$go( 'ok', $i === false ? 'حُفظ. اختر لعبة بزر النجمة بجانبها.' : 'اللعبة المختارة الآن «' . wqar_launch_name( $vis[ $i ] ) . '». لتغييرها اضغط النجمة بجانب لعبة أخرى.' );
 	}

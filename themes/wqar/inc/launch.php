@@ -4,7 +4,7 @@ if (!defined('ABSPATH')) exit;
 /* ===== الألعاب والتطبيقات في الرئيسية =====
    خياران: wqar_games وwqar_apps. تُدار من اللوحة (inc/panel-launch.php)، وتُعرض في parts/home-new.php.
    العنصر: id، name، url، desc (وصف التطبيق أو نوع اللعبة)، img (صورة اللعبة)، icon، shot (شاشة التطبيق)، color، ext (صفحة مستقلة)، hide، nowin (لا يظهر في نافذة التطبيق المثبّت)، pf (منصة من منصات الموقع)، added (وقت الإضافة لشارة «جديد»، و0 لما كان قبلها).
-   اللعبة المختارة: خيار wqar_games_pick (انظر wqar_launch_list).
+   اللعبة المختارة: خيار wqar_games_pick (انظر wqar_launch_top).
    الصورة: رقم مرفق في مكتبة الوسائط، أو «seed:اسم» لصورة مرفقة بالقالب. */
 
 function wqar_launch_kinds() {
@@ -65,11 +65,19 @@ function wqar_launch_items($kind, $all = false) {
 		if (!$all && ($it['hide'] || $it['url'] === '' || wqar_launch_name($it) === '')) continue;
 		$out[] = $it;
 	}
-	return $out;
+	return $kind === 'games' ? wqar_launch_newest($out) : $out;
+}
+
+/* الألعاب من الأحدث إلى الأقدم (طلب المالك). ما لا تاريخ له (قبل 3.2) يأتي بعدها بترتيب اللوحة. usort لا يحفظ ترتيب المتساوي قبل PHP 8، فالمفتاح الثاني مكانه */
+function wqar_launch_newest($items) {
+	$t = array_map(function ($it) { return (int) $it['added']; }, $items);
+	$i = array_keys($items);
+	array_multisort($t, SORT_DESC, SORT_NUMERIC, $i, SORT_ASC, SORT_NUMERIC);
+	return array_map(function ($k) use ($items) { return $items[$k]; }, $i);
 }
 
 /* ---------- اللعبة المختارة ----------
-   mode: daily تتغير كل يوم (الافتراضي)، star التي عليها النجمة (id)، first الأولى في الترتيب */
+   mode: daily تتغير كل يوم (الافتراضي)، star التي عليها النجمة (id)، first أحدث لعبة (أول الترتيب) */
 function wqar_games_pick() {
 	$v = get_option('wqar_games_pick', null);
 	$v = is_array($v) ? $v : [];
@@ -96,13 +104,11 @@ function wqar_games_top_id($items, $time = null) {
 	return $ids[wqar_games_day($time) % count($ids)];
 }
 
-/** العناصر الظاهرة كما تُعرض، والمختار أولها. للرئيسية وصفحة العرض معًا، فلا تختلف الشارة بينهما. التطبيقات بترتيب اللوحة. */
-function wqar_launch_list($kind, $time = null) {
-	$items = wqar_launch_items($kind);
-	if ($kind !== 'games' || !$items) return $items;
-	$at  = (int) array_search(wqar_games_top_id($items, $time), array_column($items, 'id'), true);
-	$top = array_splice($items, $at, 1);
-	return array_merge($top, $items);
+/** العنصر الذي في أعلى صفحة العرض: اللعبة المختارة، وفي التطبيقات أول الترتيب. القائمة تحته والرئيسية لا تتأثران به (طلب المالك) */
+function wqar_launch_top($kind, $items, $time = null) {
+	if (!$items) return null;
+	if ($kind !== 'games') return $items[0];
+	return $items[(int) array_search(wqar_games_top_id($items, $time), array_column($items, 'id'), true)];
 }
 
 /* شارة «جديد» (inc/card-controls.php). لا تظهر إلا على ما أُضيف من اللوحة */
