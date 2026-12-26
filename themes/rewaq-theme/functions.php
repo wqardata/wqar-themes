@@ -46,6 +46,7 @@ require_once get_template_directory() . '/inc/new-badge.php'; /* شارة «جد
 require_once get_template_directory() . '/inc/course-colors.php';
 require_once get_template_directory() . '/inc/course-design.php';
 require_once get_template_directory() . '/inc/header-footer.php';
+require_once get_template_directory() . '/inc/footer-row.php'; /* التذييل الموحّد في سطر واحد */
 require_once get_template_directory() . '/inc/short-links.php';
 require_once get_template_directory() . '/inc/customizer-organize.php'; /* ترتيب لوحة التخصيص: تجميع المتعلقات في لوحات */
 require_once get_template_directory() . '/inc/members/members.php'; /* قاعدة بيانات الأعضاء: الاشتراك والتقدم في جداول مخصصة (يجب أن يسبق استخدام RWM_Repo وقت التشغيل فقط) */

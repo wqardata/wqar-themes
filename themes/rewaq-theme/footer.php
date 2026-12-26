@@ -1,5 +1,7 @@
 </main>
 <?php if ( ! rw_elementor_location( 'footer' ) && rwh_bool( 'footer_show', true ) ) :
+	if ( rwh_ft_shown() ) : echo rwh_ft_html(); // phpcs:ignore WordPress.Security.EscapeOutput -- مُهرّب في inc/footer-row.php
+	else :
 	$rw_copy   = str_replace( array( '{year}', '{site}' ), array( date_i18n( 'Y' ), get_bloginfo( 'name' ) ), (string) rwh_mod( 'footer_copy', 'جميع الحقوق محفوظة © {year} {site}' ) );
 	$rw_layout = rwh_mod( 'footer_layout', 'center' ) === 'classic' ? 'classic' : 'center';
 	$rw_social = rwh_bool( 'footer_social', true ) ? rwh_social_html( 'footer', (string) rwh_mod( 'footer_social_style', 'text' ) ) : '';
@@ -37,7 +39,7 @@
   </div>
   <?php endif; ?>
 </footer>
-<?php endif; ?>
+<?php endif; endif; ?>
 <?php wp_footer(); ?>
 </body>
 </html>

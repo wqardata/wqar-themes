@@ -251,6 +251,11 @@ add_action( 'customize_register', function ( $wp ) {
 	$wp->add_section( $S, array( 'title' => 'التذييل', 'priority' => 32, 'description' => 'ألوان التذييل من «ألوان الموقع ← التذييل».' ) );
 	$n = 0;
 	$reg( 'footer_show',   $S, 'bool', true, 'إظهار التذييل' );
+	$reg( 'footer_row',    $S, 'bool', true, 'سطر واحد: الشعار والأيقونات', array( 'desc' => 'أوقفه ليعود التذييل السابق وتخطيطه ونص الحقوق.' ) );
+	$reg( 'ft_yt1_name',   $S, 'text', 'وقار للمعرفة', 'اسم قناة يوتيوب الأولى' );
+	$reg( 'ft_yt1_url',    $S, 'url', 'https://www.youtube.com/@wqargroup', 'رابط القناة الأولى' );
+	$reg( 'ft_yt2_name',   $S, 'text', '', 'اسم قناة يوتيوب الثانية', array( 'desc' => 'فارغ = اسم الموقع.' ) );
+	$reg( 'ft_yt2_url',    $S, 'url', 'https://www.youtube.com/@edu.wqargroup', 'رابط القناة الثانية', array( 'desc' => 'فارغ = قناة واحدة، والأيقونة تفتحها بلا نافذة.' ) );
 	$reg( 'footer_layout', $S, 'sel', 'center', 'تخطيط التذييل', array( 'choices' => array( 'center' => 'متوسط (التواصل والشعار فوق، والحقوق تحتهما)', 'classic' => 'كلاسيكي (سطر واحد)' ) ) );
 	$reg( 'footer_copy',   $S, 'area', 'جميع الحقوق محفوظة © {year} {site}', 'نص الحقوق', array( 'desc' => 'استخدم {year} للسنة و{site} لاسم الموقع.' ) );
 	$reg( 'footer_logo',   $S, 'img', 0, 'شعار التذييل (اختياري)', array( 'desc' => 'فارغ = شعار «هوية الموقع».' ) );
