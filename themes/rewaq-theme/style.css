@@ -180,6 +180,11 @@ div.rw-card__img{aspect-ratio:16/10}
 .rw-footer__info{display:flex;flex-direction:column;align-items:center;gap:.6rem}
 .rw-footer-nav ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:1.2rem}
 @media (max-width:767px){.rw-footer__top{flex-direction:column;gap:1rem}.rw-footer__logo{order:-1}}
+/* الصفحات القصيرة: الفوتر عند أسفل الشاشة بلا فراغ تحته (يُطرح شريط المدير إن ظهر، وهو مخفي داخل التطبيق) */
+body{min-height:100vh;min-height:100dvh}
+html:not(.in-app) .admin-bar{min-height:calc(100vh - 32px);min-height:calc(100dvh - 32px)}
+@media (max-width:782px){html:not(.in-app) .admin-bar{min-height:calc(100vh - 46px);min-height:calc(100dvh - 46px)}}
+.rw-footer{position:sticky;top:100vh}
 
 /* تابلت وهاتف: القائمة تتحول إلى أيقونة */
 @media (max-width:1024px){

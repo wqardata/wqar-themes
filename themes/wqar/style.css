@@ -219,6 +219,11 @@ html[dir="ltr"] .platforms--pos-left .platform { flex-direction: row; }
 }
 .footer-nav ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 1.2rem; }
 .site-footer a { color: var(--footer-link, #fff); margin-inline-end: 1.2rem; }
+/* الصفحة القصيرة: الفوتر في أسفل الشاشة بلا فراغ تحته، والطويلة لا يتغير فيها شيء. ولمن يظهر له شريط اللوحة يُطرح ارتفاعه */
+body { min-height: 100vh; min-height: 100dvh; }
+.site-footer { position: sticky; top: 100vh; }
+html:not(.in-app) .wqp-has-bar { min-height: calc(100vh - 32px); min-height: calc(100dvh - 32px); }
+@media (max-width: 782px) { html:not(.in-app) .wqp-has-bar { min-height: calc(100vh - 46px); min-height: calc(100dvh - 46px); } }
 
 
 /* وسائل التواصل */

@@ -318,6 +318,11 @@ a.plat:focus-visible{outline:2px solid var(--accent);outline-offset:6px;border-r
 /* Footer */
 .site-footer{padding:34px 0 44px;border-top:1px solid var(--line);color:var(--muted);font-size:.92rem}
 .site-footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+/* الصفحات القصيرة: الفوتر عند أسفل الشاشة بلا فراغ تحته (يُطرح شريط المدير إن ظهر، وهو مخفي داخل التطبيق) */
+body{min-height:100vh;min-height:100dvh}
+html:not(.in-app) .admin-bar{min-height:calc(100vh - 32px);min-height:calc(100dvh - 32px)}
+@media (max-width:782px){html:not(.in-app) .admin-bar{min-height:calc(100vh - 46px);min-height:calc(100dvh - 46px)}}
+.site-footer{position:sticky;top:100vh}
 
 /* Inner pages */
 main.page{padding:130px 0 70px;min-height:70vh}
