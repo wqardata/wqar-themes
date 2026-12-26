@@ -26,6 +26,7 @@ add_action('wp_head', function () {
 require_once get_template_directory() . '/inc/mushaf.php'; /* المصاحف الصوتية: قسم مستقل تمامًا عن الحلقات */
 require_once get_template_directory() . '/inc/new-badge.php'; /* شارة «جديد» على الحلقات */
 require_once get_template_directory() . '/inc/footer-design.php'; /* تحكم كامل بالتذييل من التخصيص */
+require_once get_template_directory() . '/inc/footer-row.php'; /* التذييل الموحّد في سطر واحد */
 require_once get_template_directory() . '/inc/google-settings.php'; /* مفتاح جوجل: صفحة الإعدادات في لوحة التحكم، ومفتاح المتصفح لبث درايف في الموقع */
 require_once get_template_directory() . '/inc/site-core.php'; /* التحديث والبريد وصفحة الإنقاذ وحماية الدخول */
 require_once get_template_directory() . '/inc/privacy.php'; /* خصوصية الموقع */

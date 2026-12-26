@@ -1,4 +1,5 @@
-<?php if (get_theme_mod('sada_f_show', true)) : ?>
+<?php if (sada_ft_shown()) : echo sada_ft_html(); // phpcs:ignore WordPress.Security.EscapeOutput -- مُهرّب في inc/footer-row.php
+elseif (get_theme_mod('sada_f_show', true)) : ?>
 <footer class="site-footer">
   <div class="wrap">
     <?php if (has_nav_menu('footer')) : ?>
