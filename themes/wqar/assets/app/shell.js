@@ -21,7 +21,7 @@
 	}
 	/* الصفحة تملأ الشاشة وتمر خلف الترويسة والشريطين، فالزجاج حقيقي. وهذه المسافات تُترك في أولها وآخرها */
 	function gaps() { return { top: $('head').offsetHeight + (t ? 42 : 0) + ($('off').hidden ? 0 : 30), bottom: $('tabs').offsetHeight }; }
-	function spread() { var g = gaps(), s = g.top + ':' + g.bottom; if (spread.s === s) return; spread.s = s; $('pull').style.top = g.top - 46 + 'px'; Object.keys(sites).forEach(function (k) { sites[k].stack.forEach(function (p) { send(p, { wq: 'gaps', gaps: g }); }); }); }
+	function spread() { if (over === unside) place(); var g = gaps(), s = g.top + ':' + g.bottom; if (spread.s === s) return; spread.s = s; $('pull').style.top = g.top - 46 + 'px'; Object.keys(sites).forEach(function (k) { sites[k].stack.forEach(function (p) { send(p, { wq: 'gaps', gaps: g }); }); }); }
 	window.addEventListener('resize', function () { spread(); });
 	/* ترويسات المواقع الثلاثة تُجلب عند فتح التطبيق، فالقائمة والحساب جاهزان قبل أن تكتمل الصفحة. وآخر ما جُلب يبقى لانقطاع الاتصال */
 	var heads = {}; try { heads = JSON.parse(localStorage.getItem('wq:heads')) || {}; } catch (e) {}
@@ -148,6 +148,8 @@
 		box.appendChild(b); return b;
 	}
 	function unside() { var f = $('side'); f.classList.remove('open'); f.firstElementChild.style.transform = f.firstElementChild.style.transition = ''; $('menu').setAttribute('aria-expanded', 'false'); clearTimeout(unside.t); unside.t = setTimeout(function () { f.hidden = true; }, 220); each('#view,#tabs,#now,#head', function (e) { e.inert = false; }); }
+	/* مكانها تحت الترويسة وشريط الصوت وشريط انقطاع الاتصال، ويُعاد إن ظهر أحدهما أو اختفى وهي مفتوحة (spread). بلا قياس: شريط الصوت ينزل بحركة تبدأ من صفر */
+	function place() { var g = gaps(), d = $('side').firstElementChild.style; d.marginTop = g.top + 8 + 'px'; d.maxHeight = 'calc(100% - ' + (g.top + g.bottom + 16) + 'px)'; }
 	$('menu').onclick = function () {
 		var f = $('side'), box = f.querySelector('nav'), p = shown, x = sites[cur], here = new URL(p.url, x.origin); box.textContent = box.className = '';
 		/* بلا ما هو في الشريط السفلي: المواقع وتطبيقاتنا. وأي رابط خارجي غيرها يبقى ويفتح منفصلًا */
@@ -157,8 +159,7 @@
 		});
 		if (p.account) card(box, p.account, function () { shut(function () { ask(p, { wq: 'account' }); }); });
 		if (!box.firstChild) return;
-		f.firstElementChild.style.marginTop = gaps().top + 8 + 'px'; f.firstElementChild.style.maxHeight = 'calc(100% - ' + (gaps().top + gaps().bottom + 16) + 'px)';
-		clearTimeout(unside.t); f.firstElementChild.style.transform = ''; f.hidden = false; f.offsetWidth; f.classList.add('open'); $('menu').setAttribute('aria-expanded', 'true'); lay(unside);
+		clearTimeout(unside.t); f.firstElementChild.style.transform = ''; place(); f.hidden = false; f.offsetWidth; f.classList.add('open'); $('menu').setAttribute('aria-expanded', 'true'); lay(unside);
 		each('#view,#tabs,#now,#head', function (e) { e.inert = true; }); box.querySelector('button').focus({ preventScroll: true });
 	};
 	$('side').onclick = function (e) { if (e.target === this) shut(); };
