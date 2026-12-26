@@ -117,18 +117,66 @@
 		if (q) shut(function () { open(sites[k].origin + '/?s=' + encodeURIComponent(q)); });
 	};
 
-	/* القائمة الجانبية: قائمة الموقع المفتوح كما هي في ترويسته، بعرض أطول نص فيها */
-	function unside() { var f = $('side'); f.classList.remove('open'); clearTimeout(unside.t); unside.t = setTimeout(function () { f.hidden = true; }, 260); each('#view,#tabs,#now,#head', function (e) { e.inert = false; }); }
+	/* قائمة الموقع: بطاقات تنزل تحت الترويسة، فيها قائمة الموقع المفتوح كما هي في ترويسته. الأيقونة من الاسم، وأقسام رواق بأيقوناتها في رواق (rw_*_title_icon)، وما لا يُعرف له أيقونة عامة */
+	var icons = [
+		[/حساب/, '<circle cx="12" cy="8" r="4"/><path d="M4.500 20c.6-3.800 3.700-6 7.500-6s6.900 2.200 7.500 6"/>'],
+		[/مصحف|قر[آا]ن/, '<path d="M12 6.500C10 5 7 4.500 3.500 4.500v13.500c3.500 0 6.500.5 8.500 2 2-1.500 5-2 8.500-2V4.500C17 4.500 14 5 12 6.500zM12 6.500V20"/>'],
+		[/لعب|ألعاب|العاب/, '<path d="M8 7h8a5 5 0 0 1 4.900 4l.8 4.200a2.600 2.600 0 0 1-4.700 1.900L15.500 15h-7L7 17.100a2.600 2.600 0 0 1-4.700-1.900L3.100 11A5 5 0 0 1 8 7zM8.500 9.500v3M7 11h3M15 11h.01M17 11h.01"/>'],
+		[/صغار|طفال|شاشة/, '<rect x="3" y="7.500" width="18" height="12" rx="2.500"/><path d="M8 3.500l4 4 4-4"/>'],
+		[/مرئي|فيديو|مقاطع/, '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10.500 9.300v5.400l4.500-2.700z"/>'],
+		[/إصدار|اصدار|مطبوع|كتب|كتاب|مكتبة/, '<path d="M4 4.500h4v15H4zM8 4.500h4v15H8zM12.800 5.800l3.900-1 3.800 14.200-3.900 1zM4 8.500h4M8 15.500h4"/>'],
+		[/مساق|دور[ةا]|درس|دروس/, '<path d="M21.420 10.922a1 1 0 0 0-.019-1.838L12.830 5.180a2 2 0 0 0-1.660 0L2.600 9.080a1 1 0 0 0 0 1.832l8.570 3.908a2 2 0 0 0 1.660 0z"/><path d="M22 10v6"/><path d="M6 12.500V16a6 3 0 0 0 12 0v-3.500"/>'],
+		[/حقيبة|حقائب/, '<path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/>'],
+		[/مجموع/, '<path d="M12.830 2.180a2 2 0 0 0-1.660 0L2.600 6.080a1 1 0 0 0 0 1.830l8.580 3.910a2 2 0 0 0 1.660 0l8.580-3.900a1 1 0 0 0 0-1.830z"/><path d="M22 17.650l-9.170 4.160a2 2 0 0 1-1.660 0L2 17.650"/><path d="M22 12.650l-9.170 4.160a2 2 0 0 1-1.660 0L2 12.650"/>'],
+		[/دقائق|دقيقة|وقت/, '<rect width="20" height="14" x="2" y="5" rx="3"/><path d="M10 9.500l5 2.500-5 2.500z" fill="currentColor"/>'],
+		[/مقال|مدونة|أخبار/, '<path d="M6 3.500h8.500L19 8v12.500H6zM14 3.500V8.500h5M9 12.500h7M9 16h5"/>'],
+		[/إذاعة|اذاعة|بودكاست|برامج|حلقات/, '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11a6.500 6.500 0 0 0 13 0M12 17.500V21"/>'],
+		[/أناشيد|اناشيد|تلاو|صوت/, '<circle cx="6.500" cy="17.500" r="2.800"/><circle cx="17" cy="15.500" r="2.800"/><path d="M9.300 17.500V6.500l10.500-2v11"/>'],
+		[/متجر/, '<path d="M5.500 8h13l1 12h-15zM9 8V7a3 3 0 0 1 6 0v1"/>'],
+		[/تواصل|راسل|اتصل/, '<rect x="3" y="5.500" width="18" height="13" rx="2.500"/><path d="M4 7.500l8 6 8-6"/>'],
+		[/من نحن|عن /, '<circle cx="12" cy="12" r="8.500"/><path d="M12 11v5M12 8h.01"/>'],
+		[/./, '<path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/>']
+	];
+	function card(box, text, act) {
+		var b = document.createElement('button'), i = document.createElement('i'); b.type = 'button'; i.setAttribute('aria-hidden', 'true');
+		i.innerHTML = '<svg viewBox="0 0 24 24">' + (icons.filter(function (x) { return x[0].test(text); })[0] || icons[icons.length - 1])[1] + '</svg>';
+		b.appendChild(i); b.appendChild(document.createTextNode(text)); b.style.setProperty('--i', box.children.length);
+		b.onclick = function () {
+			if (box.className) return; box.className = 'go'; b.classList.add('pick'); if (navigator.vibrate) navigator.vibrate(8);
+			setTimeout(function () { if (over === unside) act(); }, matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 170);
+		};
+		box.appendChild(b); return b;
+	}
+	function unside() { var f = $('side'); f.classList.remove('open'); f.firstElementChild.style.transform = f.firstElementChild.style.transition = ''; $('menu').setAttribute('aria-expanded', 'false'); clearTimeout(unside.t); unside.t = setTimeout(function () { f.hidden = true; }, 220); each('#view,#tabs,#now,#head', function (e) { e.inert = false; }); }
 	$('menu').onclick = function () {
-		var f = $('side'), box = f.querySelector('nav'), p = shown, x = sites[cur]; box.textContent = '';
-		f.querySelector('span').innerHTML = document.querySelector('[data-site=' + cur + ']').innerHTML; f.querySelector('b').textContent = x.name; f.querySelector('small').textContent = p.sub || '';
+		var f = $('side'), box = f.querySelector('nav'), p = shown, x = sites[cur], here = new URL(p.url, x.origin); box.textContent = box.className = '';
 		/* بلا ما هو في الشريط السفلي: المواقع وتطبيقاتنا. وأي رابط خارجي غيرها يبقى ويفتح منفصلًا */
-		(p.menu || []).filter(function (m) { return !dup(m.url, x.origin); }).forEach(function (m) { var b = document.createElement('button'); b.type = 'button'; b.textContent = m.t; b.onclick = function () { if (origins.indexOf(new URL(m.url).origin) < 0) { window.open(m.url, '_blank', 'noopener'); return shut(); } shut(function () { open(m.url); }); }; box.appendChild(b); });
-		if (p.account) { var ac = document.createElement('button'); ac.type = 'button'; ac.className = 'acct'; ac.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.500 20c.6-3.800 3.700-6 7.500-6s6.900 2.200 7.500 6"/></svg>'; ac.appendChild(document.createTextNode(p.account)); ac.onclick = function () { shut(function () { ask(p, { wq: 'account' }); }); }; box.insertBefore(ac, box.firstChild); }
-		clearTimeout(unside.t); f.hidden = false; f.offsetWidth; f.classList.add('open'); lay(unside);
-		each('#view,#tabs,#now,#head', function (e) { e.inert = true; }); (box.querySelector('button') || document.body).focus({ preventScroll: true });
+		(p.menu || []).filter(function (m) { return !dup(m.url, x.origin); }).forEach(function (m) {
+			var u = new URL(m.url), b = card(box, m.t, function () { if (origins.indexOf(u.origin) < 0) { window.open(m.url, '_blank', 'noopener'); return shut(); } shut(function () { open(m.url); }); });
+			if (!u.hash && u.pathname !== '/' && u.origin === here.origin && u.search === here.search && u.pathname.replace(/\/$/, '') === here.pathname.replace(/\/$/, '')) b.setAttribute('aria-current', 'page');
+		});
+		if (p.account) card(box, p.account, function () { shut(function () { ask(p, { wq: 'account' }); }); });
+		if (!box.firstChild) return;
+		f.firstElementChild.style.marginTop = gaps().top + 8 + 'px'; f.firstElementChild.style.maxHeight = 'calc(100% - ' + (gaps().top + gaps().bottom + 16) + 'px)';
+		clearTimeout(unside.t); f.firstElementChild.style.transform = ''; f.hidden = false; f.offsetWidth; f.classList.add('open'); $('menu').setAttribute('aria-expanded', 'true'); lay(unside);
+		each('#view,#tabs,#now,#head', function (e) { e.inert = true; }); box.querySelector('button').focus({ preventScroll: true });
 	};
 	$('side').onclick = function (e) { if (e.target === this) shut(); };
+	/* السحب في أي اتجاه يغلقها وتخرج معه، من البطاقات أو مما حولها. وإن كانت أطول من الشاشة فالسحب الرأسي يمرّرها، والجانبي يغلق */
+	(function (f) {
+		var d = f.firstElementChild, a = null, x = 0, y = 0;
+		f.addEventListener('touchstart', function (e) { a = e.touches.length === 1 && over === unside ? e.touches[0] : null; x = y = 0; }, { passive: true });
+		f.addEventListener('touchmove', function (e) {
+			if (!a) return; var t = e.touches[0]; x = t.clientX - a.clientX; y = t.clientY - a.clientY;
+			if (d.scrollHeight > d.clientHeight + 1) { if (Math.abs(y) > Math.abs(x)) { a = null; d.style.transition = d.style.transform = ''; return; } y = 0; }
+			d.style.transition = 'none'; d.style.transform = 'translate(' + x + 'px,' + y + 'px)';
+		}, { passive: true });
+		f.addEventListener('touchend', function () {
+			if (!a) return; a = null; d.style.transition = d.style.transform = '';
+			if (Math.hypot(x, y) > 45 && over === unside) { shut(); d.style.transform = 'translate(' + x * 2.5 + 'px,' + y * 2.5 + 'px)'; }
+		});
+		f.addEventListener('touchcancel', function () { a = null; d.style.transition = d.style.transform = ''; });
+	})($('side'));
 	/* النقاط: إعدادات التطبيق كله، وهي نفسها في كل موقع. تنزل تحت الترويسة وشريط الصوت */
 	$('dots').onclick = function () {
 		var box = $('pop').firstElementChild; box.innerHTML = '<h2>إعدادات التطبيق</h2>';

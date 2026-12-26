@@ -27,7 +27,7 @@ $wqar_name  = $wqar_sites[0]['name'];
 </head>
 <body>
 <header id="head">
-	<button id="menu" type="button" aria-label="قائمة الموقع" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+	<button id="menu" type="button" aria-label="قائمة الموقع" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg></button>
 	<span id="ava" role="img"></span>
 	<form id="find" role="search" hidden><input type="search" enterkeyhint="search" aria-label="بحث" autocomplete="off"></form>
 	<button id="sch" type="button" aria-label="بحث"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/></svg></button>
@@ -53,7 +53,7 @@ $wqar_name  = $wqar_sites[0]['name'];
 <div id="veil" hidden></div>
 <div id="hits" aria-live="polite" hidden></div>
 <div id="pop" hidden><div role="menu" aria-label="إعدادات التطبيق"></div></div>
-<div id="side" role="dialog" aria-modal="true" aria-label="قائمة الموقع" hidden><div><div class="top"><span></span><b></b><small></small></div><nav></nav></div></div>
+<div id="side" role="dialog" aria-modal="true" aria-label="قائمة الموقع" hidden><div><nav></nav><u aria-hidden="true"></u></div></div>
 <div id="tip" role="status" hidden></div>
 <div id="mini" hidden><div></div></div>
 <div id="full" role="dialog" aria-modal="true" aria-labelledby="ft" hidden>
