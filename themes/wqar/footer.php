@@ -1,6 +1,7 @@
 </main>
 <?php
 if (!get_theme_mod('wqar_footer_show', true)) { wp_footer(); echo '</body></html>'; return; }
+if (wqar_ft_shown()) { echo wqar_ft_html(); wp_footer(); echo '</body></html>'; return; } // phpcs:ignore WordPress.Security.EscapeOutput -- مُهرّب في inc/footer-row.php
 $l = wqar_links();
 $copy = get_theme_mod('wqar_footer_copy', '© {year} {site}. الإصدارات حقوقها محفوظة لأصحابها.');
 $copy = str_replace(['{year}', '{site}'], [date('Y'), get_bloginfo('name')], $copy);

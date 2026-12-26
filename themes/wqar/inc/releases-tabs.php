@@ -10,7 +10,8 @@ function wqar_rt_defaults() {
 	return ['show_tabs' => true, 'show_all_tab' => true, 'showcase' => true, 'hero_title' => 'مكتبة الإصدارات', 'hero_sub' => 'كتب وكراسات ومرئيات ومقالات مجانية، حمّلها واقرأها وشاركها.', 'hero_badge' => '', 'box_print' => 'الأكثر مشاهدة من المطبوعات', 'box_video' => 'أحدث المرئيات', 'box_article' => 'أحدث المقالات', 'latest_cta' => 'تصفّح الإصدار', 'show_sub' => true, 'media_rows' => true, 'media_count' => 4,
 		'tab_all' => 'الكل', 'tab_print' => 'مطبوعات', 'tab_article' => 'مقالات', 'articles_all' => true, 'article_list' => true, 'tab_visual' => 'مرئيات', 'tab_audio' => 'صوتيات', 'row_all' => 'عرض الكل'];
 }
-function wqar_rt_on($k)   { $d = wqar_rt_defaults(); return (bool) get_theme_mod('wqar_rt_' . $k, $d[$k]); }
+/* مع الشكل الحديث كل قسم صفحة وحده: التبويبات تعمل في الرابط ولا تُعرض، ولا «الكل» */
+function wqar_rt_on($k)   { $hm = ['show_tabs' => true, 'showcase' => true, 'show_all_tab' => false, 'media_rows' => false]; if (isset($hm[$k]) && wqar_hm_on()) return $hm[$k]; $d = wqar_rt_defaults(); return (bool) get_theme_mod('wqar_rt_' . $k, $d[$k]); }
 function wqar_rt_img_w() { return min(240, max(60, (int) get_theme_mod('wqar_rt_article_img', 120))); }
 function wqar_rt_text($k) { $d = wqar_rt_defaults(); $v = get_theme_mod('wqar_rt_' . $k, $d[$k]); return is_string($v) && $v !== '' ? $v : $d[$k]; }
 
@@ -25,7 +26,7 @@ function wqar_rt_default_type() {
 	if ($d !== null) return $d;
 	if (!wqar_rt_on('show_tabs') || wqar_rt_on('show_all_tab')) return $d = 'all';
 	$has = ['print' => wqar_rt_has(wqar_book_types()), 'visual' => wqar_rt_has('wqar_visual'), 'article' => wqar_rt_has('post'), 'audio' => wqar_rt_has('wqar_audio')];
-	if (count(array_filter($has)) < 2) return $d = 'all'; /* التبويبات لا تظهر أصلًا */
+	if (!wqar_hm_on() && count(array_filter($has)) < 2) return $d = 'all'; /* التبويبات لا تظهر أصلًا */
 	foreach ($has as $k => $on) if ($on) return $d = $k;
 	return $d = 'all';
 }
@@ -89,7 +90,7 @@ add_action('pre_get_posts', function ($q) {
 }, 20);
 
 function wqar_rt_tabs() {
-	if (!wqar_rt_ctx() || !wqar_rt_on('show_tabs')) return;
+	if (!wqar_rt_ctx() || !wqar_rt_on('show_tabs') || wqar_hm_on()) return;
 	$has = [
 		'print'   => wqar_rt_has(wqar_book_types()),
 		'article' => wqar_rt_has('post'),
@@ -166,7 +167,7 @@ function wqar_rt_hero_ok() {
 	if (!wqar_rt_ctx() || !wqar_rt_on('show_tabs') || !wqar_rt_on('showcase')) return false;
 	$n = 0;
 	foreach ([wqar_book_types(), 'post', 'wqar_visual', 'wqar_audio'] as $t) if (wqar_rt_has($t)) $n++;
-	return $n >= 2;
+	return $n >= (wqar_hm_on() ? 1 : 2);
 }
 /* اللوحة المميزة (الأعمدة) في تبويب «الكل» فقط */
 function wqar_rt_showcase_ok() {
@@ -204,6 +205,7 @@ function wqar_rt_mini($kind) {
 
 /* الترويسة: تُطبع فوق التبويبات (بدل عنوان الصفحة) */
 function wqar_rt_showcase_hero() {
+	if (wqar_hm_on()) { wqar_hm_page_hero(); return; }
 	$types = wqar_book_types();
 	/* أحدث إصدار مطبوع */
 	$latest = wqar_releases(['post_type' => $types, 'posts_per_page' => 1, 'no_found_rows' => true]);

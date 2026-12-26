@@ -66,7 +66,7 @@ function wqar_nh_order() {
 function wqar_nh_gradient() {
 	$b = wqar_sanitize_color_opt(get_theme_mod('wqar_hero_bg2', ''));
 	$a = wqar_sanitize_color_opt(get_theme_mod('wqar_hero_bg', '')) ?: wqar_color('ink');
-	return wqar_nh('colors') && $b ? 'linear-gradient(' . (int) get_theme_mod('wqar_hero_bg_angle', 135) . 'deg,' . $a . ',' . $b . ')' : '';
+	return wqar_nh('colors') && $b ? 'linear-gradient(' . (wqar_hm_on() ? 360 - (int) get_theme_mod('wqar_hero_bg_angle', 135) : (int) get_theme_mod('wqar_hero_bg_angle', 135)) . 'deg,' . (wqar_hm_on() ? $b . ',' . $a : $a . ',' . $b) . ')' : '';
 }
 
 /* القائمة العلوية: [محدد القسم في الرئيسية أو فراغ لرابط خارجي، الاسم، الصفحة].
@@ -74,6 +74,7 @@ function wqar_nh_gradient() {
 function wqar_nh_sections() {
 	static $s = null;
 	if ($s !== null) return $s;
+	if (wqar_hm_on()) return $s = wqar_hm_sections();
 	$s    = [];
 	$home = in_array('releases', wqar_home_slots(), true);
 	$hub  = wqar_rt_hub_url();
@@ -106,7 +107,7 @@ function wqar_nh_nav_html() {
 		$q   = wp_parse_url($s[2]);
 		$own = isset($q['host']) && $q['host'] === wp_parse_url(home_url(), PHP_URL_HOST);
 		/* المرئيات تبويب في صفحة الإصدارات نفسها، فيُميَّز بينهما بالتبويب المفتوح */
-		$cur = $own && !is_front_page() && untrailingslashit(isset($q['path']) ? $q['path'] : '/') === $here && (!wqar_rt_ctx() || $vis === (strpos(isset($q['query']) ? $q['query'] : '', 'rtype=visual') !== false));
+		$cur = $own && !is_front_page() && untrailingslashit(isset($q['path']) ? $q['path'] : '/') === $here && (!wqar_rt_ctx() || !empty($s[3]) ? !wqar_rt_ctx() || (!empty($s[3]) && $s[3] === wqar_rtype()) : $vis === (strpos(isset($q['query']) ? $q['query'] : '', 'rtype=visual') !== false));
 		$o  .= '<li><a href="' . (is_front_page() && $s[0] !== '' ? esc_attr('#' . $s[0]) : esc_url($s[2])) . '"' . ($cur ? ' aria-current="page"' : '') . '>' . esc_html($s[1]) . '</a></li>';
 	}
 	return $o . (function_exists('wqar_pwa_menu_link') ? wqar_pwa_menu_link() : '') . '</ul>';
@@ -114,7 +115,7 @@ function wqar_nh_nav_html() {
 
 add_filter('body_class', function ($c) {
 	if (wqar_nh_nav_on()) $c[] = 'wqar-nh-nav';
-	if (is_front_page() && wqar_nh_hero_on()) $c[] = 'wqar-nh';
+	if (is_front_page() && !wqar_hm_on() && wqar_nh_hero_on()) $c[] = 'wqar-nh';
 	return $c;
 });
 

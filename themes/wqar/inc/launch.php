@@ -183,7 +183,7 @@ add_filter('redirect_canonical', function ($to) { return wqar_launch_view() !== 
 add_filter('template_include', function ($t) { return wqar_launch_view() !== '' ? get_template_directory() . '/launch-page.php' : $t; });
 add_filter('document_title_parts', function ($p) {
 	$k = wqar_launch_view();
-	return $k !== '' ? ['title' => wqar_nh($k . '_title'), 'site' => get_bloginfo('name')] : $p;
+	return $k !== '' ? ['title' => wqar_hm_on() ? wqar_hm($k) : wqar_nh($k . '_title'), 'site' => get_bloginfo('name')] : $p;
 });
 add_action('wp_head', function () {
 	$k = wqar_launch_view();

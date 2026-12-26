@@ -114,7 +114,8 @@ function wqar_customizer_layout() {
 				['الظل',                        ['wqar_header_shadow', 'wqar_header_shadow_when', 'wqar_header_shadow_color', 'wqar_header_shadow_opacity', 'wqar_header_shadow_blur', 'wqar_header_shadow_y']],
 			]],
 			'wqar_footer' => ['الفوتر', '', [
-				['الفوتر',                      ['wqar_footer_show', 'wqar_footer_layout', 'wqar_footer_bg']],
+				['الفوتر',                      ['wqar_footer_show', 'wqar_ft_row', 'wqar_footer_layout', 'wqar_footer_bg']],
+				['قناتا يوتيوب (سطر واحد)',      ['wqar_ft_yt1_name', 'wqar_ft_yt1_url', 'wqar_ft_yt2_name', 'wqar_ft_yt2_url']],
 				['الشعار',                      ['wqar_footer_logo', 'wqar_footer_logo_height']],
 				['نص الحقوق',                   array_merge(['wqar_footer_copy', 'wqar_footer_text'], $fp('footer'))],
 				['الروابط',                     ['wqar_footer_link']],
@@ -124,11 +125,18 @@ function wqar_customizer_layout() {
 
 		/* ================= 3) الصفحة الرئيسية ================= */
 		'wqar_home_panel' => ['وقار: الصفحة الرئيسية', 32, 'الأقسام بترتيب ظهورها في الصفحة.', [
-			'wqar_home_new' => ['الشكل الجديد والتطبيقات والألعاب', 'الواجهة والهيدر والفوتر، ثم القسمان وعناوينهما. التطبيقات والألعاب نفسها تُضاف من قسميهما في اللوحة.', [
-				['الشكل الجديد',                ['wqar_nh_hero', 'wqar_nh_mark', 'wqar_nh_pf_bar', 'wqar_nh_store_hide', 'wqar_nh_colors']],
+			'wqar_hm' => ['الرئيسية الحديثة', 'الأقسام وأغلفتها وأعدادها تتحدث وحدها. الشعار والاسم والجملة تحته من «الواجهة العلوية»، والتطبيقات والألعاب من قسميهما في اللوحة.', [
+				['الشكل',                       ['wqar_hm_on']],
+				['الواجهة والمنصات',            ['wqar_hm_search', 'wqar_hm_fan', 'wqar_hm_pf_order']],
+				['أسماء الأقسام (في القائمة العلوية أيضًا، والفارغ يخفيه منها)', ['wqar_hm_books', 'wqar_hm_visuals', 'wqar_hm_articles', 'wqar_hm_apps', 'wqar_hm_games', 'wqar_hm_all']],
+				['التطبيقات',                   ['wqar_hm_pin', 'wqar_hm_open']],
+				['أعلى صفحات الأقسام',          ['wqar_hm_cap_new', 'wqar_hm_cap_pick', 'wqar_hm_sub_print', 'wqar_hm_btn_print', 'wqar_hm_sub_visual', 'wqar_hm_btn_visual', 'wqar_hm_sub_article', 'wqar_hm_btn_article', 'wqar_hm_sub_audio', 'wqar_hm_btn_audio']],
+			]],
+			'wqar_home_new' => ['التطبيقات والألعاب، والشكل السابق', 'نصوص القسمين وصفحتيهما، ثم خيارات الشكل السابق (تعمل عند إيقاف «الرئيسية الحديثة»). الواجهة والهيدر والفوتر، ثم القسمان وعناوينهما. التطبيقات والألعاب نفسها تُضاف من قسميهما في اللوحة.', [
+				['الشكل السابق والألوان',       ['wqar_nh_hero', 'wqar_nh_mark', 'wqar_nh_pf_bar', 'wqar_nh_store_hide', 'wqar_nh_colors']],
 				['التطبيقات',                   ['wqar_nh_apps_show', 'wqar_nh_apps_title', 'wqar_nh_apps_all', 'wqar_nh_apps_sub', 'wqar_nh_apps_btn', 'wqar_nh_apps_badge', 'wqar_nh_apps_head', 'wqar_nh_apps_bg', 'wqar_nh_apps_bg2']],
 				['ألعاب الصغار',                ['wqar_nh_games_show', 'wqar_nh_games_title', 'wqar_nh_games_all', 'wqar_nh_games_sub', 'wqar_nh_games_badge', 'wqar_nh_games_btn', 'wqar_nh_games_tab', 'wqar_nh_games_head', 'wqar_nh_games_exit']],
-				['القائمة العلوية',             ['wqar_nh_nav', 'wqar_nh_nav_rel', 'wqar_nh_nav_vis', 'wqar_nh_nav_apps', 'wqar_nh_nav_games', 'wqar_nh_nav_rewaq', 'wqar_nh_nav_radio', 'wqar_nh_nav_kids']],
+				['القائمة العلوية (أسماؤها للشكل السابق)', ['wqar_nh_nav', 'wqar_nh_nav_rel', 'wqar_nh_nav_vis', 'wqar_nh_nav_apps', 'wqar_nh_nav_games', 'wqar_nh_nav_rewaq', 'wqar_nh_nav_radio', 'wqar_nh_nav_kids']],
 			]],
 			'wqar_home_order' => ['ترتيب الأقسام والمسافات', 'ترتيب أقسام الصفحة، وخط عناوين الأقسام (يشمل صفحة الأرشيف)، والمسافة بينها.', [
 				['ترتيب الأقسام',               ['wqar_home_slot1', 'wqar_home_slot2', 'wqar_home_slot3', 'wqar_home_slot4', 'wqar_home_slot5', 'wqar_home_slot6']],

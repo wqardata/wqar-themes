@@ -1,5 +1,7 @@
 <?php
 get_header();
+/* الرئيسية الحديثة (inc/home-modern.php). ما بعد هذا السطر هو الشكل السابق، ويعود من اللوحة */
+if (wqar_hm_on()) { get_template_part('parts/hm-home'); get_footer(); return; }
 $l = wqar_links();
 $wqar_hero_on  = (bool) get_theme_mod('wqar_hero_show', true);
 $wqar_layout   = get_theme_mod('wqar_hero_layout', 'split');
