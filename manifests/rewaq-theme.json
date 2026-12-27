@@ -1,9 +1,9 @@
 {
  "theme": "rewaq-theme",
- "version": "3.6",
- "package": "https://github.com/wqardata/wqar-themes/releases/download/rewaq-theme-v3.6/rewaq-theme-3.6.zip",
- "sha256": "da4a97c3559e50653e5da408852b3035bf6dcaf8d08aff60aff0d71d7ad10795",
+ "version": "3.7",
+ "package": "https://github.com/wqardata/wqar-themes/releases/download/rewaq-theme-v3.7/rewaq-theme-3.7.zip",
+ "sha256": "e5c9c3e8d3f1eb0ee700b2dcea98f1b6536d1186938b9c3354e7b9ab2814187c",
  "requires": "6.0",
  "requires_php": "7.4",
- "notes": "داخل التطبيق: السحب لأسفل من أعلى الصفحة يحدّثها"
+ "notes": "فوتر من سطر واحد بأيقونات جديدة وقناتي يوتيوب، وتحسين سرعة صفحة المساق"
 }
