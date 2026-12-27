@@ -23,6 +23,7 @@ function wqp_launch_page( $kind ) {
 	$items = wqar_launch_items( $kind, true );
 	$edit  = isset( $_GET['item'] ) ? sanitize_key( wp_unslash( $_GET['item'] ) ) : '';
 	foreach ( $items as $it ) { if ( $edit !== '' && $it['id'] === $edit ) { wqp_launch_edit( $kind, $it ); return; } }
+	if ( wqar_store_ask( $kind, $items ) ) { return; }
 
 	echo '<section class="wqp-card"><header class="wqp-card__head"><h2>' . esc_html( $k['add'] ) . '</h2><p>ضع الرابط فقط. يُجلب الاسم ' . ( $kind === 'games' ? 'والنوع والصورة' : 'والوصف والأيقونة واللون' ) . ' من الصفحة نفسها، وتظهر البطاقة في الرئيسية فورًا.</p></header>';
 	wqp_launch_form( $kind, 'add', '', ' class="wqp-ladd" data-wqp-wait' );
@@ -39,7 +40,7 @@ function wqp_launch_page( $kind ) {
 		$src  = wqar_launch_src( $kind === 'games' ? $it['img'] : $it['icon'], 'thumbnail' );
 		$name = wqar_launch_name( $it );
 		echo '<li class="' . ( $it['hide'] ? 'is-off' : '' ) . '"><span class="wqp-lth wqp-lth--' . esc_attr( $kind ) . '"' . ( $kind === 'apps' ? ' style="background:' . esc_attr( wqar_launch_color( $it['color'] ) ) . '"' : '' ) . '>' . ( $src !== '' ? '<img src="' . esc_url( $src ) . '" alt="" loading="lazy">' : '' ) . '</span>';
-		echo '<a class="wqp-lname" href="' . esc_url( wqp_url( $kind, array( 'item' => $it['id'] ) ) ) . '"><b>' . esc_html( $name !== '' ? $name : 'بلا اسم' ) . '</b><small>' . esc_html( $it['desc'] ) . ( $it['hide'] ? ' · مخفي' : '' ) . ( $it['ext'] ? ' · صفحة مستقلة' : '' ) . '</small></a><span class="wqp-lacts">';
+		echo '<a class="wqp-lname" href="' . esc_url( wqp_url( $kind, array( 'item' => $it['id'] ) ) ) . '"><b>' . esc_html( $name !== '' ? $name : 'بلا اسم' ) . '</b><small>' . esc_html( $it['desc'] ) . ( $it['hide'] ? ' · مخفي' : '' ) . ( $it['ext'] ? ' · صفحة مستقلة' : '' ) . ( $it['nostore'] ? ' · ليس في المتجر' : '' ) . '</small></a><span class="wqp-lacts">';
 		if ( $kind === 'games' ) {
 			$on = $star === $it['id'];
 			wqp_launch_btn( $kind, 'star', $it['id'], $on ? 'star-filled' : 'star-empty', $on ? 'هذه هي اللعبة التي اخترتها' : 'اجعلها اللعبة المختارة', $it['hide'] || $name === '' );
@@ -50,10 +51,11 @@ function wqp_launch_page( $kind ) {
 		}
 		wqp_launch_btn( $kind, 'toggle', $it['id'], $it['hide'] ? 'hidden' : 'visibility', $it['hide'] ? 'إظهار في الرئيسية' : 'إخفاء من الرئيسية' );
 		echo '<a class="wqp-btn wqp-lbtn" title="تعديل" aria-label="تعديل" href="' . esc_url( wqp_url( $kind, array( 'item' => $it['id'] ) ) ) . '"><span class="dashicons dashicons-edit"></span></a>';
-		wqp_launch_btn( $kind, 'del', $it['id'], 'trash', 'حذف', false, 'حذف «' . $name . '» من القائمة؟' );
+		wqar_store_del_button( $kind, $it, $name );
 		echo '</span></li>';
 	}
 	echo '</ul></section>';
+	wqar_store_card( $kind );
 }
 
 /** بطاقة «اللعبة المختارة»: طريقة الاختيار، ولعبة اليوم */
@@ -101,6 +103,7 @@ function wqp_launch_edit( $kind, $it ) {
 		echo '<div class="wqp-field"><label class="wqp-lchk"><input type="checkbox" name="win" value="1"' . checked( ! $it['nowin'], true, false ) . '> يظهر في نافذة «' . esc_html( wqar_app( 'title' ) ) . '» داخل التطبيق</label></div>';
 		wqp_launch_image( 'shot', 'صورة شاشة التطبيق', 'التقطها من جوالك وارفعها كما هي. بدونها يظهر داخل الهاتف شعار التطبيق واسمه.', $it );
 	}
+	wqar_store_inputs( $kind, $it );
 	echo '</div><p class="wqp-lsave"><button type="submit" class="wqp-btn wqp-btn--primary">حفظ</button></p></form>';
 	wqp_launch_form( $kind, 'refetch', $it['id'], ' data-wqp-wait' );
 	echo '<p class="wqp-lre"><button type="submit" class="wqp-btn" data-wqp-confirm="ستُستبدل المعلومات والصور بما في الصفحة الآن. أكمل؟"><span class="dashicons dashicons-update"></span> جلب المعلومات من الرابط من جديد</button></p></form></section>';
@@ -109,7 +112,7 @@ function wqp_launch_edit( $kind, $it ) {
 /** دمج ما جُلب من الرابط في العنصر. يعيد قائمة ما لم يوجد. */
 function wqp_launch_fill( $kind, &$it, $d ) {
 	$miss = array();
-	foreach ( array( 'name', 'desc', 'color' ) as $f ) { if ( $d[ $f ] !== '' ) { $it[ $f ] = $d[ $f ]; } }
+	foreach ( array( 'name', 'desc', 'color', 'about' ) as $f ) { if ( $d[ $f ] !== '' ) { $it[ $f ] = $d[ $f ]; } }
 	$it['ext'] = $d['ext'];
 	foreach ( $kind === 'games' ? array( 'img' => 'الصورة' ) : array( 'icon' => 'الأيقونة', 'shot' => 'صورة الشاشة' ) as $f => $label ) {
 		$a = wqar_launch_grab( $d[ $f ], $it['name'] );
@@ -194,9 +197,11 @@ add_action( 'admin_post_wqp_launch', function () {
 			wqar_launch_save( $kind, $items );
 			$go( 'ok', $items[ $at ]['hide'] ? 'أُخفي «' . $name . '» من الرئيسية.' : 'يظهر «' . $name . '» الآن في الرئيسية.' );
 		case 'del':
+			$both = isset( $_POST['scope'] ) && $_POST['scope'] === 'both';
+			wqar_store_forget( $kind, $items[ $at ], $both );
 			unset( $items[ $at ] );
 			wqar_launch_save( $kind, $items );
-			$go( 'ok', 'حُذف «' . $name . '» من القائمة.' );
+			$go( 'ok', 'حُذف «' . $name . '» ' . ( $both ? 'من وقار، ويُحذف من المتجر خلال دقائق.' : 'من القائمة.' ) );
 		case 'refetch':
 			$d = wqar_launch_read( $kind, $items[ $at ]['url'] );
 			if ( is_wp_error( $d ) ) { $go( 'error', $d->get_error_message() . ' لم يتغير شيء.', $id ); }
@@ -221,7 +226,7 @@ add_action( 'admin_post_wqp_launch', function () {
 				$a = media_handle_upload( $f, 0, array( 'post_title' => $it['name'] ), array( 'test_form' => false, 'mimes' => array( 'jpg|jpeg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp' ) ) );
 				if ( is_wp_error( $a ) ) { $bad[] = $a->get_error_message(); } else { $it[ $f ] = (int) $a; }
 			}
-			$items[ $at ] = $it;
+			$items[ $at ] = wqar_store_read_inputs( $kind, $it, $items[ $at ] );
 			wqar_launch_save( $kind, $items );
 			$go( $bad ? 'error' : 'ok', $bad ? 'حُفظت البيانات، ولم تُرفع الصورة: ' . implode( ' ', $bad ) : 'حُفظ «' . wqar_launch_name( $it ) . '».', $id );
 	}
