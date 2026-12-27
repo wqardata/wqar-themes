@@ -16,6 +16,7 @@
         <img class="logo-img" src="<?php echo esc_url(get_template_directory_uri() . '/logo.png'); ?>" alt=""> <?php echo esc_html(sada_opt('station')); ?>
       <?php endif; ?>
     </a>
+    <?php if (sada_rn_page()) echo sada_rn_switch(); // phpcs:ignore WordPress.Security.EscapeOutput -- مُهرّب في inc/modern.php ?>
     <nav class="main-nav" aria-label="القائمة الرئيسية">
       <?php
       wp_nav_menu([

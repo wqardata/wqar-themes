@@ -184,6 +184,17 @@ function sada_surah_names() {
     ];
 }
 
+/* رقم السورة من عنوانها («سورة …»)، أو 0 إن لم يكن العنوان اسم سورة كاملًا */
+function sada_surah_number($t) {
+    static $map = null;
+    if ($map === null) {
+        $map = [];
+        foreach (sada_surah_names() as $i => $n) $map[sada_ar_sort_key($n)] = $i + 1;
+    }
+    $k = sada_ar_sort_key(preg_replace('/^سورة\s+/u', '', trim(html_entity_decode((string) $t, ENT_QUOTES, 'UTF-8'))));
+    return isset($map[$k]) ? $map[$k] : 0;
+}
+
 /* عنوان مكتوب برقم فقط (1 أو 001 أو ١) يتحوّل إلى «سورة …» بحسب ترتيب المصحف، وغيره يبقى كما هو */
 function sada_surah_title($t) {
     $t = trim(strtr((string) $t, ['٠' => '0', '١' => '1', '٢' => '2', '٣' => '3', '٤' => '4', '٥' => '5', '٦' => '6', '٧' => '7', '٨' => '8', '٩' => '9']));
@@ -338,7 +349,7 @@ function sada_mushaf_card($id) {
     $title = get_the_title($id);
     ?>
     <article class="ep"<?php echo sada_track_attrs($id); ?>>
-        <?php echo sada_play_button((bool) $audio, $title); ?>
+        <?php echo sada_play_button((bool) $audio, $title, sada_surah_number($title)); ?>
         <div class="ep-body">
             <?php if ($dur) : ?><div class="meta"><?php echo esc_html($dur); ?></div><?php endif; ?>
             <h3><?php echo esc_html($title); ?></h3>

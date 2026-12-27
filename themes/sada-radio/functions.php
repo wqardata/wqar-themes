@@ -24,6 +24,7 @@ add_action('wp_head', function () {
 }, 1);
 
 require_once get_template_directory() . '/inc/mushaf.php'; /* المصاحف الصوتية: قسم مستقل تمامًا عن الحلقات */
+require_once get_template_directory() . '/inc/modern.php'; /* الشكل الجديد للإذاعة والمصحف الصوتي */
 require_once get_template_directory() . '/inc/new-badge.php'; /* شارة «جديد» على الحلقات */
 require_once get_template_directory() . '/inc/footer-design.php'; /* تحكم كامل بالتذييل من التخصيص */
 require_once get_template_directory() . '/inc/footer-row.php'; /* التذييل الموحّد في سطر واحد */
@@ -353,6 +354,8 @@ function sada_icon_defs() {
         'fwd'   => '<path d="' . $replay . '" transform="matrix(-1 0 0 1 24 0)"/>' . $num,
         'close' => '<path d="M6 6l12 12M18 6L6 18" fill="none" ' . $st . '/>',
         'shuffle' => '<path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5" fill="none" ' . $st . '/>',
+        'find'  => '<path d="M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.5 15.5L20 20" fill="none" ' . $st . '/>',
+        'moon'  => '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>',
         'download' => '<path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19.5h14" fill="none" ' . $st . '/>',
     ];
     return $icons;
@@ -374,8 +377,8 @@ add_action('wp_body_open', function () {
 }, 1);
 
 /* زر التشغيل: حلقة تقدّم حول الزر + أيقونتا تشغيل/إيقاف */
-function sada_play_button($enabled, $title) {
-    return '<button type="button" class="play" aria-pressed="false" aria-label="' . esc_attr('تشغيل: ' . $title) . '"' . ($enabled ? '' : ' disabled') . '>'
+function sada_play_button($enabled, $title, $n = 0) {
+    return '<button type="button" class="play"' . ($n ? ' data-n="' . (int) $n . '"' : '') . ' aria-pressed="false" aria-label="' . esc_attr('تشغيل: ' . $title) . '"' . ($enabled ? '' : ' disabled') . '>'
         . '<svg class="pr" viewBox="0 0 56 56" aria-hidden="true"><circle class="pr-bg" cx="28" cy="28" r="25"/><circle class="pr-fg" cx="28" cy="28" r="25"/></svg>'
         . sada_icon('play') . sada_icon('pause')
         . '</button>';
@@ -450,12 +453,13 @@ function sada_episode_card($id = null) {
     $cats  = (is_wp_error($cats) || !$cats) ? '' : implode('، ', wp_list_pluck($cats, 'name'));
     $meta  = implode(' · ', array_filter([$cats, $prog, $dur]));
     $title = get_the_title($id);
+    $two   = sada_rn_on() && is_front_page() ? sada_rn_lines($title, $meta) : null;
     ?>
-    <article class="ep"<?php echo sada_track_attrs($id); ?>>
+    <article class="ep"<?php echo sada_track_attrs($id); if ($two) echo ' data-t="' . esc_attr($two[0]) . '" data-s="' . esc_attr($two[1]) . '"'; ?>>
         <?php echo sada_play_button((bool) $audio, $title) . sada_new_badge($id); ?>
         <div class="ep-body">
-            <?php if ($meta) : ?><div class="meta"><?php echo esc_html($meta); ?></div><?php endif; ?>
-            <h3><?php echo esc_html($title); ?></h3>
+            <?php $m = $two ? $two[1] : $meta; if ($m) : ?><div class="meta"><?php echo esc_html($m); ?></div><?php endif; ?>
+            <h3><?php echo esc_html($two ? $two[0] : $title); ?></h3>
         </div>
         <?php if ($audio) : ?>
             <a class="dl" href="<?php echo esc_url(($did = sada_drive_id_from_url($audio)) ? sada_audio_plain_src($did) : $audio); ?>" download rel="noopener" aria-label="<?php echo esc_attr('تنزيل: ' . $title); ?>" title="تنزيل الحلقة"><?php echo sada_icon('download'); ?></a>

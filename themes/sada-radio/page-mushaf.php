@@ -6,7 +6,20 @@ get_header();
 
 $reciters = sada_mushaf_reciters();
 $first    = $reciters ? $reciters[0] : null;
+$rn       = $first && sada_rn_on();   /* الشكل الجديد: العناصر نفسها في الشاشة الواحدة (inc/modern.php) */
+if ($rn) :
+    $logo = has_post_thumbnail()
+        ? get_the_post_thumbnail(null, 'medium_large', ['class' => 'rn-mk', 'id' => 'rnMic', 'alt' => '', 'loading' => 'eager'])
+        : '<img class="rn-mk" id="rnMic" src="' . esc_url(get_template_directory_uri() . '/logo.png') . '" alt="">';
 ?>
+<main class="rn-main">
+  <section class="rn-m">
+    <canvas class="rn-wv" id="rnWave" aria-hidden="true"></canvas>
+    <?php sada_rn_stage(esc_html(get_the_title()), sada_opt('mushaf_sub'), $logo); ?>
+    <div class="rn-pn">
+      <div class="rn-gl" aria-hidden="true"><i></i></div>
+      <div class="rn-top">
+<?php else : ?>
 <main class="page mushaf-page">
   <div class="wrap">
     <!-- الشعار بنفس تأثير الرئيسية. لاستبداله: الصورة البارزة لهذه الصفحة، وإن لم توجد فشعار القالب -->
@@ -23,6 +36,7 @@ $first    = $reciters ? $reciters[0] : null;
       <h1><?php the_title(); ?></h1>
     </div>
 
+<?php endif; ?>
     <?php if ($first) : ?>
       <?php
         /* قائمتان متجاورتان: القرّاء (الأولى) ثم نوع المصحف (الثانية، بعرض كلمتها).
@@ -62,6 +76,21 @@ $first    = $reciters ? $reciters[0] : null;
 
       <p class="mushaf-msg" id="mushafMsg" role="status" hidden></p>
 
+      <?php if ($rn) : sada_rn_tools(sada_rn_hint('sada_rn_findq', 'اسم السورة أو رقمها'), false); ?>
+      </div>
+      <div class="rn-bd">
+        <div class="ep-scroll" tabindex="0" role="region" aria-label="سور المصحف المختار">
+          <div class="episodes" aria-live="polite">
+            <?php sada_mushaf_cards($first->term_id, $first_type !== '' ? $first_type : null); ?>
+          </div>
+          <p class="rn-none" id="rnNone" role="status" hidden>لا نتيجة لهذا البحث. جرّب كلمة أخرى.</p>
+        </div>
+        <div class="rn-rail" id="rnRail" aria-hidden="true"></div>
+      </div>
+    </div>
+  </section>
+</main>
+      <?php else : ?>
       <div class="mushaf-player" id="mushafPlayer">
         <div class="pcard">
           <?php get_template_part('player'); ?>
@@ -74,12 +103,15 @@ $first    = $reciters ? $reciters[0] : null;
           </div>
         </div>
       </div>
+      <?php endif; ?>
 
     <?php elseif (current_user_can('edit_posts')) : ?>
       <div class="notice">لا توجد مصاحف بعد. أضف القرّاء من المصاحف الصوتية ← القرّاء، ثم أضف سور كل قارئ من «الإذاعة ← إضافة». (تظهر هذه الرسالة لفريق الموقع فقط، لا للزوار)</div>
     <?php else : ?>
       <div class="notice">لا توجد مصاحف بعد.</div>
     <?php endif; ?>
+<?php if (!$rn) : ?>
   </div>
 </main>
+<?php endif; ?>
 <?php get_footer(); ?>

@@ -18,6 +18,7 @@ $is_editor = current_user_can('edit_posts');
 ?>
 
 <main>
+<?php if (sada_rn_on()) : get_template_part('parts/rn-home', null, ['episodes' => $episodes]); else : ?>
 <!-- Hero -->
 <section class="hero">
   <div class="wrap">
@@ -60,6 +61,7 @@ $is_editor = current_user_can('edit_posts');
     </div>
   </div>
 </section>
+<?php endif; ?>
 
 <?php
 /* بطاقة المصحف الصوتي: صغيرة ومتوسطة أسفل المشغّل، تظهر فقط إن وُجدت صفحة بقالب «المصاحف الصوتية» */

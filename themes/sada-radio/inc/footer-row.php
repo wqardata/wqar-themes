@@ -30,10 +30,10 @@ function sada_ft_icons($items, $ch, $newtab) {
 		$t   = $newtab && !preg_match('/^(mailto|tel):/i', $o[2]) ? ' target="_blank" rel="noopener"' : ' rel="noopener"';
 		$pop = $o[1] === 'youtube' && count($ch) > 1;
 		$svg = sada_ft_icon($o[1]) ?: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' . $o[4] . '</svg>';
-		$a   = '<a class="ftr__i ftr__i--' . esc_attr($o[1]) . '" href="' . esc_url($o[2]) . '"' . $t . ' aria-label="' . esc_attr($o[3]) . '" title="' . esc_attr($o[3]) . '" data-track="follow" data-item="' . esc_attr($o[1]) . '-footer"' . ($pop ? ' role="button" aria-haspopup="true" aria-expanded="false" aria-controls="ftr-yt"' : '') . '>' . $svg . '</a>';
+		$a   = '<a class="ftr__i ftr__i--' . esc_attr($o[1]) . '" href="' . esc_url($o[2]) . '"' . $t . ' aria-label="' . esc_attr($o[3]) . '" title="' . esc_attr($o[3]) . '"' . ($pop ? ' role="button" aria-haspopup="true" aria-expanded="false" aria-controls="ftr-yt"' : '') . '>' . $svg . '</a>';
 		if ($pop) {
 			$a = '<span class="ftr__yt">' . $a . '<span class="ftr__pop" id="ftr-yt" hidden>';
-			foreach ($ch as $c) $a .= '<a href="' . esc_url($c[1]) . '"' . $t . ' data-track="follow" data-item="youtube-footer">' . sada_ft_icon('youtube') . '<span>' . esc_html($c[0]) . '</span></a>';
+			foreach ($ch as $c) $a .= '<a href="' . esc_url($c[1]) . '"' . $t . '>' . sada_ft_icon('youtube') . '<span>' . esc_html($c[0]) . '</span></a>';
 			$a .= '</span></span>';
 		}
 		$h .= $a;

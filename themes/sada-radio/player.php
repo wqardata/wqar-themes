@@ -37,7 +37,11 @@ if (!sada_has_player()) return;
 
         <div class="dock-extra">
           <button type="button" class="ctl speed" data-act="speed" id="speedBtn" aria-label="سرعة التشغيل">1×</button>
+          <?php if (sada_rn_page()) : /* العشوائي مكانه مع القائمة */ ?>
+          <button type="button" class="ctl rn-slp" id="rnSleep" aria-pressed="false" aria-label="مؤقت النوم" title="مؤقت النوم"><?php echo sada_icon('moon'); ?><span></span></button>
+          <?php else : ?>
           <button type="button" class="ctl shuffle" data-act="shuffle" id="shuffleBtn" aria-pressed="true" aria-label="تشغيل عشوائي" title="تشغيل عشوائي"><?php echo sada_icon('shuffle'); ?></button>
+          <?php endif; ?>
         </div>
       </div>
     </div>

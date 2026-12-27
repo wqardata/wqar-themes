@@ -1,0 +1,159 @@
+/* الشكل الجديد (inc/modern.php): الموجة، والبحث، وطيّ المشغّل على الجوال، ومسطرة الأرقام، ومؤقت النوم. التشغيل كله في main.js */
+(function () {
+  'use strict';
+  var B = document.body, box = document.querySelector('.rn-m .ep-scroll'), list = box && box.querySelector('.episodes');
+  var stage = document.getElementById('rnStage'), audio = document.getElementById('sadaAudio');
+  if (!stage) return;
+  function each(l, f) { [].forEach.call(l, f); }
+  function phone() { return innerWidth <= 900 && !(innerWidth >= 600 && innerHeight <= 560); }
+
+  function sc() { var on = scrollY > 8; if (B.classList.contains('rn-sc') !== on) B.classList.toggle('rn-sc', on); }   /* خلفية الترويسة بعد نزول الصفحة فقط */
+  addEventListener('scroll', sc, { passive: true }); sc();
+
+  /* ---------- أول تشغيل: يحلّ المشغّل محل كلمة الترحيب ---------- */
+  function wake() { stage.classList.remove('rn-idle'); }
+  if (audio) audio.addEventListener('play', wake);
+  document.addEventListener('click', function (e) { if (e.target.closest('.ep[data-track],[data-sada-start]') && !e.target.closest('.dl')) wake(); });
+
+  /* ---------- مؤقت النوم: 15 ثم 30 ثم 60 دقيقة ثم إيقاف ---------- */
+  var slp = document.getElementById('rnSleep'), steps = [0, 15, 30, 60], at = 0, until = 0;
+  function nap() {
+    var left = until - Date.now();
+    if (!until) return;
+    if (left <= 0) { until = 0; at = 0; if (audio) audio.pause(); }
+    showNap();
+  }
+  function showNap() {
+    var m = until ? Math.max(1, Math.ceil((until - Date.now()) / 60000)) : 0, say = m ? 'مؤقت النوم: يتوقف الصوت بعد ' + m + ' دقيقة' : 'مؤقت النوم';
+    slp.querySelector('span').textContent = m || '';
+    slp.setAttribute('aria-pressed', m ? 'true' : 'false');
+    slp.setAttribute('aria-label', say); slp.title = say;
+  }
+  if (slp) {
+    slp.addEventListener('click', function () { at = (at + 1) % steps.length; until = steps[at] ? Date.now() + steps[at] * 60000 : 0; showNap(); });
+    setInterval(nap, 5000);
+    if (audio) audio.addEventListener('timeupdate', nap);   /* والشاشة مغلقة يبطئ الهاتف المؤقتات، فيكفي تقدّم الصوت */
+  }
+  if (!box || !list) return;
+
+  /* ---------- البحث ---------- */
+  var find = document.getElementById('rnFind'), none = document.getElementById('rnNone');
+  function norm(s) {
+    return (s || '').replace(/[\u064B-\u065F\u0670\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي')
+      .replace(/[٠-٩]/g, function (d) { return d.charCodeAt(0) - 1632; }).toLowerCase().replace(/\s+/g, ' ').trim();
+  }
+  function search() {
+    var q = norm(find && find.value).replace(/^سوره /, ''), n = 0;
+    each(list.querySelectorAll('.ep'), function (e) {
+      var b = e.querySelector('.play'), no = b && b.getAttribute('data-n');
+      var ok = !q || (/^\d+$/.test(q) && no ? no.indexOf(q) === 0 : norm(e.getAttribute('data-title') || e.textContent).indexOf(q) > -1);
+      e.classList.toggle('rn-x', !ok);
+      if (ok && !e.hidden) n++;
+    });
+    if (none) none.hidden = n > 0 || !q;
+    rail();
+  }
+  if (find) find.addEventListener('input', function () { search(); box.scrollTop = 0; });
+
+  /* ---------- مسطرة أرقام السور ---------- */
+  var R = document.getElementById('rnRail'), marks = [1, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 114], nums = [];
+  function rail() {
+    if (!R) return;
+    nums = [];
+    each(list.querySelectorAll('.play[data-n]'), function (b) { nums.push({ n: +b.getAttribute('data-n'), e: b.closest('.ep') }); });
+    var on = nums.length > 100 && !(find && norm(find.value));   /* لمصحف كامل، وبلا بحث */
+    R.classList.toggle('is-on', on);
+    if (on && !R.children.length) R.innerHTML = marks.map(function (n) { return '<span>' + n + '</span>'; }).join('');
+    if (on) mark();
+  }
+  function topOf(e) { return e.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop; }
+  function mark() {
+    if (!R || !R.classList.contains('is-on')) return;
+    var r = box.getBoundingClientRect(), hit = document.elementFromPoint(r.right - 40, r.top + 40), e = hit && hit.closest('.ep'), b = e && e.querySelector('.play[data-n]');
+    if (!b) return;
+    var n = +b.getAttribute('data-n') + 1, k = 0;
+    marks.forEach(function (m, i) { if (m <= n) k = i; });
+    if (box.scrollTop + box.clientHeight >= box.scrollHeight - 2) k = marks.length - 1;
+    each(R.children, function (s, i) { s.className = i === k ? 'cur' : ''; });
+  }
+  var held = false;
+  if (R) {
+    var go = function (e) {
+      var b = R.getBoundingClientRect(), p = Math.max(0, Math.min(1, (e.clientY - b.top - 7) / (b.height - 14))) * 11, i = Math.min(10, Math.floor(p));
+      var n = Math.round(marks[i] + (marks[i + 1] - marks[i]) * (p - i)), best = null;
+      nums.forEach(function (x) { if (!best || Math.abs(x.n - n) < Math.abs(best.n - n)) best = x; });
+      if (best) box.scrollTop = topOf(best.e) - 14;
+    };
+    R.addEventListener('pointerdown', function (e) { held = true; try { R.setPointerCapture(e.pointerId); } catch (x) {} go(e); });
+    R.addEventListener('pointermove', function (e) { if (held) go(e); });
+    ['pointerup', 'pointercancel'].forEach(function (x) { R.addEventListener(x, function () { held = false; }); });
+  }
+
+  /* ---------- الجوال: النزول في القائمة يطوي المشغّل إلى سطر، والعودة إلى أولها تعيده ----------
+     بيد الزائر فقط: إظهار المقطع الجاري عند فتح الصفحة لا يطويه */
+  var moved = false, due = 0;
+  ['pointerdown', 'touchstart', 'wheel', 'keydown'].forEach(function (x) { box.addEventListener(x, function () { moved = true; }, { passive: true }); });
+  function slim(on) { if (B.classList.contains('rn-slim') !== on) B.classList.toggle('rn-slim', on); }
+  box.addEventListener('scroll', function () {
+    if (due) return;
+    due = requestAnimationFrame(function () {
+      due = 0;
+      mark();
+      if (!phone() || !moved || held) return;   /* لا يتغير طول المسطرة والإصبع عليها */
+      if (box.scrollTop <= 0) slim(false);
+      else if (box.scrollTop > 24 && box.scrollHeight - box.clientHeight > 420) slim(true);
+    });
+  }, { passive: true });
+  addEventListener('resize', function () { if (!phone()) slim(false); mark(); });
+
+  /* قائمة أخرى (تصنيف أو قارئ): بلا بحث قديم، والمشغّل كامل */
+  document.addEventListener('sada:list', function () { if (find) find.value = ''; slim(false); search(); });
+  search();
+
+  /* ---------- الموجة: أضواء متداخلة تخرج من منتصف الميكروفون. ومع القرآن أهدأ ---------- */
+  var cv = document.getElementById('rnWave'), mic = document.getElementById('rnMic'), g = cv && cv.getContext && cv.getContext('2d');
+  if (!g || !mic) return;
+  var css = getComputedStyle(document.documentElement);
+  function rgb(v, d) { var m = /^#([0-9a-f]{6})$/i.exec(css.getPropertyValue(v).trim()); if (!m) return d; m = parseInt(m[1], 16); return [m >> 16, m >> 8 & 255, m & 255]; }
+  var quran = B.classList.contains('mushaf-mode'), C1 = rgb('--accent', [32, 188, 228]), C2 = rgb('--accent-2', [233, 173, 64]), C = [C1, C2, quran ? [60, 170, 130] : [255, 111, 97]];
+  var calm = matchMedia('(prefers-reduced-motion:reduce)').matches, amp = 0, last = 0, still = '', ph = 0, lobes = [];
+  for (var k = 0; k < 3; k++) for (var i = 0; i < 4; i++) lobes.push({ k: k, o: (k - 1) * .9 + (i - 1.5) * 1.45, w: 1.1 + ((i * 7 + k * 3) % 5) * .22, s: .55 + ((i * 5 + k * 2) % 4) * .17, p: i * 1.9 + k * 2.3, v: (i + k) % 2 ? 1 : -1 });
+  function voice(s) { return .62 + .22 * Math.sin(s * 2.1) + .12 * Math.sin(s * 3.7 + 1) + .08 * Math.sin(s * 7.3 + 2); }
+  function rgba(c, a) { return 'rgba(' + c.join() + ',' + a + ')'; }
+  function frame(ms) {
+    requestAnimationFrame(frame);
+    if (document.hidden || ms - last < 30 || B.classList.contains('rn-slim')) return;
+    var dt = Math.min(.12, (ms - last) / 1000), on = B.classList.contains('rn-on'), r = mic.getBoundingClientRect();
+    last = ms;
+    if (!r.height || r.bottom < 0) return;   /* خارج الشاشة: لا رسم */
+    var W = cv.clientWidth, H = cv.clientHeight, cb = cv.parentNode.getBoundingClientRect(), key = [r.left, r.top - cb.top, W, H].join();
+    amp += ((on ? voice(ms / 1000) * (quran ? .65 : 1) : 0) - amp) * Math.min(1, dt * (on ? 5 : 3));
+    if (!on && amp < .004) { if (still === key) return; amp = 0; still = key; } else still = '';
+    ph += dt * (quran ? .55 : 1);
+    var dp = Math.min(1.5, window.devicePixelRatio || 1), m = H / 2, cx = r.left + r.width / 2 - cb.left, s = calm ? 1.3 : ph, sx = innerWidth > 900 ? 70 : Math.min(70, W / 9);
+    var pw = Math.round(W * dp), phh = Math.round(H * dp);
+    if (cv.width !== pw || cv.height !== phh) { cv.width = pw; cv.height = phh; }
+    cv.style.top = (r.top + r.height / 2 - cb.top) + 'px';   /* أساسها عند منتصف الشعار */
+    g.setTransform(dp, 0, 0, dp, 0, 0);
+    g.clearRect(0, 0, W, H);
+    g.globalCompositeOperation = 'source-over';
+    var l = g.createLinearGradient(0, 0, W, 0);
+    l.addColorStop(0, rgba(C1, .1)); l.addColorStop(Math.max(.02, Math.min(.98, cx / W)), 'rgba(255,255,255,.75)'); l.addColorStop(1, rgba(C2, .12));
+    g.fillStyle = l; g.fillRect(0, m - .75, W, 1.5);
+    if (!amp) return;
+    g.globalCompositeOperation = 'screen';
+    lobes.forEach(function (b) {
+      var life = .5 + .5 * Math.sin(s * b.s * 1.5 + b.p), h = amp * life * m * 1.2 * Math.exp(-b.o * b.o * .035), o = b.o + Math.sin(s * b.s * .7 + b.p) * .7;
+      if (h < 1) return;
+      var gr = g.createLinearGradient(0, m - h, 0, m + h), P = [], x, j, x0 = Math.max(0, cx - sx * 7.5), x1 = Math.min(W, cx + sx * 7.5);
+      gr.addColorStop(0, rgba(C[b.k], .95)); gr.addColorStop(.5, rgba(C[b.k], .34)); gr.addColorStop(1, rgba(C[b.k], .95));
+      g.fillStyle = gr;
+      for (x = x0; x <= x1; x += 3) { var u = ((x - cx) / sx - o) / b.w; P.push([x, h * Math.pow(1 / (1 + u * u), 3) * Math.abs(Math.cos(u * .9 + s * b.v * .35))]); }
+      g.beginPath(); g.moveTo(x0, m);
+      P.forEach(function (p) { g.lineTo(p[0], m - p[1]); });
+      for (j = P.length - 1; j >= 0; j--) g.lineTo(P[j][0], m + P[j][1] * .92);
+      g.closePath(); g.fill();
+    });
+  }
+  requestAnimationFrame(frame);
+})();

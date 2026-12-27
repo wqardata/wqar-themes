@@ -34,7 +34,8 @@
      - كل شيء محفوظ في متصفح الزائر (موضع التوقف والسرعة)، فلا طلبات ولا قاعدة بيانات. */
   var audio  = document.getElementById('sadaAudio');
   var dock   = document.getElementById('dock');
-  var tracks = [].slice.call(document.querySelectorAll('[data-track]'));
+  var TRACK  = '[data-track="1"]';   /* قيمتها 1 لما له صوت وحده: كانت روابط الفوتر تدخل قائمة التشغيل فيتوقف التتابع عندها */
+  var tracks = [].slice.call(document.querySelectorAll(TRACK));
   if (dock && !tracks.length) { dock.classList.add('no-tracks'); var ps = dock.closest('.player-sec'); if (ps) ps.style.display = 'none'; }
   if (!audio || !dock || !tracks.length) return;
 
@@ -193,7 +194,7 @@
      instant: قفز مباشر دائمًا (عند فتح الصفحة لا داعي لحركة، ولا تتأخر إن كانت الصفحة في الخلفية) */
   function reveal(t, instant) {
     var box = t.closest('.ep-scroll');
-    if (!box) return;
+    if (!box || !t.offsetParent) return;   /* مخفية ببحث أو تصنيف: لا نحرّك القائمة إليها */
     var br = box.getBoundingClientRect(), tr = t.getBoundingClientRect();
     if (tr.top >= br.top && tr.bottom <= br.bottom) return;
     var top = box.scrollTop + (tr.top - br.top) - 8;
@@ -215,6 +216,7 @@
   }
   function setPlaying(on) {
     dock.classList.toggle('is-playing', on);
+    document.body.classList.toggle('rn-on', on);   /* الشكل الجديد: الموجة وحافة القائمة */
     tracks.forEach(function (t, i) {
       var cur = i === current, pl = cur && on;
       if (pl) ensureEq(t);
@@ -319,12 +321,13 @@
   var blocked = false;   // منع المتصفح التشغيل التلقائي (الشاشة مقفلة مثلًا): يُستأنف عند عودة الزائر أو من أزرار شاشة القفل
   function play() {
     blocked = false;
+    watch();
     var tried = audio.src;   /* الرابط الذي طُلب تشغيله: الرفض يخصه هو، حتى لو وصل بعد الانتقال لرابط آخر */
     var p = audio.play();
     if (p && p.catch) p.catch(function (e) {
       if (!e) return;
       if (e.name === 'NotSupportedError') fail(tried);
-      else if (e.name === 'NotAllowedError') { blocked = true; loading(false); setPlaying(false); sessionState('paused'); }
+      else if (e.name === 'NotAllowedError') { blocked = true; hush(); loading(false); setPlaying(false); sessionState('paused'); }
     });
   }
   function toggle() {
@@ -368,14 +371,14 @@
     var s = readSaved(d.id);
     pendingSeek = (s && s.r < 0.97 && s.t > 3) ? s.t : 0;
 
-    el.title.textContent = d.title;
-    el.sub.textContent = d.program || station;
+    el.title.textContent = t.getAttribute('data-t') || d.title;
+    el.sub.textContent = t.getAttribute('data-s') || d.program || station;
     drawWave(d.id);
     paint(pendingSeek ? s.r : 0);
     el.cur.textContent = fmt(pendingSeek);
     el.dur.textContent = '--:--';
 
-    srcQueue = sourcesFor(t); srcIdx = 0; lastFailed = ''; reportedPlay = false; reportedFail = false;
+    srcQueue = take(d.id) || sourcesFor(t); srcIdx = 0; lastFailed = ''; reportedPlay = false; reportedFail = false;
     audio.src = srcQueue[0] || d.src;       // لا طلب شبكة هنا: preload=none، يبدأ التحميل عند play(). إن فشل البثّ يظهر مشغّل درايف تلقائيًا (fail)
     applyRate();
 
@@ -433,6 +436,77 @@
     return out;
   }
 
+  /* ---------- التتابع والشاشة مغلقة ----------
+     حين ينتهي الصوت يترك الهاتف الصفحة تنام، فلا يصل ملف التالي من الإنترنت ويقف كل شيء. فهنا أمران:
+     1) التالي يُجلب كاملًا قبل نهاية الجاري بدقيقتين، فيبدأ من ذاكرة الهاتف فورًا بلا انتظار الشبكة.
+     2) صوت صامت يسدّ ما بين الاثنين، فلا ينام الهاتف إن لم يكن التالي جاهزًا (سورة طويلة أو اتصال ضعيف).
+     لا يُجلب شيء لمن لا يستمع، ولا داخل تطبيق وقار فله مشغّله. */
+  var AHEAD_S = 120, AHEAD_MAX = 48 * 1048576;
+  var ahead = null, blobUrl = '';
+  function drop() {
+    if (!ahead) return;
+    if (ahead.ctl) ahead.ctl.abort();
+    if (ahead.url) URL.revokeObjectURL(ahead.url);
+    ahead = null;
+  }
+  function prepare() {
+    if (audio.wq || embedded || current < 0 || !window.fetch || !window.AbortController) return;
+    var n = step(1), t = n > -1 && tracks[n];
+    if (!t) return;
+    var id = t.getAttribute('data-id');
+    if (ahead && ahead.id === id) return;   /* مرة واحدة لكل حلقة، نجحت أو لم تنجح */
+    drop();
+    var a = ahead = { id: id, queue: sourcesFor(t), url: '', ctl: new AbortController() };
+    if (!a.queue.length) return;
+    fetch(a.queue[0], { signal: a.ctl.signal, credentials: 'omit' }).then(function (r) {
+      var type = r.headers.get('content-type') || '', size = +r.headers.get('content-length') || 0;
+      if (!r.ok || !/^(audio|video)\/|octet-stream/i.test(type) || !size || size > AHEAD_MAX) { a.ctl.abort(); return null; }
+      return r.blob();
+    }).then(function (b) { if (b && b.size && ahead === a) { a.url = URL.createObjectURL(b); a.ctl = null; } }).catch(function () {});
+  }
+  /* روابط الحلقة المطلوبة إن كانت هي المجهّزة: ملفها الجاهز أولًا ثم روابطها المعتادة */
+  function take(id) {
+    var a = ahead, q = null, old = blobUrl;
+    blobUrl = '';
+    if (a && a.id === id && a.url) { q = [a.url].concat(a.queue); blobUrl = a.url; ahead = null; }
+    else drop();
+    if (old) setTimeout(function () { URL.revokeObjectURL(old); }, 1000);
+    return q;
+  }
+  var gap = null, gapEnd = 0;
+  function hold() {
+    if (audio.wq || (gap && !gap.paused)) return;
+    if (!gap) {
+      /* 10 ثوانٍ صامتة تُصنع هنا، بلا ملف ولا طلب */
+      var n = 80000, v = new DataView(new ArrayBuffer(44 + n)), str = function (o, s) { for (var i = 0; i < 4; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+      str(0, 'RIFF'); v.setUint32(4, 36 + n, true); str(8, 'WAVE'); str(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+      v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); str(36, 'data'); v.setUint32(40, n, true);
+      for (var i = 0; i < n; i++) v.setUint8(44 + i, 128);
+      gap = new Audio(URL.createObjectURL(new Blob([v], { type: 'audio/wav' })));
+      gap.loop = true;
+    }
+    clearTimeout(gapEnd);
+    gapEnd = setTimeout(hush, 60000);
+    var p = gap.play();
+    if (p && p.catch) p.catch(function () {});   /* الآيفون قد يرفضه، وعندها يكفي الملف المجهّز */
+  }
+  function hush() { clearTimeout(gapEnd); if (gap && !gap.paused) gap.pause(); }
+  /* قرب النهاية: جهّز التالي، ثم شغّل الصامت في آخر ثانيتين */
+  function near() {
+    if (!hasDur() || audio.paused) return;
+    var left = (audio.duration - audio.currentTime) / (audio.playbackRate || 1);
+    if (left < AHEAD_S) prepare();
+    if (left < 2 && step(1) > -1) hold();
+  }
+  /* طُلب التشغيل والصفحة مخفية ولم يبدأ شيء خلال 20 ثانية: الرابط عالق، فنجرّب ما بعده */
+  var stuck = 0;
+  function watch() {
+    clearTimeout(stuck);
+    if (audio.wq) return;
+    var src = audio.src;
+    stuck = setTimeout(function () { if (document.hidden && navigator.onLine !== false && !audio.paused && audio.src === src && audio.readyState < 3) fail(src); }, 20000);
+  }
+
   /* إن رفض المتصفح رابطًا ننتقل للذي بعده، ثم (والصفحة ظاهرة) مشغّل درايف نفسه */
   var srcQueue = [], srcIdx = 0, lastFailed = '', hiddenFails = 0;
   function fail(src) {
@@ -452,6 +526,7 @@
     }
     loading(false);
     setPlaying(false);
+    hush();
     var id = tracks[current].getAttribute('data-drive') || tracks[current].getAttribute('data-drive2');
     /* الشاشة مقفلة أو الصفحة في الخلفية: مشغّل درايف المضمّن لا يعمل هناك، فننتقل للتالي بدل أن يتوقف التتابع */
     /* ثلاث محاولات متتابعة على الأكثر، ولا شيء عند انقطاع الاتصال: كان يمرّ على القائمة كلها دفعة واحدة */
@@ -469,6 +544,7 @@
 
   function closeDock() {
     audio.pause();
+    hush(); drop();
     save(true);
     audio.removeAttribute('src');
     audio.load();
@@ -498,6 +574,7 @@
       if (current > -1) tracks[current].style.setProperty('--p', r.toFixed(4));
     }
     save(false);
+    near();
   }
 
   audio.addEventListener('loadedmetadata', function () {
@@ -511,13 +588,25 @@
   audio.addEventListener('durationchange', tick);
   audio.addEventListener('timeupdate', tick);
   audio.addEventListener('play', function () { setPlaying(true); sessionState('playing'); });
-  audio.addEventListener('playing', function () { hiddenFails = 0; loading(false); sessionPos(); remember(); if (!reportedPlay) { reportedPlay = true; report('play'); } });   /* «آخر ما سُمع» يُحفظ حين يبدأ الصوت فعلًا، لا عند طلب رابط قد يفشل */
+  audio.addEventListener('playing', function () { hiddenFails = 0; clearTimeout(stuck); hush(); loading(false); sessionPos(); remember(); if (!reportedPlay) { reportedPlay = true; report('play'); } });   /* «آخر ما سُمع» يُحفظ حين يبدأ الصوت فعلًا، لا عند طلب رابط قد يفشل */
   audio.addEventListener('ratechange', sessionPos);
   audio.addEventListener('seeked', sessionPos);
-  audio.addEventListener('waiting', function () { if (!audio.paused) loading(true); });
-  audio.addEventListener('pause', function () { loading(false); setPlaying(false); save(true); if (!audio.ended) sessionState('paused'); });
+  /* بعض الملفات تقف عند آخرها دون أن يعلن المتصفح انتهاءها */
+  var tail = 0;
+  audio.addEventListener('waiting', function () {
+    if (audio.paused) return;
+    loading(true);
+    clearTimeout(tail);
+    if (!audio.wq && hasDur() && audio.duration - audio.currentTime < 1.5) {
+      var at = audio.currentTime, src = audio.src;
+      tail = setTimeout(function () { if (!audio.paused && audio.src === src && audio.currentTime === at) finished(); }, 4000);
+    }
+  });
+  audio.addEventListener('pause', function () { loading(false); setPlaying(false); save(true); if (!audio.ended) { hush(); sessionState('paused'); } });
   audio.addEventListener('error', function () { fail(audio.src); });
-  audio.addEventListener('ended', function () {
+  audio.addEventListener('ended', finished);
+  function finished() {
+    clearTimeout(tail);
     if (current < 0) {
       /* بدّل الزائر القارئ أثناء التشغيل: السورة السابقة لم تعد في القائمة، فنكمل بأول سورة في القائمة الجديدة بدل التوقف */
       if (tracks.length && !embedded) load(order[0], true);
@@ -528,8 +617,8 @@
     /* التالي فورًا وفي نفس الحدث: هذا ما يسمح به المتصفح والشاشة مقفلة */
     var n = step(1);
     if (n > -1) load(n, true);
-    else { setPlaying(false); sessionState('paused'); }
-  });
+    else { hush(); setPlaying(false); sessionState('paused'); }
+  }
   window.addEventListener('pagehide', function () { save(true); });
   /* الهاتف قد يغلق الصفحة وهي في الخلفية دون pagehide: نحفظ عند كل انتقال للخلفية، ونستأنف تشغيلًا مُنع أثناء القفل */
   document.addEventListener('visibilitychange', function () {
@@ -546,14 +635,16 @@
     var box = document.querySelector('.ep-scroll');
     if (box) box.scrollTo({ top: 0 });
     updateNav();
+    changed();
   }
+  function changed() { document.dispatchEvent(new CustomEvent('sada:list')); }   /* القائمة تبدّلت: البحث يعيد حسابه */
   chips.forEach(function (c) {
     c.addEventListener('click', function () { var v = c.getAttribute('data-cat') || ''; store.set('sada:cat', v); applyCat(v); });
   });
 
   /* ---------- النقر: الحلقات وأزرار الشريط ---------- */
   document.addEventListener('click', function (e) {
-    var t = e.target.closest('[data-track]');
+    var t = e.target.closest(TRACK);
     if (!t || e.target.closest('a')) return;
     var i = tracks.indexOf(t);
     if (i < 0) return;
@@ -561,7 +652,9 @@
     load(i, true);
   });
 
-  dock.addEventListener('click', function (e) {
+  dock.addEventListener('click', act);
+  if (shuffleBtn && !dock.contains(shuffleBtn)) shuffleBtn.addEventListener('click', act);   /* في الشكل الجديد مكانه مع القائمة */
+  function act(e) {
     var b = e.target.closest('[data-act]');
     if (!b) return;
     switch (b.getAttribute('data-act')) {
@@ -585,7 +678,7 @@
         applyRate();
         break;
     }
-  });
+  }
 
   /* ---------- الشريط الموجي: سحب ولمس ولوحة مفاتيح ---------- */
   function ratioAt(e) {
@@ -672,7 +765,7 @@
   /* ---------- المصاحف الصوتية: قائمتا القرّاء ونوع المصحف فوق المشغّل ----------
      قائمة النوع (مرتل / مجود / معلم) ترشّح قائمة القرّاء؛ اختيار قارئ يبدّل قائمة المشغّل دون إعادة تحميل الصفحة،
      وإن كانت تلاوة تعمل فهي تستمر حتى يختار الزائر سورة. */
-  var dd = $('mushafPick'), listBox = document.querySelector('.mushaf-player .episodes');
+  var dd = $('mushafPick'), listBox = document.querySelector('.mushaf-player .episodes,.rn-pn .episodes');
   var nameRoot = $('mushafPickName'), typeRoot = $('mushafPickType');
   if (dd && listBox && nameRoot) {
     var msg = $('mushafMsg'), reqId = 0;
@@ -732,7 +825,7 @@
 
     var setPlaylist = function (html) {
       listBox.innerHTML = html;
-      tracks = [].slice.call(document.querySelectorAll('[data-track]'));
+      tracks = [].slice.call(document.querySelectorAll(TRACK));
       marker = null; current = -1; order = [];   /* قبل أي خروج مبكر: لا يبقى مؤشر قديم على قائمة استُبدلت */
       if (!tracks.length) { updateNav(); return; }
       tracks.forEach(function (t) {
@@ -747,6 +840,7 @@
       restoreId = '';
       if (audio.paused) load(want > -1 ? want : order[0], false);   // لا شيء يعمل: جهّز السورة المستعادة أو أول سورة دون تشغيل
       else updateNav();
+      changed();
     };
     var restoreId = '', lists = {};   /* القوائم التي جُلبت: الرجوع إلى قارئ سبق اختياره بلا طلب جديد */
     /* تحميل سور القارئ المختار بالنوع المختار (النوع يُرسل فقط حين تكون قائمة النوع ظاهرة) */
