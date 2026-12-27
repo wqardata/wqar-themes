@@ -151,6 +151,12 @@ add_action('added_post_meta', $sada_lc_reset, 10, 3);
 add_action('updated_post_meta', $sada_lc_reset, 10, 3);
 add_action('deleted_post_meta', function ($ids, $pid, $key) { if ($key === '_sada_audio2') { delete_post_meta($pid, '_sada_link_checked'); delete_post_meta($pid, '_sada_link_status'); delete_post_meta($pid, '_sada_link_error'); } }, 10, 3);
 
+/* تنظيف يومي مع مهمة ووردبريس نفسها: عدّادات الأشهر الأقدم من الشهر الماضي */
+add_action('wp_scheduled_delete', function () {
+    global $wpdb;
+    $wpdb->query($wpdb->prepare("DELETE FROM {$wpdb->postmeta} WHERE meta_key LIKE %s AND meta_key < %s", $wpdb->esc_like('_sada_pm_') . '%', '_sada_pm_' . gmdate('Ym', strtotime('first day of last month'))));
+});
+
 if (!is_admin()) return;
 
 /* ====================== لوحة التحكم ====================== */
@@ -232,10 +238,4 @@ add_action('admin_notices', function () {
     } else {
         printf('<div class="notice notice-warning is-dismissible"><p>تعذّر الحكم على رابط «%s» الآن (مشكلة اتصال مؤقتة). حاول بعد قليل.</p></div>', esc_html($t));
     }
-});
-
-/* تنظيف يومي مع مهمة ووردبريس نفسها: عدّادات الأشهر الأقدم من الشهر الماضي */
-add_action('wp_scheduled_delete', function () {
-    global $wpdb;
-    $wpdb->query($wpdb->prepare("DELETE FROM {$wpdb->postmeta} WHERE meta_key LIKE %s AND meta_key < %s", $wpdb->esc_like('_sada_pm_') . '%', '_sada_pm_' . gmdate('Ym', strtotime('first day of last month'))));
 });

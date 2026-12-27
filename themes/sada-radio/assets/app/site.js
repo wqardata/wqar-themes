@@ -86,13 +86,14 @@
 		if (x !== big) { big = x; say({ wq: 'wide', on: !!x, game: game }); }
 	}
 	var seen = null;
-	setInterval(function () { var a = document.hasFocus() ? document.activeElement : null; if (a !== seen && a && a.tagName === 'IFRAME' && yt().indexOf(a) < 0 && !big) media(); seen = a; }, 300);
+	function focus() { var a = document.hasFocus() ? document.activeElement : null; if (a !== seen && a && a.tagName === 'IFRAME' && yt().indexOf(a) < 0 && !big) media(); seen = a; }
 	window.addEventListener('message', function (e) {
 		var d = e.data;
 		if (/^https:\/\/www\.youtube(-nocookie)?\.com$/.test(e.origin)) { try { d = typeof d === 'string' ? JSON.parse(d) : d; } catch (x) { return; } if (d && (d.event === 'onStateChange' && d.info === 1 || d.event === 'infoDelivery' && d.info && d.info.playerState === 1)) media(); return; }
 		if (e.origin !== shell || e.source !== window.parent || !d) return;
 		if (d.gaps) { root.style.setProperty('--app-top', d.gaps.top + 'px'); root.style.setProperty('--app-bottom', d.gaps.bottom + 'px'); }
 		if (d.wq === 'app') { hosts = d.hosts; if (d.y) window.scrollTo(0, d.y); }
+		if (d.wq === 'away') watch(!d.on);
 		if (d.wq === 'stop') { quiet = Date.now() + 400; [].forEach.call(document.querySelectorAll('audio,video'), function (m) { if (!m.wq) m.pause(); }); yt().forEach(function (f) { f.contentWindow.postMessage('{"event":"command","func":"pauseVideo","args":[]}', '*'); }); }
 		if (d.wq === 'track') [].forEach.call(document.querySelectorAll('audio'), function (m) { if (m.wq) m.wq.state(d); });
 		if (d.wq === 'account') { var b = document.querySelector('[data-account-open]'); if (b) b.click(); }
@@ -150,7 +151,11 @@
 	fit(); addEventListener('load', fit); addEventListener('resize', fit);
 	/* الموقع غيّر عنوان الصفحة بلا تحميل (تبويب، أو درس آخر): التطبيق يحفظ العنوان الجديد ولا يحذف الصفحة من الذاكرة */
 	var at = location.href, deep = false;
-	setInterval(function () { if (location.href === at) return; var a = at.split('#')[0]; at = location.href; if (a !== at.split('#')[0]) { deep = true; say({ wq: 'moved', url: at, title: clean(document.title.split(/ [-–|] /)[0]), deep: deep }); } }, 250);
+	function moved() { if (location.href === at) return; var a = at.split('#')[0]; at = location.href; if (a !== at.split('#')[0]) { deep = true; say({ wq: 'moved', url: at, title: clean(document.title.split(/ [-–|] /)[0]), deep: deep }); } }
+	/* الفحصان للصفحة الظاهرة وحدها: التطبيق يخبر الصفحة حين تُخفى (away) فيتوقفان، ويعودان عند ظهورها */
+	var beat = [];
+	function watch(on) { beat.forEach(clearInterval); beat = on ? [setInterval(focus, 300), setInterval(moved, 250)] : []; if (!on) moved(); }
+	watch(true);
 	var up = true; addEventListener('scroll', function () { var x = scrollY <= 8; if (x !== up) { up = x; say({ wq: 'up', up: x }); } }, { passive: true });
 	var menu = [].map.call(document.querySelectorAll('header nav li:not(.pwa-link) a'), function (a) { return { t: clean(a.textContent), url: a.href }; });
 	var acct = document.querySelector('header [data-account-open]');

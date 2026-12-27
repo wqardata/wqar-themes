@@ -989,6 +989,7 @@ require_once get_template_directory() . '/inc/releases-tabs.php';
 /* التحكم في الصفحة الرئيسية */
 require_once get_template_directory() . '/inc/home-controls.php';
 require_once get_template_directory() . '/inc/launch.php';
+require_once get_template_directory() . '/inc/store-link.php'; /* الربط مع متجر وقار */
 require_once get_template_directory() . '/inc/home-new.php';
 require_once get_template_directory() . '/inc/home-modern.php'; /* الرئيسية الحديثة وصفحات الأقسام */
 require_once get_template_directory() . '/inc/footer-row.php'; /* الفوتر الموحّد في سطر واحد */

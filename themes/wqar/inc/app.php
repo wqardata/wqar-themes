@@ -56,7 +56,7 @@ function wqar_app_window($sites) {
 	foreach (wqar_launch_items('apps') as $it) {
 		if (!$it['nowin'] && !in_array(wqar_app_origin($it['url']), $in, true)) $out[] = ['name' => wqar_launch_name($it), 'icon' => wqar_launch_src($it['icon'], 'medium'), 'url' => $it['url']];
 	}
-	if (wqar_app('games') && wqar_nh('games_title') !== '' && wqar_launch_items('games')) array_splice($out, 1, 0, [['name' => (string) wqar_nh('games_title'), 'icon' => wqar_launch_src('seed:i-games'), 'url' => wqar_launch_url('games')]]);
+	if (wqar_app('games') && wqar_games_name() !== '' && wqar_launch_items('games')) array_splice($out, 1, 0, [['name' => wqar_games_name(), 'icon' => wqar_launch_src('seed:i-games'), 'url' => wqar_launch_url('games')]]);
 	return $out;
 }
 

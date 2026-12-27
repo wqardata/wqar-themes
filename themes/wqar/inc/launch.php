@@ -61,7 +61,7 @@ function wqar_launch_items($kind, $all = false) {
 	$out = [];
 	foreach ($v as $it) {
 		if (!is_array($it) || empty($it['id'])) continue;
-		$it += ['name' => '', 'url' => '', 'desc' => '', 'img' => '', 'icon' => '', 'shot' => '', 'color' => '', 'ext' => false, 'hide' => false, 'nowin' => false, 'pf' => '', 'added' => 0];
+		$it += ['name' => '', 'url' => '', 'desc' => '', 'img' => '', 'icon' => '', 'shot' => '', 'color' => '', 'ext' => false, 'hide' => false, 'nowin' => false, 'pf' => '', 'added' => 0, 'about' => '', 'nostore' => false]; /* about وصف اللعبة، وnostore لا يظهر في المتجر (inc/store-link.php) */
 		if (!$all && ($it['hide'] || $it['url'] === '' || wqar_launch_name($it) === '')) continue;
 		$out[] = $it;
 	}
@@ -270,6 +270,7 @@ function wqar_launch_read($kind, $url) {
 
 	$desc = $str('description') !== '' ? $str('description') : ($get('description') !== '' ? $get('description') : $get('og:description'));
 	$desc = html_entity_decode($desc, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+	$about = $kind === 'games' ? wqar_launch_clip($desc, 200) : '';
 	if ($kind === 'games') {
 		$x    = $desc . ' ' . $title . ' ' . $get('og:title');
 		$desc = preg_match('/ذاكرة|تركيز|متطابق|صو[ّ]?ب|اضرب|تركيب/u', $x) ? 'تركيز' : (preg_match('/تعل|حروف|أرقام|تلوين|ترتيب/u', $x) ? 'تعليم' : (preg_match('/يومي/u', $x) ? 'يوميات' : 'تحدي'));
@@ -300,6 +301,7 @@ function wqar_launch_read($kind, $url) {
 	return [
 		'name'  => $name,
 		'desc'  => $desc,
+		'about' => $about,
 		'img'   => $kind === 'games' ? wqar_launch_abs($get('og:image') !== '' ? $get('og:image') : $get('twitter:image'), $url) : '',
 		'icon'  => $kind === 'apps' ? $icon : '',
 		'shot'  => $kind === 'apps' ? $shot : '',

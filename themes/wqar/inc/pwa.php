@@ -39,8 +39,10 @@ function wqar_pwa_games_path() {
 	$u = wp_parse_url(wqar_launch_url('games'));
 	return empty($u['query']) && !empty($u['path']) ? $u['path'] : '';
 }
+/* اسم قسم الألعاب من الشكل المفعّل في الرئيسية */
+function wqar_games_name() { return (string) (wqar_hm_on() ? wqar_hm('games') : wqar_nh('games_title')); }
 function wqar_pwa_app_name($app) {
-	return $app === 'games' ? (string) wqar_nh('games_title') : html_entity_decode(get_bloginfo('name'), ENT_QUOTES, 'UTF-8');
+	return $app === 'games' ? wqar_games_name() : html_entity_decode(get_bloginfo('name'), ENT_QUOTES, 'UTF-8');
 }
 function wqar_pwa_icon($app, $n) {
 	return $app === 'games' ? get_template_directory_uri() . '/assets/launch/games-' . ($n > 192 ? 512 : 192) . '.png' : (string) get_site_icon_url($n);

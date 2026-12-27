@@ -43,7 +43,9 @@
 		if (!p.ready) wait.t = setTimeout(function () { reveal(p); }, 8000);
 	}
 	function reveal(p) { if (p !== shown) return; clearTimeout(wait.t); hold = null; document.body.classList.remove('busy'); $('load').hidden = true; layer(); head(); }
-	function layer() { Object.keys(sites).forEach(function (x) { sites[x].stack.forEach(function (q) { if (q.frame) { q.frame.classList.toggle('off', q !== shown && q !== hold); q.frame.classList.toggle('hold', q === hold); } }); }); }
+	/* الصفحة المخفية توقف فحوصها المتكررة حتى تظهر */
+	function away(q) { var h = q !== shown && q !== hold; if (q.ready && q.away !== h) { q.away = h; send(q, { wq: 'away', on: h }); } }
+	function layer() { Object.keys(sites).forEach(function (x) { sites[x].stack.forEach(function (q) { if (q.frame) { away(q); q.frame.classList.toggle('off', q !== shown && q !== hold); q.frame.classList.toggle('hold', q === hold); } }); }); }
 	function show(k) {
 		var s = sites[k], p;
 		if (!s.stack.length) s.stack.push({ url: s.origin + '/', y: 0 });
@@ -399,7 +401,7 @@
 		if (d.wq === 'pull' && p === shown) pull(d.d, d.run);
 		if (d.wq === 'hi' && p === shown) pull(0);
 		if (d.wq === 'hi') { /* أول تحميل، أو انتقال داخل الصفحة لم يمر بنا (مثل إرسال نموذج) فيبقى في إطارها */
-			send(p, { wq: 'app', hosts: origins, gaps: gaps(), y: p.seen ? 0 : p.y }); p.seen = true; p.url = d.url; p.title = d.title; p.sub = d.sub; p.menu = d.menu; p.account = d.account; p.over = d.over; p.up = true; p.ready = true; p.wide = false; p.saved = d.saved; if (p.todo) { send(p, p.todo); p.todo = null; } if (p === shown) document.body.classList.remove('wide'); tell(); if (p === shown) setTimeout(function () { reveal(p); }, 80); /* مهلة رسم */
+			send(p, { wq: 'app', hosts: origins, gaps: gaps(), y: p.seen ? 0 : p.y }); p.seen = true; p.url = d.url; p.title = d.title; p.sub = d.sub; p.menu = d.menu; p.account = d.account; p.over = d.over; p.up = true; p.ready = true; p.away = false; away(p); p.wide = false; p.saved = d.saved; if (p.todo) { send(p, p.todo); p.todo = null; } if (p === shown) document.body.classList.remove('wide'); tell(); if (p === shown) setTimeout(function () { reveal(p); }, 80); /* مهلة رسم */
 		}
 		if (d.wq === 'none') { p.ready = p.saved = p.none = true; reveal(p); }
 		if (d.wq === 'nav' && p === shown) open(d.url, d.y);
