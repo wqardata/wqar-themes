@@ -3,10 +3,12 @@
 $wqar_paged = max(1, (int) (get_query_var('paged') ?: get_query_var('page')));
 $wqar_rt  = wqar_rt_on('show_tabs') ? wqar_rtype() : 'all';
 $wqar_ov  = wqar_rt_args($wqar_rt);
-$q = wqar_releases(array_merge(wqar_arc_query_args(), ['paged' => $wqar_paged], $wqar_ov));
+$wqar_sx  = wqar_hm_sx(); /* الشكل الحديث: صفحة قسم واحد */
+$q = wqar_releases(array_merge(wqar_arc_query_args(), ['paged' => $wqar_paged], $wqar_ov, $wqar_sx !== '' ? wqar_hm_sx_args($wqar_sx, $wqar_paged) : []));
 $wqar_page_id = get_queried_object_id(); ?>
-<section class="section section--archive">
-	<div class="wrap">
+<section class="section section--archive<?php echo $wqar_sx !== '' ? ' section--sx' : ''; ?>">
+	<div class="wrap<?php echo $wqar_sx !== '' ? ' hm-s sx' : ''; ?>">
+		<?php if ($wqar_sx !== '') : get_template_part('parts/hm-section', null, ['q' => $q, 't' => $wqar_sx, 'paged' => $wqar_paged]); else : ?>
 		<?php $wqar_hero = wqar_rt_hero_ok(); $wqar_show = wqar_rt_showcase_ok(); if ($wqar_hero) wqar_rt_showcase_hero(); ?>
 		<?php if (wqar_arc_on('show_title') && !$wqar_hero) : ?><h1 class="section__title"><?php echo esc_html(get_the_title($wqar_page_id)); ?></h1><?php endif; ?>
 		<?php wqar_rt_tabs(); ?>
@@ -20,6 +22,6 @@ $wqar_page_id = get_queried_object_id(); ?>
 			<?php wqar_rt_media_rows(); ?>
 		<?php else : ?>
 			<p><?php echo esc_html(wqar_arc_text('empty_text')); ?></p>
-		<?php endif; ?>
+		<?php endif; endif; ?>
 	</div>
 </section>

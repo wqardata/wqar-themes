@@ -13,6 +13,7 @@ function wqar_click_map() {
 		['.announce',                                              'wqar_home_bar',       'شريط الإعلان'],
 		['.hero .actions, .hero .hero__text, .hero .feature',      'wqar_hero',           'الواجهة العلوية: النصوص والأزرار'],
 		['.hero',                                                  'wqar_hero_style',     'الواجهة العلوية: الشكل والخلفية'],
+		['.sx',                                                    'wqar_hm',             'صفحات الأقسام'],
 		['.rhero',                                                 'wqar_arc_show',       'مكتبة الإصدارات: النصوص'],
 		['.rbox__head',                                            'wqar_arc_show',       'عناوين مربعات اللوحة المميزة'],
 		['.card',                                                  'wqar_card_show',      'بطاقة الإصدار'],

@@ -205,7 +205,6 @@ function wqar_rt_mini($kind) {
 
 /* الترويسة: تُطبع فوق التبويبات (بدل عنوان الصفحة) */
 function wqar_rt_showcase_hero() {
-	if (wqar_hm_on()) { wqar_hm_page_hero(); return; }
 	$types = wqar_book_types();
 	/* أحدث إصدار مطبوع */
 	$latest = wqar_releases(['post_type' => $types, 'posts_per_page' => 1, 'no_found_rows' => true]);

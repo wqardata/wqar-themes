@@ -1,6 +1,8 @@
 <?php get_header(); ?>
-<section class="section section--archive">
-	<div class="wrap">
+<?php $wqar_sx = is_home() ? wqar_hm_sx() : ''; ?>
+<section class="section section--archive<?php echo $wqar_sx !== '' ? ' section--sx' : ''; ?>">
+	<div class="wrap<?php echo $wqar_sx !== '' ? ' hm-s sx' : ''; ?>">
+		<?php if ($wqar_sx !== '') : get_template_part('parts/hm-section', null, ['q' => $GLOBALS['wp_query'], 't' => $wqar_sx, 'paged' => (int) get_query_var('paged')]); else : ?>
 		<?php $wqar_hero = is_home() && wqar_rt_hero_ok(); $wqar_show = is_home() && wqar_rt_showcase_ok(); if ($wqar_hero) wqar_rt_showcase_hero(); ?>
 		<?php if (wqar_arc_on('show_title') && !$wqar_hero) : ?>
 			<h1 class="section__title"><?php echo is_archive() ? esc_html(is_post_type_archive() ? post_type_archive_title('', false) : wp_strip_all_tags(get_the_archive_title())) : esc_html(wqar_arc_text('title_text')); ?></h1>
@@ -16,7 +18,7 @@
 			<?php wqar_rt_media_rows(); ?>
 		<?php else : ?>
 			<p><?php echo esc_html(wqar_arc_text('empty_text')); ?></p>
-		<?php endif; ?>
+		<?php endif; endif; ?>
 	</div>
 </section>
 <?php get_footer(); ?>

@@ -107,7 +107,8 @@ function wqar_nh_nav_html() {
 		$q   = wp_parse_url($s[2]);
 		$own = isset($q['host']) && $q['host'] === wp_parse_url(home_url(), PHP_URL_HOST);
 		/* المرئيات تبويب في صفحة الإصدارات نفسها، فيُميَّز بينهما بالتبويب المفتوح */
-		$cur = $own && !is_front_page() && untrailingslashit(isset($q['path']) ? $q['path'] : '/') === $here && (!wqar_rt_ctx() || !empty($s[3]) ? !wqar_rt_ctx() || (!empty($s[3]) && $s[3] === wqar_rtype()) : $vis === (strpos(isset($q['query']) ? $q['query'] : '', 'rtype=visual') !== false));
+		if (!empty($s[3]) && wqar_rt_ctx()) $cur = $s[3] === wqar_rtype(); /* الشكل الحديث: يبقى مميزًا في الصفحة الثانية وما بعدها */
+		else $cur = $own && !is_front_page() && untrailingslashit(isset($q['path']) ? $q['path'] : '/') === $here && (!wqar_rt_ctx() || !empty($s[3]) ? !wqar_rt_ctx() || (!empty($s[3]) && $s[3] === wqar_rtype()) : $vis === (strpos(isset($q['query']) ? $q['query'] : '', 'rtype=visual') !== false));
 		$o  .= '<li><a href="' . (is_front_page() && $s[0] !== '' ? esc_attr('#' . $s[0]) : esc_url($s[2])) . '"' . ($cur ? ' aria-current="page"' : '') . '>' . esc_html($s[1]) . '</a></li>';
 	}
 	return $o . (function_exists('wqar_pwa_menu_link') ? wqar_pwa_menu_link() : '') . '</ul>';

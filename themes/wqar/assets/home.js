@@ -16,15 +16,19 @@ if(drag&&Math.abs(v)>.15){const q=pos();to=v>0?a.find(c=>c>q+2)??a[a.length-1]:a
 r.addEventListener('pointerup',end);r.addEventListener('pointercancel',end);
 r.addEventListener('click',e=>{if(drag){e.preventDefault();e.stopPropagation();drag=false}},true);r.addEventListener('dragstart',e=>e.preventDefault())})})();
 
+/* سفاري على الآيفون لا يُظهر حالة الضغط (:active) إلا بوجود مستمع للمس */
+document.addEventListener('touchstart', function () {}, { passive: true });
+
 /* تصفية الألعاب بالنوع */
 document.querySelectorAll('.nh-types').forEach(function (g) {
-	var row = g.parentNode.querySelector('.nh-games');
-	var ttl = g.parentNode.querySelector('.rsub .section__subtitle'), all = ttl ? ttl.textContent : '';
+	var box = g.closest('.wrap'), row = box.querySelector('.nh-games,.sx-gm'), one = row.querySelector('.is-one');
+	var ttl = box.querySelector('.rsub .section__subtitle'), all = ttl ? ttl.textContent : '';
 	g.hidden = false;
 	g.addEventListener('click', function (e) {
 		var b = e.target.closest('button'); if (!b) return;
 		g.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); x.classList.toggle('is-on', x === b); });
 		[].forEach.call(row.children, function (c) { c.hidden = !!b.dataset.type && c.dataset.type !== b.dataset.type; });
+		if (one) [].forEach.call(row.children, function (c) { c.classList.toggle('is-one', c === (one.hidden ? row.querySelector(':scope>:not([hidden])') : one)); }); /* أول ما يظهر هو الكبير */
 		if (ttl) ttl.textContent = b.dataset.type ? b.textContent : all;
 		row.scrollLeft = 0;
 		window.dispatchEvent(new Event('resize')); /* تحديث السهمين والسحب بعد تغيّر العدد */

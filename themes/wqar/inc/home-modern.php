@@ -22,11 +22,15 @@ function wqar_hm_defaults() {
 		'pin'      => '',
 		'cap_new'  => 'الأحدث',
 		'cap_pick' => 'مختار',
-		'sub_print'   => 'كتب وكراسات مجانية، حمّلها واقرأها وشاركها.',
-		'sub_visual'  => 'مقاطع نافعة تشاهدها في مكانها.',
-		'sub_article' => 'مقالات قصيرة نافعة.',
-		'sub_audio'   => 'صوتيات نقية في كل وقت.',
-		'btn_print'   => 'تصفّح الإصدار',
+		'cap_day'  => 'لعبة اليوم',
+		'read_on'  => true,
+		'read'     => 'قراءة',
+		'date_on'  => true,
+		'sub_print'   => 'كتب وكراسات مجانية للقراءة والتحميل',
+		'sub_visual'  => 'مقاطع نافعة تشاهدها في مكانها',
+		'sub_article' => 'قراءات قصيرة نافعة',
+		'sub_audio'   => 'صوتيات نقية في كل وقت',
+		'btn_print'   => 'اقرأ الآن',
 		'btn_visual'  => 'شاهد الآن',
 		'btn_article' => 'اقرأ المقالة',
 		'btn_audio'   => 'استمع الآن',
@@ -112,11 +116,11 @@ function wqar_hm_apps($apps) {
 /** لون البطاقة: ثلاث درجات من لونها في اللوحة. اللونان الأصليان لهما درجاتهما المعتمدة */
 function wqar_hm_tones($it) {
 	$c = strtolower(wqar_launch_color($it['color']));
-	if (wqar_hm_is_store($it) && $c === '#0b5a6e') return ['#0b6f9c', '#00485e', 'rgba(0,66,92,.92)'];
-	if ($c === '#0f6e63') return [$c, '#004f3a', 'rgba(0,66,52,.93)'];
+	if (wqar_hm_is_store($it) && $c === '#0b5a6e') return ['#0b6f9c', '#00485e', '#00425c'];
+	if ($c === '#0f6e63') return [$c, '#004f3a', '#004234'];
 	$x = array_map('intval', explode(',', wqar_hex_rgb($c)));
 	$k = function ($f) use ($x) { return implode(',', array_map(function ($v) use ($f) { return (int) round($v * $f); }, $x)); };
-	return [$c, 'rgb(' . $k(.62) . ')', 'rgba(' . $k(.5) . ',.93)'];
+	return [$c, 'rgb(' . $k(.62) . ')', 'rgb(' . $k(.5) . ')'];
 }
 
 /** المنصات: الأيقونة الملوّنة والوصف القصير من قائمة التطبيقات إن وُجد فيها الموقع نفسه (شعارات المنصات بيضاء، والبطاقة بيضاء) */
@@ -160,32 +164,116 @@ function wqar_hm_arrow() { return '<svg class="hm-go" viewBox="0 0 24 24" aria-h
 function wqar_hm_head($k, $url, $n) {
 	$all = trim((string) wqar_hm('all'));
 	echo '<div class="hm-hd"><h2>' . esc_html(wqar_hm($k)) . '</h2>'
-		. ($url ? '<a href="' . esc_url($url) . '" aria-label="' . esc_attr(trim($all . ' ' . wqar_hm($k)) . ' (' . wqar_num($n) . ')') . '">' . esc_html($all) . ' <b>' . esc_html(wqar_num($n)) . '</b>' . wqar_hm_arrow() . '</a>' : '') . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput
+		. ($url ? '<a href="' . esc_url($url) . '" aria-label="' . esc_attr(trim($all . ' ' . wqar_hm($k)) . ' (' . wqar_num($n) . ')') . '"><span>' . esc_html($all) . ' <b>' . esc_html(wqar_num($n)) . '</b></span>' . wqar_hm_arrow() . '</a>' : '') . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput
 }
 
-/* ---------- صفحة كل قسم: مستطيل علوي قصير (غلاف واسم وزر) من نوع القسم نفسه ---------- */
+/* ---------- صفحة كل قسم: parts/hm-section.php، والتطبيقات والألعاب parts/hm-launch.php ---------- */
 
 function wqar_hm_type_title($t) {
 	return $t === 'audio' ? wqar_rt_text('tab_audio') : (string) wqar_hm(['print' => 'books', 'visual' => 'visuals', 'article' => 'articles'][$t]);
 }
-function wqar_hm_page_hero() {
-	$t = wqar_rtype();
-	if (!in_array($t, ['print', 'visual', 'article', 'audio'], true)) $t = 'print';
-	$sub = trim((string) wqar_hm('sub_' . $t));
-	$q   = wqar_hm_query($t, 1, ['no_found_rows' => true, 'orderby' => 'date', 'order' => 'DESC']);
-	echo '<section class="rhero hm-ph hm-ph--' . esc_attr($t) . ($q->posts ? '' : ' rhero--solo') . '"><div class="rhero__text"><h1 class="rhero__title">' . esc_html(wqar_hm_type_title($t)) . '</h1>' . ($sub !== '' ? '<p class="rhero__sub">' . esc_html($sub) . '</p>' : '') . '</div>';
-	if ($q->posts) {
-		$id  = $q->posts[0]->ID;
-		$th  = $t === 'visual' || $t === 'audio' ? wqar_media_thumb($id) : '';
-		$img = $th !== '' ? '<img src="' . esc_url($th) . '" alt="" referrerpolicy="no-referrer">' : wqar_rt_cover_html($id, $t === 'print' ? 'medium' : 'medium_large');
-		$cap = trim((string) wqar_hm('cap_new'));
-		$btn = trim((string) wqar_hm('btn_' . $t));
-		echo '<a class="rhero__latest" href="' . esc_url(get_permalink($id)) . '"><span class="rhero__cover">' . $img . ($t === 'visual' ? '<i class="hm-pl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></i>' : '') . '</span><span class="rhero__info">' // phpcs:ignore WordPress.Security.EscapeOutput
-			. ($cap !== '' ? '<span class="rhero__badge">' . esc_html($cap) . '</span>' : '')
-			. '<strong class="rhero__name">' . esc_html(get_the_title($id)) . '</strong>'
-			. ($btn !== '' ? '<span class="rhero__cta">' . esc_html($btn) . '</span>' : '') . '</span></a>';
+/** صفحة القسم المفتوحة بالشكل الحديث، أو فراغ */
+function wqar_hm_sx() {
+	return wqar_hm_on() && wqar_rt_hero_ok() ? (in_array(wqar_rtype(), ['print', 'visual', 'article', 'audio'], true) ? wqar_rtype() : 'print') : '';
+}
+
+/* الأحدث أولًا دائمًا ولو كان الترتيب المختار غيره، والعدد يُكمل السطور: 6 للمطبوعات و3 لغيرها.
+   المطبوعة الكبيرة بمكان أربع، فالصفحة الأولى أكثر من غيرها، وبداية ما بعدها تُحسب منها فلا يضيع عنصر ولا يتكرر */
+function wqar_hm_sx_args($t, $paged) {
+	$b     = wqar_arc_query_args();
+	$c     = $t === 'print' ? 6 : 3;
+	$p     = (int) ceil($b['posts_per_page'] / $c) * $c;
+	$first = $t === 'print' ? 9 + 6 * (int) ceil(max(0, $b['posts_per_page'] - 9) / 6) : $p;
+	$top   = 0;
+	if ($b['orderby'] !== 'date' || $b['order'] !== 'DESC') {
+		$n   = wqar_hm_query($t, 1, ['no_found_rows' => true, 'orderby' => ['date' => 'DESC', 'ID' => 'DESC']])->posts;
+		$top = $n ? (int) $n[0]->ID : 0;
 	}
-	echo '</section>';
+	return [
+		'posts_per_page' => $paged > 1 ? $p : $first,
+		'offset'         => $paged > 1 ? $first + ($paged - 2) * $p : 0,
+		'orderby'        => [$b['orderby'] => $b['order'], 'ID' => 'DESC'],
+		'ignore_sticky_posts' => true,
+		'wqar_sx'        => ['first' => $first, 'p' => $p, 'top' => $top],
+	];
+}
+add_filter('posts_orderby', function ($o, $q) {
+	$x = $q->get('wqar_sx');
+	return is_array($x) && $x['top'] ? $GLOBALS['wpdb']->posts . '.ID = ' . (int) $x['top'] . ' DESC, ' . $o : $o;
+}, 10, 2);
+add_filter('the_posts', function ($posts, $q) {
+	$x = $q->get('wqar_sx');
+	if (is_array($x)) $q->max_num_pages = $q->found_posts > 0 ? 1 + (int) ceil(max(0, $q->found_posts - $x['first']) / $x['p']) : 0;
+	return $posts;
+}, 10, 2);
+/* صفحة المقالات المحددة في إعدادات القراءة: استعلامها هو الاستعلام الرئيسي */
+add_action('pre_get_posts', function ($q) {
+	if (is_admin() || !$q->is_main_query() || !$q->is_home() || $q->is_front_page() || !wqar_hm_on() || wqar_launch_view() !== '' || isset($q->query['wqar_launch'])) return;
+	$t = wqar_rtype();
+	if (!in_array($t, ['print', 'visual', 'article', 'audio'], true)) return;
+	foreach (wqar_hm_sx_args($t, max(1, (int) $q->get('paged'))) as $k => $v) $q->set($k, $v);
+}, 30);
+
+function wqar_hm_sx_head($title, $n, $sub, $chips = '') {
+	echo '<header class="sx-hd' . ($chips !== '' ? ' sx-hd--chips' : '') . '"><h1>' . esc_html($title) . ($n > 0 ? ' <small>' . esc_html(wqar_num($n)) . '</small>' : '') . '</h1>' . ($sub !== '' ? '<p>' . esc_html($sub) . '</p>' : '') . $chips . '</header>'; // phpcs:ignore WordPress.Security.EscapeOutput
+}
+/** الكبسولة الذهبية على العنصر الكبير */
+function wqar_hm_cap($text) {
+	$text = trim((string) $text);
+	return $text !== '' ? '<span class="sx-c">' . esc_html($text) . '</span>' : '';
+}
+/** تحت العنصر الكبير: اسمه وزره */
+function wqar_hm_sx_foot($p, $t) {
+	$u = esc_url(get_permalink($p));
+	$n = get_the_title($p);
+	$b = trim((string) wqar_hm('btn_' . $t));
+	return '<div class="sx-ft"><h2><b><a href="' . $u . '">' . esc_html($n) . '</a></b></h2>' . ($b !== '' ? '<a class="sx-bt" href="' . $u . '" aria-label="' . esc_attr($b . ': ' . $n) . '">' . esc_html($b) . '</a>' : '') . '</div>';
+}
+
+/** دقائق القراءة من كلمات المقالة: نحو 180 في الدقيقة، وأقلها واحدة */
+function wqar_hm_minutes($content) {
+	$x = html_entity_decode(wp_strip_all_tags(strip_shortcodes((string) $content)), ENT_QUOTES, 'UTF-8');
+	return max(1, (int) round((int) preg_match_all('/\S*\p{L}\S*/u', $x) / 180));
+}
+/** العدد مع تمييزه: دقيقة، دقيقتان، 3 دقائق، 11 دقيقة، 103 دقائق */
+function wqar_hm_minutes_text($n) {
+	if ($n === 1) return 'دقيقة';
+	if ($n === 2) return 'دقيقتان';
+	return wqar_num($n) . ' ' . ($n % 100 >= 3 && $n % 100 <= 10 ? 'دقائق' : 'دقيقة');
+}
+function wqar_hm_article_meta($p) {
+	$o = [];
+	if (wqar_hm('read_on')) {
+		$m   = wqar_hm_minutes_text(wqar_hm_minutes($p->post_content));
+		$w   = trim((string) wqar_hm('read'));
+		$o[] = '<span class="sx-mt__r"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>' . esc_html(strpos($w, '{time}') !== false ? str_replace('{time}', $m, $w) : trim($m . ' ' . $w)) . '</span>';
+	}
+	if (wqar_hm('date_on')) $o[] = '<time datetime="' . esc_attr(get_the_date('Y-m-d', $p)) . '">' . esc_html(wqar_digits(get_the_date('j F Y', $p))) . '</time>';
+	return $o ? '<span class="sx-mt">' . implode('<i></i>', $o) . '</span>' : '';
+}
+/** مقالة: الكبيرة غلاف مجلة، وغيرها صورة وتحتها العنوان. السطر لا يظهر إلا إن كتبه المحرر: المقتطف التلقائي قد يقطع آية أو حديثًا */
+function wqar_hm_article($p, $big) {
+	$GLOBALS['post'] = $p; setup_postdata($p);
+	$img = wqar_rt_cover_html($p->ID, 'large');
+	$new = wqar_new_post_badge();
+	$t   = '<h2><b>' . esc_html(get_the_title($p)) . '</b></h2>';
+	$u   = '" href="' . esc_url(get_permalink($p)) . '">';
+	if ($big) {
+		$btn = trim((string) wqar_hm('btn_article'));
+		echo '<a class="sx-ld' . $u . $img . wqar_hm_cap(wqar_hm('cap_new')) . $new . '<span class="sx-ld__t"><span>' . $t . wqar_hm_article_meta($p) . '</span>' . ($btn !== '' ? '<u>' . esc_html($btn) . '</u>' : '') . '</span></a>'; // phpcs:ignore WordPress.Security.EscapeOutput
+	} else {
+		$ex = trim(wp_strip_all_tags((string) $p->post_excerpt));
+		echo '<a class="sx-sd' . $u . '<span class="sx-sd__c">' . ($img !== '' ? $img : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h8.500L19 8v12.500H6zM14 3.500V8.500h5M9 12.500h7M9 16h5"/></svg>') . $new . '</span><span class="sx-sd__t">' . $t . ($ex !== '' ? '<p>' . esc_html($ex) . '</p>' : '') . wqar_hm_article_meta($p) . '</span></a>'; // phpcs:ignore WordPress.Security.EscapeOutput
+	}
+	wp_reset_postdata();
+}
+/** عرض بطاقة التطبيق من ستة: الأولى عريضة وبجانبها واحدة، ثم ثلاث في السطر، ولا تبقى بطاقة وحدها في سطر */
+function wqar_hm_app_span($i, $n) {
+	if ($n === 1) return 6;
+	if ($n === 3) return $i ? 3 : 6;
+	if ($i < 2) return $i ? 2 : 4;
+	$r = ($n - 2) % 3;
+	return $i >= $n - ($r === 1 ? 4 : ($r === 2 ? 2 : 0)) ? 3 : 2;
 }
 /* عنوان المتصفح باسم القسم المفتوح */
 add_filter('document_title_parts', function ($p) {
@@ -201,7 +289,12 @@ add_filter('body_class', function ($c) {
 add_action('wp_enqueue_scripts', function () {
 	if (!wqar_hm_on() || !(is_front_page() || wqar_launch_view() !== '' || wqar_rt_ctx())) return;
 	wp_enqueue_style('wqar-hm', get_template_directory_uri() . '/assets/hm.css', ['wqar-style'], wp_get_theme()->get('Version'));
-	wp_add_inline_style('wqar-hm', '.hm-top,.hm-ph{' . wqar_hm_bg() . ';}');
+	$w = wqar_layout_width();
+	$g = max(40, wqar_layout_gap()) * 2;
+	$g = $w > 0 ? 'min(' . $w . 'px,100% - ' . $g . 'px)' : 'calc(100% - ' . $g . 'px)';
+	$h = wqar_sanitize_color_opt(get_theme_mod('wqar_card_c_title_hover', ''));
+	/* هامش الجانبين 40 على الحاسوب، للهيدر والمحتوى والفوتر معًا */
+	wp_add_inline_style('wqar-hm', '.hm-top{' . wqar_hm_bg() . ';}@media(min-width:1025px){:root{--wrap-w:' . $g . ';}.wrap{width:' . $g . ';}}' . ($h ? '.sx{--sx-h:' . $h . ';}' : ''));
 }, 16);
 
 add_action('customize_register', function ($wp) {
@@ -224,8 +317,12 @@ add_action('customize_register', function ($wp) {
 		'all'      => ['رابط القسم إلى صفحته (العدد بجانبه تلقائي)', 'text'],
 		'open'     => ['زر التطبيق', 'text'],
 		'pin'      => ['التطبيق في البطاقة الكبيرة', 'select', $apps],
-		'cap_new'  => ['الشارة على أحدث عنصر في أعلى صفحة القسم', 'text'],
-		'cap_pick' => ['الشارة على العنصر المختار (لعبة اليوم أو تطبيق ثبّته)', 'text'],
+		'cap_new'  => ['الكبسولة على أحدث عنصر', 'text'],
+		'cap_day'  => ['الكبسولة على لعبة اليوم', 'text'],
+		'cap_pick' => ['الكبسولة على ما تختاره أنت (لعبة عليها النجمة أو تطبيق ثبّته)', 'text'],
+		'read_on'  => ['المقالات: إظهار وقت القراءة (يُحسب من كلمات المقالة)', 'checkbox'],
+		'read'     => ['المقالات: الكلمة بعد وقت القراءة (العدد يوضع قبلها وحده)', 'text'],
+		'date_on'  => ['المقالات: إظهار التاريخ', 'checkbox'],
 		'sub_print'   => ['المطبوعات: السطر تحت العنوان', 'text'],
 		'btn_print'   => ['المطبوعات: الزر', 'text'],
 		'sub_visual'  => ['المرئيات: السطر تحت العنوان', 'text'],
