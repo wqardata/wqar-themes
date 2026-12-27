@@ -98,6 +98,28 @@ function wqar_nh_nav_on() {
 	return $on;
 }
 
+/* أيقونة كل قسم في قائمة الجوال، من نوع القسم أو رابطه لا من اسمه، فتبقى صحيحة إن غُيّر الاسم من اللوحة */
+function wqar_nh_icon($k) {
+	$i = [
+		'print' => '<path d="M4 4.500h4v15H4zM8 4.500h4v15H8zM12.800 5.800l3.900-1 3.800 14.200-3.900 1zM4 8.500h4M8 15.500h4"/>',
+		'visual' => '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10.500 9.300v5.400l4.500-2.700z"/>',
+		'article' => '<path d="M6 3.500h8.500L19 8v12.500H6zM14 3.500V8.500h5M9 12.500h7M9 16h5"/>',
+		'games' => '<path d="M8 7h8a5 5 0 0 1 4.900 4l.8 4.200a2.600 2.600 0 0 1-4.700 1.900L15.500 15h-7L7 17.100a2.600 2.600 0 0 1-4.700-1.900L3.100 11A5 5 0 0 1 8 7zM8.500 9.500v3M7 11h3M15 11h.01M17 11h.01"/>',
+		'kids' => '<rect x="3" y="7.500" width="18" height="12" rx="2.500"/><path d="M8 3.500l4 4 4-4"/>',
+		'radio' => '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11a6.500 6.500 0 0 0 13 0M12 17.500V21"/>',
+		'edu' => '<path d="M21.420 10.922a1 1 0 0 0-.019-1.838L12.830 5.180a2 2 0 0 0-1.660 0L2.600 9.080a1 1 0 0 0 0 1.832l8.570 3.908a2 2 0 0 0 1.660 0z"/><path d="M22 10v6"/><path d="M6 12.500V16a6 3 0 0 0 12 0v-3.500"/>',
+		'apps' => '<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>',
+		'inst' => '<path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/>',
+	];
+	return isset($i[$k]) ? '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' . $i[$k] . '</svg>' : '';
+}
+function wqar_nh_kind($s) {
+	if (!empty($s[3])) return $s[3];
+	foreach (['apps', 'games'] as $k) { if ($s[2] === wqar_launch_url($k)) return $k; }
+	if (preg_match('/^(edu|radio|kids)\./', (string) wp_parse_url($s[2], PHP_URL_HOST), $m)) return $m[1];
+	return $s[2] === wqar_rt_tab_url('visual') ? 'visual' : 'print';
+}
+
 function wqar_nh_nav_html() {
 	$o    = '<ul>';
 	$here = wp_parse_url(isset($_SERVER['REQUEST_URI']) ? esc_url_raw(wp_unslash($_SERVER['REQUEST_URI'])) : '/');
@@ -109,7 +131,7 @@ function wqar_nh_nav_html() {
 		/* المرئيات تبويب في صفحة الإصدارات نفسها، فيُميَّز بينهما بالتبويب المفتوح */
 		if (!empty($s[3]) && wqar_rt_ctx()) $cur = $s[3] === wqar_rtype(); /* الشكل الحديث: يبقى مميزًا في الصفحة الثانية وما بعدها */
 		else $cur = $own && !is_front_page() && untrailingslashit(isset($q['path']) ? $q['path'] : '/') === $here && (!wqar_rt_ctx() || !empty($s[3]) ? !wqar_rt_ctx() || (!empty($s[3]) && $s[3] === wqar_rtype()) : $vis === (strpos(isset($q['query']) ? $q['query'] : '', 'rtype=visual') !== false));
-		$o  .= '<li><a href="' . (is_front_page() && $s[0] !== '' ? esc_attr('#' . $s[0]) : esc_url($s[2])) . '"' . ($cur ? ' aria-current="page"' : '') . '>' . esc_html($s[1]) . '</a></li>';
+		$o  .= '<li><a href="' . (is_front_page() && $s[0] !== '' ? esc_attr('#' . $s[0]) : esc_url($s[2])) . '"' . ($cur ? ' aria-current="page"' : '') . '>' . wqar_nh_icon(wqar_nh_kind($s)) . esc_html($s[1]) . '</a></li>';
 	}
 	return $o . (function_exists('wqar_pwa_menu_link') ? wqar_pwa_menu_link() : '') . '</ul>';
 }

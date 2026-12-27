@@ -4,7 +4,7 @@ Theme URI: https://www.wqargroup.com/
 Author: مجموعة وقار
 Author URI: https://www.wqargroup.com/
 Description: قالب خفيف لموقع مجموعة وقار للمعرفة. يعرض الإصدارات (ملفات PDF مجانية) تلقائيًا في الصفحة الرئيسية.
-Version: 3.9
+Version: 4.0
 Update URI: https://themes.wqargroup.com/wqar
 Text Domain: wqar
 Requires at least: 6.0
@@ -734,15 +734,17 @@ html.smodal-open { overflow: hidden; }
 	.wqar-nh-nav .nav-search .btn__icon { width: 22px; height: 22px; margin: 0; }
 	.wqar-nh-nav .nav-toggle__icon path { stroke-width: 2.5; }
 	.wqar-nh-nav .nav-toggle__icon .l2 { stroke: var(--gold); transform: scaleX(.65); }
-	.wqar-nh-nav .site-header .site-nav { display: grid; inset: calc(100% + 4px) auto auto 16px; width: max-content; max-width: calc(100% - 32px); gap: 0; padding: 6px 20px; border-radius: 18px; background: var(--ink); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 26px 40px -18px rgba(0,30,36,.6); visibility: hidden; opacity: 0; transform: translateY(-6px) scale(.96); transform-origin: top left; transition: opacity .2s, transform .25s, visibility .25s; }
+	.wqar-nh-nav .site-header .site-nav { display: grid; inset: calc(100% + 4px) auto auto 16px; width: max-content; max-width: calc(100% - 32px); gap: 0; padding: 6px; border-radius: 20px; background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 0 0 1px rgba(0,40,50,.06), 0 24px 60px -12px rgba(0,24,30,.55); visibility: hidden; opacity: 0; transform: translateY(-6px) scale(.96); transform-origin: top left; transition: opacity .2s, transform .25s, visibility .25s; }
 	.wqar-nh-nav .site-header .site-nav.is-open { visibility: visible; opacity: 1; transform: none; }
 	.wqar-nh-nav .site-nav ul { display: block; }
-	.wqar-nh-nav .site-nav li + li { border-top: 1px solid rgba(255,255,255,.16); }
-	.wqar-nh-nav .site-nav li > a, .wqar-nh-nav .site-nav li > a:hover, .wqar-nh-nav .site-nav li > a:focus-visible { padding: 12px 0; background: none; color: #fff; font: 600 1.12rem/1.9 var(--font-head); white-space: nowrap; }
+	.wqar-nh-nav .site-nav li > a, .wqar-nh-nav .site-nav li > a:hover, .wqar-nh-nav .site-nav li > a:focus-visible { display: flex; align-items: center; gap: 12px; padding: 6px 6px 6px 20px; border-radius: 14px; background: none; color: #12333a; white-space: nowrap; }
+	.wqar-nh-nav .site-nav li > a:active, .wqar-nh-nav .site-nav li > a[aria-current="page"], .wqar-nh-nav .site-nav li > a[aria-current="page"]:hover { background: #e6f1f2; color: var(--ink); }
+	.wqar-nh-nav .site-nav li svg { flex: none; width: 40px; height: 40px; padding: 9px; border-radius: 12px; background: #e6f1f2; color: var(--ink); fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 }
-.wqar-nh-nav .site-nav li > a[aria-current="page"] { color: var(--gold); }
-.wqar-nh-nav .site-nav li > a[aria-current="page"]:hover { color: var(--menu-hover-text, var(--ink)); }
-@media (max-width: 767px) { .wqar-nh-nav .site-nav li > a[aria-current="page"], .wqar-nh-nav .site-nav li > a[aria-current="page"]:hover { color: var(--gold); } }
+/* خط القائمة واحد على الجوال والحاسوب، والأيقونات للجوال وحده */
+.wqar-nh-nav .site-nav li > a { font: 600 1.12rem/1.75 var(--font-head); }
+@media (min-width: 768px) { .wqar-nh-nav .site-nav li svg { display: none; } }
+@media (min-width: 768px) { .wqar-nh-nav .site-nav li > a[aria-current="page"] { color: var(--gold); } .wqar-nh-nav .site-nav li > a[aria-current="page"]:hover { color: var(--menu-hover-text, var(--ink)); } }
 @media (min-width: 768px) and (max-width: 899px) { .wqar-nh-nav .site-nav ul { gap: 0; flex-wrap: nowrap; } .wqar-nh-nav .site-nav li > a { padding-inline: .6rem; white-space: nowrap; } }
 
 /* شريط «ثبّت التطبيق» أعلى الموقع: يظهر لمن لم يثبّته (inc/pwa.php) */

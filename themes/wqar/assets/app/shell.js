@@ -134,6 +134,7 @@
 		[/مقال|مدونة|أخبار/, '<path d="M6 3.500h8.500L19 8v12.500H6zM14 3.500V8.500h5M9 12.500h7M9 16h5"/>'],
 		[/إذاعة|اذاعة|بودكاست|برامج|حلقات/, '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11a6.500 6.500 0 0 0 13 0M12 17.500V21"/>'],
 		[/أناشيد|اناشيد|تلاو|صوت/, '<circle cx="6.500" cy="17.500" r="2.800"/><circle cx="17" cy="15.500" r="2.800"/><path d="M9.300 17.500V6.500l10.500-2v11"/>'],
+		[/تطبيق/, '<rect x="4" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="4" y="13.500" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="13.500" width="6.500" height="6.500" rx="1.500"/>'],
 		[/متجر/, '<path d="M5.500 8h13l1 12h-15zM9 8V7a3 3 0 0 1 6 0v1"/>'],
 		[/تواصل|راسل|اتصل/, '<rect x="3" y="5.500" width="18" height="13" rx="2.500"/><path d="M4 7.500l8 6 8-6"/>'],
 		[/من نحن|عن /, '<circle cx="12" cy="12" r="8.500"/><path d="M12 11v5M12 8h.01"/>'],
@@ -154,8 +155,8 @@
 	function place() { var g = gaps(), d = $('side').firstElementChild.style; d.marginTop = g.top + 8 + 'px'; d.maxHeight = 'calc(100% - ' + (g.top + g.bottom + 16) + 'px)'; }
 	$('menu').onclick = function () {
 		var f = $('side'), box = f.querySelector('nav'), p = shown, x = sites[cur], here = new URL(p.url, x.origin); box.textContent = box.className = '';
-		/* بلا ما هو في الشريط السفلي: المواقع وتطبيقاتنا. وأي رابط خارجي غيرها يبقى ويفتح منفصلًا */
-		(p.menu || []).filter(function (m) { return !dup(m.url, x.origin); }).forEach(function (m) {
+		/* بلا المواقع التي في الشريط السفلي. أما «تطبيقات» و«ألعاب الصغار» في وقار فتبقيان لتطابق قائمة الموقع. وأي رابط خارجي غيرها يبقى ويفتح منفصلًا */
+		(p.menu || []).filter(function (m) { return (cur === 'w' && new URL(m.url).origin === x.origin) || !dup(m.url, x.origin); }).forEach(function (m) {
 			var u = new URL(m.url), b = card(box, m.t, function () { if (origins.indexOf(u.origin) < 0) { window.open(m.url, '_blank', 'noopener'); return shut(); } shut(function () { open(m.url); }); });
 			if (!u.hash && u.pathname !== '/' && u.origin === here.origin && u.search === here.search && u.pathname.replace(/\/$/, '') === here.pathname.replace(/\/$/, '')) b.setAttribute('aria-current', 'page');
 		});

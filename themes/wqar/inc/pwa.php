@@ -121,7 +121,7 @@ add_filter('site_icon_meta_tags', function ($t) {
 
 /* رابط دائم في القائمة لمن أغلق الشريط ثم أراد التثبيت. يظهره pwa.js لغير المثبّت، ولا يظهر على الحاسوب */
 function wqar_pwa_menu_link() {
-	return wqar_pwa_on() && wqar_pwa('menu') ? '<li class="pwa-link" hidden><a href="#pwa-bar" data-pwa-link>' . esc_html(wqar_pwa('text')) . '</a></li>' : '';
+	return wqar_pwa_on() && wqar_pwa('menu') ? '<li class="pwa-link" hidden><a href="#pwa-bar" data-pwa-link>' . wqar_nh_icon('inst') . esc_html(wqar_pwa('text')) . '</a></li>' : '';
 }
 
 /* الشريط: مخفي في الصفحة دائمًا، ويظهره pwa.js لمن لم يثبّت. في معاينة التخصيص يظهر لتعديله */
