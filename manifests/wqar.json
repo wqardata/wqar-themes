@@ -1,9 +1,9 @@
 {
  "theme": "wqar",
- "version": "3.8",
- "package": "https://github.com/wqardata/wqar-themes/releases/download/wqar-v3.8/wqar-3.8.zip",
- "sha256": "4b409e4a5e8e89f6ff8119c44e2b2e4e8a7f1240e1a8a841bcac4f1c02a3707f",
+ "version": "3.9",
+ "package": "https://github.com/wqardata/wqar-themes/releases/download/wqar-v3.9/wqar-3.9.zip",
+ "sha256": "0920d267036b4ea29af291a04c9661581908849a4e8bdf15c578cd9634f1e95d",
  "requires": "6.0",
  "requires_php": "7.4",
- "notes": "قائمة التطبيق صارت بطاقات تفاعلية في وسط الشاشة، وتُغلق بالسحب في أي اتجاه."
+ "notes": "رئيسية جديدة وصفحات أقسام جديدة، وفوتر من سطر واحد، وربط الألعاب والتطبيقات مع المتجر"
 }
