@@ -1,9 +1,9 @@
 {
  "theme": "sada-radio",
- "version": "3.8",
- "package": "https://github.com/wqardata/wqar-themes/releases/download/sada-radio-v3.8/sada-radio-3.8.zip",
- "sha256": "8410fd68eec17a1856f092fd2753f19bc2ea369d1a77f8529ed6422164fa09b3",
+ "version": "3.9",
+ "package": "https://github.com/wqardata/wqar-themes/releases/download/sada-radio-v3.9/sada-radio-3.9.zip",
+ "sha256": "808539f9b307ea3dab451191d9cef747fd366b51db35b55c671536f95502bf7c",
  "requires": "5.8",
  "requires_php": "7.4",
- "notes": "فوتر من سطر واحد بأيقونات جديدة وقناتي يوتيوب، وتنظيف يومي للعدّادات القديمة"
+ "notes": "شكل جديد للإذاعة والمصحف الصوتي في شاشة واحدة، وبحث ومؤقت نوم، وتتابع لا يتوقف والشاشة مغلقة، وشارة «جديد» ذهبية"
 }
