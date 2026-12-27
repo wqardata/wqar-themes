@@ -1,9 +1,9 @@
 {
  "theme": "wqar",
- "version": "4.0",
- "package": "https://github.com/wqardata/wqar-themes/releases/download/wqar-v4.0/wqar-4.0.zip",
- "sha256": "37b87849f8647fe96f4e1af1da1a6828673ff487292fd00d79107273b250d6fd",
+ "version": "4.1",
+ "package": "https://github.com/wqardata/wqar-themes/releases/download/wqar-v4.1/wqar-4.1.zip",
+ "sha256": "6b33dbfe7ccf25b44a174ffc63d515113f61a20dea8ea460092e847b7fc002e3",
  "requires": "6.0",
  "requires_php": "7.4",
- "notes": "قائمة الجوال بيضاء واضحة بأيقونة لكل قسم، وخط القائمة واحد على الجوال والحاسوب، وقائمة البطاقات في التطبيق تعرض الأقسام الخمسة كلها."
+ "notes": "«ألعاب الصغار» في نافذة تطبيقات وقار تفتح موقعها كبقية التطبيقات، وصفحتها داخل وقار باقية في قائمة البطاقات."
 }
