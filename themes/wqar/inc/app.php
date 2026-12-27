@@ -56,7 +56,8 @@ function wqar_app_window($sites) {
 	foreach (wqar_launch_items('apps') as $it) {
 		if (!$it['nowin'] && !in_array(wqar_app_origin($it['url']), $in, true)) $out[] = ['name' => wqar_launch_name($it), 'icon' => wqar_launch_src($it['icon'], 'medium'), 'url' => $it['url']];
 	}
-	if (wqar_app('games') && wqar_games_name() !== '' && wqar_launch_items('games')) array_splice($out, 1, 0, [['name' => wqar_games_name(), 'icon' => wqar_launch_src('seed:i-games'), 'url' => wqar_launch_url('games')]]);
+	/* تفتح موقعها كبقية التطبيقات. وصفحتها داخل وقار في قائمة البطاقات */
+	if (wqar_app('games') && wqar_games_name() !== '' && wqar_launch_items('games')) array_splice($out, 1, 0, [['name' => wqar_games_name(), 'icon' => wqar_launch_src('seed:i-games'), 'url' => 'https://' . WQAR_STORE_HOST . '/play']]);
 	return $out;
 }
 
@@ -149,7 +150,7 @@ add_action('customize_register', function ($wp) {
 	foreach ([
 		'show'  => ['التثبيت يفتح التطبيق الذي يجمع المواقع (وبدونه يفتح وقار وحده)', 'checkbox', 'wqar_sanitize_bool'],
 		'title' => ['عنوان نافذة التطبيقات', 'text', 'sanitize_text_field'],
-		'games' => ['صفحة الألعاب داخل نافذة التطبيقات', 'checkbox', 'wqar_sanitize_bool'],
+		'games' => ['ألعاب الصغار في نافذة التطبيقات (تفتح موقعها)', 'checkbox', 'wqar_sanitize_bool'],
 		'tag_w' => ['الاسم القصير لوقار بجانب عنوان الصوت', 'text', 'sanitize_text_field'],
 		'tag_r' => ['الاسم القصير لرواق', 'text', 'sanitize_text_field'],
 		'tag_s' => ['الاسم القصير للإذاعة', 'text', 'sanitize_text_field'],
