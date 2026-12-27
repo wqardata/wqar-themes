@@ -57,8 +57,8 @@ function rwh_ft_js() {
 		window.addEventListener('blur', function () { if (!p.hidden) set(false); });
 	}
 	if (fab) {
-		var up = 0, go = function () { var y = Math.max(0, Math.round(innerHeight - (parseFloat(getComputedStyle(fab).bottom) || 0) + 12 - f.getBoundingClientRect().top)); if (y !== up) { up = y; fab.style.transform = y ? 'translateY(-' + y + 'px)' : ''; } };
-		addEventListener('scroll', go, { passive: true }); addEventListener('resize', go); addEventListener('load', go); go();
+		var up = 0, go = function () { var y = Math.max(0, Math.round(innerHeight - (parseFloat(getComputedStyle(fab).bottom) || 0) + 12 - f.getBoundingClientRect().top)); if (y !== up) { up = y; fab.style.transform = y ? 'translateY(-' + y + 'px)' : ''; } }, due = 0;
+		addEventListener('scroll', function () { if (!due) due = requestAnimationFrame(function () { due = 0; go(); }); }, { passive: true }); addEventListener('resize', go); addEventListener('load', go); go();
 	}
 })();</script>
 <?php }

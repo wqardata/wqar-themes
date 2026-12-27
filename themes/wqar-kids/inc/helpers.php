@@ -130,11 +130,13 @@ function wk_episode_thumbs_list(string $folder): ?array {
     $r = wp_remote_get('https://drive.google.com/embeddedfolderview?id=' . rawurlencode($folder), ['timeout' => 15, 'headers' => ['User-Agent' => 'Mozilla/5.0 (compatible; WqarKids/1.0)']]);
     if (is_wp_error($r) || wp_remote_retrieve_response_code($r) !== 200) return null;
     $out = [];
-    foreach (preg_split('/(?=<div[^>]+id="entry-)/', wp_remote_retrieve_body($r)) as $block) {
+    $body = wp_remote_retrieve_body($r);
+    foreach (preg_split('/(?=<div[^>]+id="entry-)/', $body) as $block) {
         if (!preg_match('/^<div[^>]+id="entry-([A-Za-z0-9_-]{10,})"/', $block, $m)) continue;
         if (!preg_match('/class="flip-entry-title"[^>]*>([\s\S]*?)<\/div>/', $block, $t)) continue;
         $out[$m[1]] = trim(html_entity_decode(wp_strip_all_tags($t[1]), ENT_QUOTES, 'UTF-8'));
     }
+    if (!$out && strpos($body, 'flip-entries') === false) return null; // ليست صفحة المجلد (تسجيل دخول أو تنبيه): تبقى القائمة السابقة
     return $out;
 }
 

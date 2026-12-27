@@ -34,7 +34,7 @@ while ( have_posts() ) : the_post();
 	foreach ( $all as $l ) { if ( ! in_array( (int) $l->ID, $donei, true ) ) { $resume = $l; break; } }
 ?>
 <article class="rw-course">
-  <?php $hero_img = has_post_thumbnail() ? get_the_post_thumbnail_url( $cid, 'full' ) : ''; ?>
+  <?php $hero_img = has_post_thumbnail() ? get_the_post_thumbnail_url( $cid, 'large' ) : ''; ?>
   <header class="rw-chero rw-chero--slim<?php echo $hero_img ? ' rw-chero--img' : ''; ?>"<?php echo $hero_img ? ' style="--rw-hero-img:url(\'' . esc_url( $hero_img ) . '\')"' : ''; ?>>
     <div class="rw-wrap rw-chero__course<?php echo has_post_thumbnail() ? ' has-cover' : ''; ?>">
       <?php if ( has_post_thumbnail() ) : ?><div class="rw-chero__cover"><?php the_post_thumbnail( 'large' ); ?></div><?php endif; ?>
