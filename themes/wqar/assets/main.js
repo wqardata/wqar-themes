@@ -313,7 +313,7 @@ function wqarBack(fn) { return window.wqBack ? wqBack.handle(fn) : { open: funct
 		ticking = false;
 		var y = window.pageYOffset || document.documentElement.scrollTop;
 		var max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-		b.classList.toggle('is-on', y > 400);
+		b.classList.toggle('is-on', y > (b.classList.contains('is-on') ? 250 : 400));   /* فرق بين الظهور والاختفاء، فلا يتردد عند الحد نفسه */
 		if (bar) bar.style.strokeDashoffset = String(C * (1 - Math.min(1, y / max)));
 	}
 	window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(upd); } }, { passive: true });
