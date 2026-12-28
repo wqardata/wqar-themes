@@ -1,9 +1,9 @@
 {
  "theme": "wqar",
- "version": "4.5",
- "package": "https://github.com/wqardata/wqar-themes/releases/download/wqar-v4.5/wqar-4.5.zip",
- "sha256": "2fbbe74f048f2c6c6d46b6c5cc4bee76c7898d0384fbb1e58d0b49c7625bd420",
+ "version": "4.6",
+ "package": "https://github.com/wqardata/wqar-themes/releases/download/wqar-v4.6/wqar-4.6.zip",
+ "sha256": "d4e66566b17bf98d12e5f46b2cd69d928a9536c571bee534876814df987f5331",
  "requires": "6.0",
  "requires_php": "7.4",
- "notes": "شريط المشغّل في التطبيق يظهر ويُغلق بنعومة والصفحة تتحرك معه"
+ "notes": "فئات المطبوعات بقائمة منسدلة في صفحتها، ووصف كل قسم تحت عنوانه"
 }
