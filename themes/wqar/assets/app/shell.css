@@ -15,7 +15,7 @@ body{--bar:#006a7c;background:var(--bar)}
 /* رواق */
 #head.r{background:rgba(6,75,97,.85);-webkit-backdrop-filter:blur(15px) saturate(1.6);backdrop-filter:blur(15px) saturate(1.6);border-bottom:2.400px solid #e8ac40;box-shadow:0 6px 24px rgba(0,0,0,.25)}
 /* الإذاعة */
-#head.s{color:#f4efe9;background:rgba(20,17,17,.82);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-color:rgba(255,255,255,.05)}
+#head.s{color:#f4efe9;background:rgba(12,19,27,.82);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-color:rgba(255,255,255,.05)}
 #head.clear{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;border-color:transparent;box-shadow:none}
 /* أزرار الموقع بشكلها فيه، والنقاط بلا إطار لأنها للتطبيق */
 #head.w #menu,#head.w #sch,#head.w #shr{border-radius:14px;background:rgba(255,255,255,.13)}#head.r #menu,#head.r #sch,#head.r #shr{border-radius:8px;border:1px solid rgba(255,255,255,.5)}
