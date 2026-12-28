@@ -393,6 +393,12 @@ function wqp_editor_form( $pt, $id ) {
 	} elseif ( in_array( $kind, array( 'book', 'paper', 'learn' ), true ) ) {
 		echo '<div class="wqp-field"><label class="wqp-label">المؤلف</label><input type="text" name="author_name" value="' . esc_attr( $meta( '_wqar_author' ) ) . '"></div>';
 		if ( $kind !== 'learn' ) { echo '<div class="wqp-field"><label class="wqp-label">عدد الصفحات</label><input type="number" min="0" name="pages" value="' . esc_attr( (int) $meta( '_wqar_pages' ) ?: '' ) . '"></div>'; }
+		if ( function_exists( 'wqar_grp_keys' ) ) {
+			$g = $meta( '_wqar_group' );
+			echo '<div class="wqp-field"><label class="wqp-label" for="wqp-group">الفئة في صفحة المطبوعات</label><select name="book_group" id="wqp-group"><option value="">تلقائي من العمر</option>';
+			foreach ( wqar_grp_keys() as $k ) { echo '<option value="' . esc_attr( $k ) . '"' . selected( $g, $k, false ) . '>' . esc_html( wqar_grp_name( $k ) ) . '</option>'; }
+			echo '<option value="none"' . selected( $g, 'none', false ) . '>بلا فئة (في «الكل» فقط)</option></select></div>';
+		}
 	} else {
 		$audio = $kind === 'audio';
 		echo '<div class="wqp-span2">';
@@ -624,6 +630,10 @@ add_action( 'admin_post_wqp_item_save', function () {
 		update_post_meta( $id, '_wqar_pdf', $first ); /* الحقل القديم للتوافق */
 		if ( $kind !== 'learn' ) { update_post_meta( $id, '_wqar_pages', absint( $in( 'pages' ) ) ); }
 		update_post_meta( $id, '_wqar_author', sanitize_text_field( $in( 'author_name' ) ) );
+		if ( isset( $_POST['book_group'] ) && function_exists( 'wqar_grp_keys' ) ) {
+			$g = sanitize_key( $in( 'book_group' ) );
+			if ( $g === 'none' || in_array( $g, wqar_grp_keys(), true ) ) { update_post_meta( $id, '_wqar_group', $g ); } else { delete_post_meta( $id, '_wqar_group' ); }
+		}
 	} else {
 		$old = (string) get_post_meta( $id, '_wqar_media_url', true );
 		$new = esc_url_raw( trim( $in( 'media_url' ) ) );

@@ -34,6 +34,12 @@ function wqar_hm_defaults() {
 		'btn_visual'  => 'شاهد الآن',
 		'btn_article' => 'اقرأ المقالة',
 		'btn_audio'   => 'استمع الآن',
+		'grp_on'      => true,
+		'grp_age'     => true,
+		'grp_all'     => 'الكل',
+		'grp_kids'    => 'الصغار',
+		'grp_youth'   => 'الشباب',
+		'grp_ease'    => 'تيسير العلوم',
 	];
 }
 function wqar_hm($k) { return get_theme_mod('wqar_hm_' . $k, wqar_hm_defaults()[$k]); }
@@ -185,8 +191,9 @@ function wqar_hm_sx_args($t, $paged) {
 	$p     = (int) ceil($b['posts_per_page'] / $c) * $c;
 	$first = $t === 'print' ? 9 + 6 * (int) ceil(max(0, $b['posts_per_page'] - 9) / 6) : $p;
 	$top   = 0;
+	$in    = $t === 'print' && wqar_grp_now() !== '' ? ['post__in' => wqar_grp_ids()[wqar_grp_now()]] : []; /* فئة من المطبوعات */
 	if ($b['orderby'] !== 'date' || $b['order'] !== 'DESC') {
-		$n   = wqar_hm_query($t, 1, ['no_found_rows' => true, 'orderby' => ['date' => 'DESC', 'ID' => 'DESC']])->posts;
+		$n   = wqar_hm_query($t, 1, ['no_found_rows' => true, 'orderby' => ['date' => 'DESC', 'ID' => 'DESC']] + $in)->posts;
 		$top = $n ? (int) $n[0]->ID : 0;
 	}
 	return [
@@ -195,7 +202,7 @@ function wqar_hm_sx_args($t, $paged) {
 		'orderby'        => [$b['orderby'] => $b['order'], 'ID' => 'DESC'],
 		'ignore_sticky_posts' => true,
 		'wqar_sx'        => ['first' => $first, 'p' => $p, 'top' => $top],
-	];
+	] + $in;
 }
 add_filter('posts_orderby', function ($o, $q) {
 	$x = $q->get('wqar_sx');
@@ -215,7 +222,7 @@ add_action('pre_get_posts', function ($q) {
 }, 30);
 
 function wqar_hm_sx_head($title, $n, $sub, $chips = '') {
-	echo '<header class="sx-hd' . ($chips !== '' ? ' sx-hd--chips' : '') . '"><h1>' . esc_html($title) . ($n > 0 ? ' <small>' . esc_html(wqar_num($n)) . '</small>' : '') . '</h1>' . ($sub !== '' ? '<p>' . esc_html($sub) . '</p>' : '') . $chips . '</header>'; // phpcs:ignore WordPress.Security.EscapeOutput
+	echo '<header class="sx-hd' . ($chips !== '' ? ' sx-hd--chips' : '') . '"><h1>' . esc_html($title) . ($n > 0 ? ' <small>' . esc_html(wqar_num($n)) . '</small>' : '') . '</h1>' . ($sub !== '' ? '<p>' . esc_html($sub) . '</p>' : '') . ($chips !== '' ? '<div class="sx-ch">' . $chips . '</div>' : '') . '</header>'; // phpcs:ignore WordPress.Security.EscapeOutput
 }
 /** الكبسولة الذهبية على العنصر الكبير */
 function wqar_hm_cap($text) {
@@ -223,11 +230,11 @@ function wqar_hm_cap($text) {
 	return $text !== '' ? '<span class="sx-c">' . esc_html($text) . '</span>' : '';
 }
 /** تحت العنصر الكبير: اسمه وزره */
-function wqar_hm_sx_foot($p, $t) {
+function wqar_hm_sx_foot($p, $t, $sub = '') {
 	$u = esc_url(get_permalink($p));
 	$n = get_the_title($p);
 	$b = trim((string) wqar_hm('btn_' . $t));
-	return '<div class="sx-ft"><h2><b><a href="' . $u . '">' . esc_html($n) . '</a></b></h2>' . ($b !== '' ? '<a class="sx-bt" href="' . $u . '" aria-label="' . esc_attr($b . ': ' . $n) . '">' . esc_html($b) . '</a>' : '') . '</div>';
+	return '<div class="sx-ft"><h2><b><a href="' . $u . '">' . esc_html($n) . '</a></b>' . $sub . '</h2>' . ($b !== '' ? '<a class="sx-bt" href="' . $u . '" aria-label="' . esc_attr($b . ': ' . $n) . '">' . esc_html($b) . '</a>' : '') . '</div>';
 }
 
 /** دقائق القراءة من كلمات المقالة: نحو 180 في الدقيقة، وأقلها واحدة */
@@ -289,6 +296,7 @@ add_filter('body_class', function ($c) {
 add_action('wp_enqueue_scripts', function () {
 	if (!wqar_hm_on() || !(is_front_page() || wqar_launch_view() !== '' || wqar_rt_ctx())) return;
 	wp_enqueue_style('wqar-hm', get_template_directory_uri() . '/assets/hm.css', ['wqar-style'], wp_get_theme()->get('Version'));
+	if (!is_front_page()) wp_enqueue_script('wqar-sx', get_template_directory_uri() . '/assets/sx.js', wqar_launch_view() !== '' ? ['wqar-home'] : ['wqar-main'], wp_get_theme()->get('Version'), true);
 	$w = wqar_layout_width();
 	$g = max(40, wqar_layout_gap()) * 2;
 	$g = $w > 0 ? 'min(' . $w . 'px,100% - ' . $g . 'px)' : 'calc(100% - ' . $g . 'px)';
@@ -331,6 +339,12 @@ add_action('customize_register', function ($wp) {
 		'btn_article' => ['المقالات: الزر', 'text'],
 		'sub_audio'   => ['الصوتيات: السطر تحت العنوان', 'text'],
 		'btn_audio'   => ['الصوتيات: الزر', 'text'],
+		'grp_on'      => ['المطبوعات: سطر الفئات (فئة كل إصدار تُختار من صفحة تعديله)', 'checkbox'],
+		'grp_all'     => ['المطبوعات: زر الكل', 'text'],
+		'grp_kids'    => ['المطبوعات: اسم الفئة الأولى (ما ينتهي عمره عند 11 فأقل)', 'text'],
+		'grp_youth'   => ['المطبوعات: اسم الفئة الثانية (ما بعد ذلك)', 'text'],
+		'grp_ease'    => ['المطبوعات: اسم الفئة الثالثة', 'text'],
+		'grp_age'     => ['المطبوعات: إظهار العمر تحت اسم الإصدار', 'checkbox'],
 	] as $k => $x) {
 		$wp->add_setting('wqar_hm_' . $k, ['default' => wqar_hm_defaults()[$k], 'sanitize_callback' => $x[1] === 'checkbox' ? 'wqar_sanitize_bool' : ($x[1] === 'select' ? $sel($x[2]) : 'sanitize_text_field')]);
 		$wp->add_control('wqar_hm_' . $k, ['section' => 'wqar_hm', 'type' => $x[1], 'label' => $x[0], 'priority' => ++$n] + (isset($x[2]) ? ['choices' => $x[2]] : []));

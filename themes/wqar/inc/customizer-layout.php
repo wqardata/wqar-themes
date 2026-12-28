@@ -130,7 +130,7 @@ function wqar_customizer_layout() {
 				['الواجهة والمنصات',            ['wqar_hm_search', 'wqar_hm_fan', 'wqar_hm_pf_order']],
 				['أسماء الأقسام (في القائمة العلوية أيضًا، والفارغ يخفيه منها)', ['wqar_hm_books', 'wqar_hm_visuals', 'wqar_hm_articles', 'wqar_hm_apps', 'wqar_hm_games', 'wqar_hm_all']],
 				['التطبيقات',                   ['wqar_hm_pin', 'wqar_hm_open']],
-				['صفحات الأقسام',               ['wqar_hm_cap_new', 'wqar_hm_cap_day', 'wqar_hm_cap_pick', 'wqar_hm_sub_print', 'wqar_hm_btn_print', 'wqar_hm_sub_visual', 'wqar_hm_btn_visual', 'wqar_hm_sub_article', 'wqar_hm_btn_article', 'wqar_hm_read_on', 'wqar_hm_read', 'wqar_hm_date_on', 'wqar_hm_sub_audio', 'wqar_hm_btn_audio']],
+				['صفحات الأقسام',               ['wqar_hm_cap_new', 'wqar_hm_cap_day', 'wqar_hm_cap_pick', 'wqar_hm_sub_print', 'wqar_hm_btn_print', 'wqar_hm_grp_on', 'wqar_hm_grp_all', 'wqar_hm_grp_kids', 'wqar_hm_grp_youth', 'wqar_hm_grp_ease', 'wqar_hm_grp_age', 'wqar_hm_sub_visual', 'wqar_hm_btn_visual', 'wqar_hm_sub_article', 'wqar_hm_btn_article', 'wqar_hm_read_on', 'wqar_hm_read', 'wqar_hm_date_on', 'wqar_hm_sub_audio', 'wqar_hm_btn_audio']],
 			]],
 			'wqar_home_new' => ['التطبيقات والألعاب، والشكل السابق', 'نصوص القسمين وصفحتيهما، ثم خيارات الشكل السابق (تعمل عند إيقاف «الرئيسية الحديثة»). الواجهة والهيدر والفوتر، ثم القسمان وعناوينهما. التطبيقات والألعاب نفسها تُضاف من قسميهما في اللوحة.', [
 				['الشكل السابق والألوان',       ['wqar_nh_hero', 'wqar_nh_mark', 'wqar_nh_pf_bar', 'wqar_nh_store_hide', 'wqar_nh_colors']],
