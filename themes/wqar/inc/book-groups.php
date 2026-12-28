@@ -48,17 +48,20 @@ function wqar_grp_chips($all) {
 	if (!wqar_hm('grp_on')) return '';
 	$now  = wqar_grp_now();
 	$base = add_query_arg('rtype', 'print', wqar_rt_base_url());
-	$one  = function ($k, $name, $n) use ($now, $base) {
-		return '<a class="rtabs__tab' . ($k === $now ? ' is-on' : '') . '" href="' . esc_url($k === '' ? $base : add_query_arg('grp', $k, $base)) . '"' . ($k === $now ? ' aria-current="true"' : '') . '>' . esc_html($name) . '<i>' . esc_html(wqar_num($n)) . '</i></a>';
-	};
-	$o = '';
-	$c = 0;
+	$list = [['', wqar_grp_name('all') ?: 'الكل', $all]];
 	foreach (wqar_grp_ids() as $k => $ids) {
-		if (!$ids || wqar_grp_name($k) === '') continue;
-		$c++;
-		$o .= $one($k, wqar_grp_name($k), count($ids));
+		if ($ids && wqar_grp_name($k) !== '') $list[] = [$k, wqar_grp_name($k), count($ids)];
 	}
-	return $c > 1 ? '<nav class="rtabs sx-gr" aria-label="فئات المطبوعات">' . $one('', wqar_grp_name('all') ?: 'الكل', $all) . $o . '</nav>' : '';
+	if (count($list) < 3) return '';
+	/* الأسماء كلها في خانة الزر فوق بعضها والظاهر واحد، فعرضه دائمًا على قدر أطولها */
+	$top = $menu = '';
+	foreach ($list as list($k, $name, $n)) {
+		$on    = $k === $now;
+		$in    = '<b>' . esc_html($name) . '</b><i>' . esc_html(wqar_num($n)) . '</i>';
+		$top  .= '<span' . ($on ? ' class="is-on"' : '') . '>' . $in . '</span>';
+		$menu .= '<a class="' . ($on ? 'is-on' : '') . '" href="' . esc_url($k === '' ? $base : add_query_arg('grp', $k, $base)) . '"' . ($on ? ' aria-current="true"' : '') . '>' . $in . '</a>';
+	}
+	return '<details class="sx-gr"><summary><span class="sx-gr__v">' . $top . '</span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><nav aria-label="فئات المطبوعات">' . $menu . '</nav></details>';
 }
 function wqar_grp_total() { return (int) wqar_hm_query('print', 1, ['fields' => 'ids'])->found_posts; }
 
