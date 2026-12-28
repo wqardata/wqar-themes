@@ -301,8 +301,17 @@
 	function tell() { Object.keys(sites).forEach(function (k) { sites[k].stack.forEach(function (p) { send(p, now()); }); }); }
 	function keep() { try { if (t) localStorage.setItem('wq:now', JSON.stringify({ src: t.src, id: t.id, alts: t.alts, title: t.title, url: t.url, k: t.k, list: t.list, at: a.ended ? 0 : a.currentTime || t.at || 0 })); else localStorage.removeItem('wq:now'); } catch (e) {} }
 	function each(q, f) { [].forEach.call(document.querySelectorAll(q), f); }
+	/* شريط المشغّل: ينزل ويصعد بنعومة. وعند فتح التطبيق يكون في مكانه بلا حركة */
+	function strip(on) {
+		var b = $('now'), r = b.firstElementChild;
+		if (strip.on === on) return;
+		clearTimeout(strip.t);
+		if (on) { b.hidden = false; r.style.transition = strip.on === undefined ? 'none' : ''; r.offsetWidth; b.classList.add('open'); }
+		else { r.style.transition = ''; b.classList.remove('open'); if (strip.on) strip.t = setTimeout(function () { b.hidden = true; }, 320); else b.hidden = true; }
+		strip.on = on;
+	}
 	function draw() {
-		$('now').hidden = !t; spread(); document.body.classList.toggle('on', !a.paused);
+		strip(!!t); spread(); document.body.classList.toggle('on', !a.paused);
 		each('.tog', function (b) { b.setAttribute('aria-label', a.paused ? 'تشغيل' : 'إيقاف مؤقت'); });
 		each('.spd', function (b) { b.textContent = rate + '×'; b.classList.toggle('fast', rate !== 1); });
 		each('.vol', function (b) { b.classList.toggle('mute', a.muted || !a.volume); b.classList.toggle('low', a.volume < .5); });

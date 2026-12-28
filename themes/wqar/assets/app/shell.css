@@ -46,8 +46,9 @@ body{--bar:#006a7c;background:var(--bar)}
 #menu[aria-expanded=true] path:nth-child(1){transform:translateY(5px) rotate(45deg)}#menu[aria-expanded=true] path:nth-child(2){opacity:0}#menu[aria-expanded=true] path:nth-child(3){transform:translateY(-5px) rotate(-45deg)}
 #tip{position:fixed;z-index:6;inset:auto 16px calc(80px + env(safe-area-inset-bottom,0px));margin:auto;width:fit-content;padding:9px 18px;border-radius:12px;color:#fff;background:rgba(16,48,47,.94)}
 /* الشريط: سطر واحد نحيل، وخط التقدم حدّه السفلي */
-#now{position:relative;z-index:3;flex:none;background:rgba(255,255,255,.9);-webkit-backdrop-filter:blur(20px) saturate(1.8);backdrop-filter:blur(20px) saturate(1.8);overflow:hidden;animation:in .22s ease-out}
-@keyframes in{from{height:0}to{height:42px}}
+/* ينزل من تحت حافة الترويسة ويعود إليها، والصفحة تتحرك معه بالمدة نفسها (slide في site.js) */
+#now{position:relative;z-index:3;flex:none;overflow:hidden;pointer-events:none}#now.open{pointer-events:auto}
+#now .row{background:rgba(255,255,255,.9);-webkit-backdrop-filter:blur(20px) saturate(1.8);backdrop-filter:blur(20px) saturate(1.8);transform:translateY(-101%);transition:transform .3s cubic-bezier(.3,.1,.2,1)}#now.open .row{transform:none}
 .row{position:relative;display:flex;align-items:center;height:42px;padding:0 2px}
 .row .tog{width:44px;height:42px;color:var(--sea)}.row .tog svg{width:29px;height:29px}
 #ttl{flex:1;min-width:0;height:42px;display:flex;align-items:center;justify-content:flex-start;gap:7px;white-space:nowrap}

@@ -85,13 +85,29 @@
 		}), x = game ? 'game' : full ? 'box' : '';
 		if (x !== big) { big = x; say({ wq: 'wide', on: !!x, game: game }); }
 	}
+	/* تغيّر ما فوق الصفحة (ظهر شريط المشغّل أو أُغلق): من كان في أول الصفحة تتحرك معه بنعومة، ومن نزل فيها لا يتزحزح ما يقرؤه */
+	function slide(top) {
+		var was = parseFloat(root.style.getPropertyValue('--app-top')) || 0, y = scrollY, end = document.querySelector('footer') || document.body, h;
+		function at() { return end.getBoundingClientRect().bottom + scrollY; }
+		function put(v) { root.style.setProperty('--app-top', v + 'px'); }
+		if (top === was) return;
+		clearTimeout(slide.t); root.classList.remove('wq-slide');
+		if (!hosts || matchMedia('(prefers-reduced-motion:reduce)').matches) return put(top);
+		if (y >= 60) {
+			h = at(); put(top); h = at() - h;
+			if (Math.abs(h) > 1) return window.scrollTo({ top: Math.max(0, y + h), behavior: 'instant' });
+			put(was); root.offsetHeight;   /* صفحة بطول ثابت (الإذاعة): ما فيها هو الذي يتحرك */
+		}
+		root.classList.add('wq-slide'); slide.t = setTimeout(function () { root.classList.remove('wq-slide'); }, 360);
+		root.offsetHeight; put(top);
+	}
 	var seen = null;
 	function focus() { var a = document.hasFocus() ? document.activeElement : null; if (a !== seen && a && a.tagName === 'IFRAME' && yt().indexOf(a) < 0 && !big) media(); seen = a; }
 	window.addEventListener('message', function (e) {
 		var d = e.data;
 		if (/^https:\/\/www\.youtube(-nocookie)?\.com$/.test(e.origin)) { try { d = typeof d === 'string' ? JSON.parse(d) : d; } catch (x) { return; } if (d && (d.event === 'onStateChange' && d.info === 1 || d.event === 'infoDelivery' && d.info && d.info.playerState === 1)) media(); return; }
 		if (e.origin !== shell || e.source !== window.parent || !d) return;
-		if (d.gaps) { root.style.setProperty('--app-top', d.gaps.top + 'px'); root.style.setProperty('--app-bottom', d.gaps.bottom + 'px'); }
+		if (d.gaps) { slide(d.gaps.top); root.style.setProperty('--app-bottom', d.gaps.bottom + 'px'); }
 		if (d.wq === 'app') { hosts = d.hosts; if (d.y) window.scrollTo(0, d.y); }
 		if (d.wq === 'away') watch(!d.on);
 		if (d.wq === 'stop') { quiet = Date.now() + 400; [].forEach.call(document.querySelectorAll('audio,video'), function (m) { if (!m.wq) m.pause(); }); yt().forEach(function (f) { f.contentWindow.postMessage('{"event":"command","func":"pauseVideo","args":[]}', '*'); }); }
