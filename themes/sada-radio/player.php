@@ -38,7 +38,16 @@ if (!sada_has_player()) return;
         <div class="dock-extra">
           <button type="button" class="ctl speed" data-act="speed" id="speedBtn" aria-label="سرعة التشغيل">1×</button>
           <?php if (sada_rn_page()) : /* العشوائي مكانه مع القائمة */ ?>
-          <button type="button" class="ctl rn-slp" id="rnSleep" aria-pressed="false" aria-label="مؤقت النوم" title="مؤقت النوم"><?php echo sada_icon('moon'); ?><span></span></button>
+          <div class="rn-nap">
+            <button type="button" class="ctl rn-slp" id="rnSleep" aria-pressed="false" aria-haspopup="menu" aria-expanded="false" aria-controls="rnNaps" aria-label="مؤقت النوم" title="مؤقت النوم"><?php echo sada_icon('moon'); ?><span></span></button>
+            <div class="rn-naps" id="rnNaps" role="menu" aria-label="مؤقت النوم" dir="rtl" hidden>
+              <strong>إيقاف الصوت بعد</strong>
+              <?php foreach (['15' => '15 دقيقة', '30' => '30 دقيقة', '60' => '60 دقيقة', 'end' => sada_is_mushaf_page() ? 'نهاية السورة' : 'نهاية المقطع'] as $nap => $label) : ?>
+              <button type="button" role="menuitemradio" aria-checked="false" data-nap="<?php echo esc_attr($nap); ?>"><?php echo esc_html($label); ?></button>
+              <?php endforeach; ?>
+              <button type="button" role="menuitem" class="off" data-nap="0" hidden>إلغاء المؤقت</button>
+            </div>
+          </div>
           <?php else : ?>
           <button type="button" class="ctl shuffle" data-act="shuffle" id="shuffleBtn" aria-pressed="true" aria-label="تشغيل عشوائي" title="تشغيل عشوائي"><?php echo sada_icon('shuffle'); ?></button>
           <?php endif; ?>

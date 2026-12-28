@@ -38,6 +38,8 @@ function wq_site_mail_page() { return sada_from_panel() ? sdp_url('mail') : admi
 require_once get_template_directory() . '/inc/theme-download.php'; /* تحميل القالب والنسخ السابقة (يعمل أيضًا قبل التحديث التلقائي) */
 require_once get_template_directory() . '/inc/link-check.php'; /* فحص روابط الصوت المعطّلة تلقائيًا (يعمل في WP-Cron فيُحمَّل خارج لوحة التحكم أيضًا) */
 
+require_once get_template_directory() . '/inc/duration.php'; /* مدة المقاطع تُحسب وحدها في الخلفية */
+
 require_once get_template_directory() . '/inc/panel.php'; /* لوحة الموقع /lwha */
 
 /* أدوات لوحة التحكم فقط: استيراد من درايف، وتحميل القالب والنسخ السابقة */

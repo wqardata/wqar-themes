@@ -1,43 +1,92 @@
 /* الشكل الجديد (inc/modern.php): الموجة، والبحث، وطيّ المشغّل على الجوال، ومسطرة الأرقام، ومؤقت النوم. التشغيل كله في main.js */
 (function () {
   'use strict';
-  var B = document.body, box = document.querySelector('.rn-m .ep-scroll'), list = box && box.querySelector('.episodes');
-  var stage = document.getElementById('rnStage'), audio = document.getElementById('sadaAudio');
-  if (!stage) return;
+  var B = document.body, P = window.sadaPlayer || {};
   function each(l, f) { [].forEach.call(l, f); }
   function phone() { return innerWidth <= 900 && !(innerWidth >= 600 && innerHeight <= 560); }
 
   function sc() { var on = scrollY > 8; if (B.classList.contains('rn-sc') !== on) B.classList.toggle('rn-sc', on); }   /* خلفية الترويسة بعد نزول الصفحة فقط */
   addEventListener('scroll', sc, { passive: true }); sc();
 
+  /* ---------- مؤقت النوم: واحد للصفحتين، فيبقى عند التنقل بينهما ----------
+     يوقف ما يُسمع الآن بعد المدة المختارة، أو عند نهاية المقطع الجاري */
+  var until = 0, naps = [];
+  function paintNaps() { naps.forEach(function (f) { f(); }); }
+  function left() { return until ? Math.max(1, Math.ceil((until - Date.now()) / 60000)) : 0; }
+  P.nap = function () {
+    if (!until || Date.now() < until) return;
+    until = 0;
+    if (P.owner) P.owner.audio.pause();
+    paintNaps();
+  };
+  P.onEnd = paintNaps;
+  setInterval(function () { if (until) { P.nap(); paintNaps(); } }, 5000);
+  function setNap(v) {
+    P.end = v === 'end';
+    until = +v > 0 ? Date.now() + v * 60000 : 0;
+    paintNaps();
+  }
+
+  function init(root, audio) {
+  var box = root.querySelector('.rn-m .ep-scroll'), list = box && box.querySelector('.episodes');
+  var stage = root.querySelector('#rnStage');
+  if (!stage) return;
+
   /* ---------- أول تشغيل: يحلّ المشغّل محل كلمة الترحيب ---------- */
   function wake() { stage.classList.remove('rn-idle'); }
+  /* صفحة جاءت بالتنقل بلا إعادة تحميل: ما يفعله السطر الذي في inc/modern.php عند الفتح العادي */
+  try { var was = JSON.parse(localStorage.getItem('sada:last:' + (B.classList.contains('mushaf-mode') ? 'q' : 'r'))); if (was && was.id) wake(); } catch (e) {}
+  if (!stage.querySelector('.rn-start')) wake();
   if (audio) audio.addEventListener('play', wake);
-  document.addEventListener('click', function (e) { if (e.target.closest('.ep[data-track],[data-sada-start]') && !e.target.closest('.dl')) wake(); });
+  root.addEventListener('click', function (e) { if (e.target.closest('.ep[data-track],[data-sada-start]') && !e.target.closest('.dl')) wake(); });
 
-  /* ---------- مؤقت النوم: 15 ثم 30 ثم 60 دقيقة ثم إيقاف ---------- */
-  var slp = document.getElementById('rnSleep'), steps = [0, 15, 30, 60], at = 0, until = 0;
-  function nap() {
-    var left = until - Date.now();
-    if (!until) return;
-    if (left <= 0) { until = 0; at = 0; if (audio) audio.pause(); }
-    showNap();
-  }
-  function showNap() {
-    var m = until ? Math.max(1, Math.ceil((until - Date.now()) / 60000)) : 0, say = m ? 'مؤقت النوم: يتوقف الصوت بعد ' + m + ' دقيقة' : 'مؤقت النوم';
-    slp.querySelector('span').textContent = m || '';
-    slp.setAttribute('aria-pressed', m ? 'true' : 'false');
-    slp.setAttribute('aria-label', say); slp.title = say;
-  }
-  if (slp) {
-    slp.addEventListener('click', function () { at = (at + 1) % steps.length; until = steps[at] ? Date.now() + steps[at] * 60000 : 0; showNap(); });
-    setInterval(nap, 5000);
-    if (audio) audio.addEventListener('timeupdate', nap);   /* والشاشة مغلقة يبطئ الهاتف المؤقتات، فيكفي تقدّم الصوت */
+  /* ---------- زر مؤقت النوم وقائمته ---------- */
+  var slp = root.querySelector('#rnSleep'), menu = root.querySelector('#rnNaps');
+  if (slp && menu) {
+    var opts = [].slice.call(menu.querySelectorAll('[data-nap]')), picked = '';
+    var open = function (on) {
+      if (menu.hidden === !on) return;
+      menu.hidden = !on;
+      slp.setAttribute('aria-expanded', on ? 'true' : 'false');
+      if (on) (menu.querySelector('[aria-checked="true"]') || opts[0]).focus({ preventScroll: true });
+    };
+    var paintNap = function () {
+      var m = left(), on = !!(m || P.end), say = m ? 'مؤقت النوم: يتوقف الصوت بعد ' + m + ' دقيقة' : P.end ? 'مؤقت النوم: يتوقف الصوت عند نهاية المقطع' : 'مؤقت النوم';
+      if (!on) picked = ''; else if (P.end) picked = 'end'; else if (P.napFor) picked = P.napFor;
+      slp.querySelector('span').textContent = m || '';
+      slp.setAttribute('aria-pressed', on ? 'true' : 'false');
+      slp.classList.toggle('is-end', !!P.end);
+      slp.setAttribute('aria-label', say); slp.title = say;
+      opts.forEach(function (o) {
+        var v = o.getAttribute('data-nap');
+        if (v === '0') o.hidden = !on; else o.setAttribute('aria-checked', v === picked ? 'true' : 'false');
+      });
+    };
+    naps.push(paintNap);
+    slp.addEventListener('click', function () { open(menu.hidden); });
+    menu.addEventListener('click', function (e) {
+      var o = e.target.closest('[data-nap]');
+      if (!o) return;
+      P.napFor = o.getAttribute('data-nap');
+      setNap(P.napFor);
+      open(false);
+      slp.focus({ preventScroll: true });
+    });
+    menu.addEventListener('keydown', function (e) {
+      var v = opts.filter(function (o) { return !o.hidden; }), i = v.indexOf(document.activeElement);
+      if (e.key === 'ArrowDown') { e.preventDefault(); v[(i + 1) % v.length].focus(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); v[(i - 1 + v.length) % v.length].focus(); }
+      else if (e.key === 'Escape') { e.preventDefault(); open(false); slp.focus({ preventScroll: true }); }
+      else if (e.key === 'Tab') open(false);
+    });
+    document.addEventListener('click', function (e) { if (!menu.hidden && !e.target.closest('.rn-nap')) open(false); });
+    root.addEventListener('sada:back', function () { open(false); paintNap(); });
+    paintNap();
   }
   if (!box || !list) return;
 
   /* ---------- البحث ---------- */
-  var find = document.getElementById('rnFind'), none = document.getElementById('rnNone');
+  var find = root.querySelector('#rnFind'), none = root.querySelector('#rnNone');
   function norm(s) {
     return (s || '').replace(/[\u064B-\u065F\u0670\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي')
       .replace(/[٠-٩]/g, function (d) { return d.charCodeAt(0) - 1632; }).toLowerCase().replace(/\s+/g, ' ').trim();
@@ -56,7 +105,7 @@
   if (find) find.addEventListener('input', function () { search(); box.scrollTop = 0; });
 
   /* ---------- مسطرة أرقام السور ---------- */
-  var R = document.getElementById('rnRail'), marks = [1, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 114], nums = [];
+  var R = root.querySelector('#rnRail'), marks = [1, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 114], nums = [];
   function rail() {
     if (!R) return;
     nums = [];
@@ -104,14 +153,15 @@
       else if (box.scrollTop > 24 && box.scrollHeight - box.clientHeight > 420) slim(true);
     });
   }, { passive: true });
-  addEventListener('resize', function () { if (!phone()) slim(false); mark(); });
+  addEventListener('resize', function () { if (!root.isConnected) return; if (!phone()) slim(false); mark(); });
+  root.addEventListener('sada:back', function () { moved = false; mark(); });
 
   /* قائمة أخرى (تصنيف أو قارئ): بلا بحث قديم، والمشغّل كامل */
-  document.addEventListener('sada:list', function () { if (find) find.value = ''; slim(false); search(); });
+  root.addEventListener('sada:list', function () { if (find) find.value = ''; slim(false); search(); });
   search();
 
   /* ---------- الموجة: أضواء متداخلة تخرج من منتصف الميكروفون. ومع القرآن أهدأ ---------- */
-  var cv = document.getElementById('rnWave'), mic = document.getElementById('rnMic'), g = cv && cv.getContext && cv.getContext('2d');
+  var cv = root.querySelector('#rnWave'), mic = root.querySelector('#rnMic'), g = cv && cv.getContext && cv.getContext('2d');
   if (!g || !mic) return;
   var css = getComputedStyle(document.documentElement);
   function rgb(v, d) { var m = /^#([0-9a-f]{6})$/i.exec(css.getPropertyValue(v).trim()); if (!m) return d; m = parseInt(m[1], 16); return [m >> 16, m >> 8 & 255, m & 255]; }
@@ -121,6 +171,7 @@
   function voice(s) { return .62 + .22 * Math.sin(s * 2.1) + .12 * Math.sin(s * 3.7 + 1) + .08 * Math.sin(s * 7.3 + 2); }
   function rgba(c, a) { return 'rgba(' + c.join() + ',' + a + ')'; }
   function frame(ms) {
+    if (!root.isConnected) { run = false; return; }   /* الصفحة الأخرى هي المعروضة: لا رسم حتى تعود */
     requestAnimationFrame(frame);
     if (document.hidden || ms - last < 30 || B.classList.contains('rn-slim')) return;
     var dt = Math.min(.12, (ms - last) / 1000), on = B.classList.contains('rn-on'), r = mic.getBoundingClientRect();
@@ -155,5 +206,11 @@
       g.closePath(); g.fill();
     });
   }
+  var run = true;
   requestAnimationFrame(frame);
+  root.addEventListener('sada:back', function () { if (!run) { run = true; still = ''; requestAnimationFrame(frame); } });
+  }
+
+  init(document.querySelector('main') || document, document.getElementById('sadaAudio'));
+  window.sadaRn = init;   /* الصفحة الأخرى حين يصل إليها الزائر بلا إعادة تحميل (main.js) */
 })();

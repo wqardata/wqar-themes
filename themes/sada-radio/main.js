@@ -32,14 +32,20 @@
      - عنصر audio واحد للصفحة كلها، ولا يُطلب أي ملف صوتي قبل ضغط تشغيل.
      - الصوت يُبثّ من مصدره (درايف أو أي رابط) إلى المتصفح مباشرة، دون المرور بووردبريس.
      - كل شيء محفوظ في متصفح الزائر (موضع التوقف والسرعة)، فلا طلبات ولا قاعدة بيانات. */
-  var audio  = document.getElementById('sadaAudio');
-  var dock   = document.getElementById('dock');
+  /* ما تشترك فيه الصفحتان (الإذاعة والمصحف) حين يتنقل الزائر بينهما والصوت يعمل. لكل صفحة مشغّلها وصوتها كما هما،
+     وصاحب الصوت المسموع (owner) واحد: هو من يملك شاشة القفل ومؤقت النوم. التنقل نفسه في آخر الملف */
+  var S = window.sadaPlayer = { owner: null, mini: null, end: false, nap: null, onEnd: null };
+  function boot(root) {
+  var audio  = root.querySelector('#sadaAudio');
+  var dock   = root.querySelector('#dock');
   var TRACK  = '[data-track="1"]';   /* قيمتها 1 لما له صوت وحده: كانت روابط الفوتر تدخل قائمة التشغيل فيتوقف التتابع عندها */
-  var tracks = [].slice.call(document.querySelectorAll(TRACK));
+  var tracks = [].slice.call(root.querySelectorAll(TRACK));
   if (dock && !tracks.length) { dock.classList.add('no-tracks'); var ps = dock.closest('.player-sec'); if (ps) ps.style.display = 'none'; }
-  if (!audio || !dock || !tracks.length) return;
+  if (!audio || !dock || !tracks.length) return null;
 
-  function $(id) { return document.getElementById(id); }
+  function $(id) { return root.querySelector('#' + id); }
+  function live() { return root === document || root.isConnected; }   /* هل صفحة هذا المشغّل هي المعروضة الآن؟ */
+  var HERE = location.href.split('#')[0];
   var QURAN = document.body.classList.contains('mushaf-mode');   // المصاحف: ترتيب السور متسلسل دائمًا
   var LAST  = 'sada:last:' + (QURAN ? 'q' : 'r');                // آخر ما استُمع إليه: للمصاحف ذاكرة، ولبقية الموقع ذاكرة
 
@@ -216,7 +222,7 @@
   }
   function setPlaying(on) {
     dock.classList.toggle('is-playing', on);
-    document.body.classList.toggle('rn-on', on);   /* الشكل الجديد: الموجة وحافة القائمة */
+    if (live()) document.body.classList.toggle('rn-on', on);   /* الشكل الجديد: الموجة وحافة القائمة */
     tracks.forEach(function (t, i) {
       var cur = i === current, pl = cur && on;
       if (pl) ensureEq(t);
@@ -232,6 +238,7 @@
     if (current > -1) tracks[current].classList.toggle('is-loading', on);
   }
   function measure() {
+    if (!live()) return;
     document.documentElement.style.setProperty('--dock-h', dock.offsetHeight + 'px');
   }
   function updateNav() {
@@ -257,20 +264,20 @@
   function remember() {
     if (current < 0) return;
     var d = { id: tracks[current].getAttribute('data-id') };
-    var r = document.querySelector('#mushafList [aria-selected="true"]');
+    var r = root.querySelector('#mushafList [aria-selected="true"]');
     var tr = $('mushafPickType');
-    var ty = document.querySelector('#mushafTypeList [aria-selected="true"]');
+    var ty = root.querySelector('#mushafTypeList [aria-selected="true"]');
     if (r) d.term = r.getAttribute('data-term');
     if (ty && tr && !tr.hidden) d.type = ty.getAttribute('data-type');
     store.set(LAST, JSON.stringify(d));
-    store.set('sada:lastPage', location.href.split('#')[0]);
+    store.set('sada:lastPage', HERE);
   }
   /* اختيار قارئ أو نوع دون تشغيل: يُحفظ إن لم يكن شيء يعمل، فيعود الاختيار نفسه عند إعادة الفتح */
   function rememberChoice() {
     if (!audio.paused) return;
-    var r = document.querySelector('#mushafList [aria-selected="true"]');
+    var r = root.querySelector('#mushafList [aria-selected="true"]');
     var tr = $('mushafPickType');
-    var ty = document.querySelector('#mushafTypeList [aria-selected="true"]');
+    var ty = root.querySelector('#mushafTypeList [aria-selected="true"]');
     if (!r) return;
     var d = { id: '', term: r.getAttribute('data-term') };
     if (ty && tr && !tr.hidden) d.type = ty.getAttribute('data-type');
@@ -287,7 +294,7 @@
   /* ---------- Media Session: أزرار شاشة القفل وسماعات البلوتوث ---------- */
   function setSession(d) {
     var ms = navigator.mediaSession;
-    if (!ms || !window.MediaMetadata) return;
+    if (!ms || !window.MediaMetadata || !mine()) return;
     ms.metadata = new MediaMetadata({
       title: d.title,
       artist: d.program || station,
@@ -296,14 +303,25 @@
     });
   }
   function sessionState(s) {
+    if (S.owner !== me) return;
     try { if (navigator.mediaSession) navigator.mediaSession.playbackState = s; } catch (e) {}
   }
   function sessionPos() {
     var ms = navigator.mediaSession;
-    if (!ms || !ms.setPositionState || !hasDur()) return;
+    if (!ms || !ms.setPositionState || !hasDur() || S.owner !== me) return;
     try { ms.setPositionState({ duration: audio.duration, playbackRate: audio.playbackRate || 1, position: Math.min(audio.currentTime, audio.duration) }); } catch (e) {}
   }
-  if (navigator.mediaSession) {
+  /* صفحة تُفتح والصوت لغيرها لا تأخذ شاشة القفل. وتأخذها حين يبدأ صوتها، فيقف الآخر */
+  function mine() { return !S.owner || S.owner === me || (S.owner.audio.paused && S.mini !== S.owner); }
+  function claim() {
+    var o = S.owner;
+    if (o === me) return;
+    S.owner = me;
+    if (o) o.quiet();
+    S.mini = null;
+    if (S.paint) S.paint();
+    if (current > -1) setSession(info(tracks[current]));
+    if (!navigator.mediaSession) return;
     [
       ['play', function () { if ((current > -1 || audio.getAttribute('src')) && !embedded) play(); }],
       ['pause', function () { audio.pause(); }],
@@ -317,10 +335,33 @@
     });
   }
 
+  function info(t) {
+    return {
+      id: t.getAttribute('data-id'), src: t.getAttribute('data-src'),
+      title: t.getAttribute('data-title'), program: t.getAttribute('data-program')
+    };
+  }
+  /* ما تراه الصفحة الأخرى من هذا المشغّل */
+  var me = {
+    audio: audio, live: live,
+    title: function () { return el.title.textContent; },
+    toggle: function () { toggle(); },
+    quiet: function () { blocked = false; clearTimeout(stuck); audio.pause(); hush(); },
+    /* تعود صفحته للظهور: ما تغيّر وهي غائبة (بدأ التالي، أو وقف الصوت) يظهر فيها */
+    back: function (was) {
+      document.body.classList.toggle('rn-on', !audio.paused);
+      document.body.classList.add('has-dock');
+      measure();
+      if (current > -1 && tracks[current] !== was) reveal(tracks[current], true);
+    },
+    at: function () { return current > -1 ? tracks[current] : null; }
+  };
+
   /* ---------- التحكم ---------- */
   var blocked = false;   // منع المتصفح التشغيل التلقائي (الشاشة مقفلة مثلًا): يُستأنف عند عودة الزائر أو من أزرار شاشة القفل
   function play() {
     blocked = false;
+    claim();
     watch();
     var tried = audio.src;   /* الرابط الذي طُلب تشغيله: الرفض يخصه هو، حتى لو وصل بعد الانتقال لرابط آخر */
     var p = audio.play();
@@ -364,10 +405,7 @@
     el.embed.innerHTML = '';
     dock.classList.remove('is-embed', 'is-error');
 
-    var d = {
-      id: t.getAttribute('data-id'), src: t.getAttribute('data-src'),
-      title: t.getAttribute('data-title'), program: t.getAttribute('data-program')
-    };
+    var d = info(t);
     var s = readSaved(d.id);
     pendingSeek = (s && s.r < 0.97 && s.t > 3) ? s.t : 0;
 
@@ -383,13 +421,14 @@
     applyRate();
 
     dock.classList.add('on');
-    document.body.classList.add('has-dock');
+    if (live()) document.body.classList.add('has-dock');
 
     /* الحلقة تعمل في مكانها من القائمة، ويكمل التتابع بما بعدها نزولًا. نُبقيها ظاهرة داخل إطار القائمة فقط (دون تحريك الصفحة) */
     reveal(t, !autoplay);
     measure();
     updateNav();
     setSession(d);
+    if (S.mini === me && S.paint) S.paint();
     setPlaying(false);
     if (autoplay) { loading(true); play(); }
   }
@@ -493,7 +532,7 @@
   function hush() { clearTimeout(gapEnd); if (gap && !gap.paused) gap.pause(); }
   /* قرب النهاية: جهّز التالي، ثم شغّل الصامت في آخر ثانيتين */
   function near() {
-    if (!hasDur() || audio.paused) return;
+    if (!hasDur() || audio.paused || S.end) return;   /* S.end: طُلب الوقوف عند نهاية هذا المقطع */
     var left = (audio.duration - audio.currentTime) / (audio.playbackRate || 1);
     if (left < AHEAD_S) prepare();
     if (left < 2 && step(1) > -1) hold();
@@ -574,6 +613,7 @@
       if (current > -1) tracks[current].style.setProperty('--p', r.toFixed(4));
     }
     save(false);
+    if (S.nap && S.owner === me) S.nap();   /* والشاشة مغلقة يبطئ الهاتف المؤقتات، فيكفي تقدّم الصوت */
     near();
   }
 
@@ -587,7 +627,7 @@
   });
   audio.addEventListener('durationchange', tick);
   audio.addEventListener('timeupdate', tick);
-  audio.addEventListener('play', function () { setPlaying(true); sessionState('playing'); });
+  audio.addEventListener('play', function () { setPlaying(true); sessionState('playing'); if (S.paint) S.paint(); });
   audio.addEventListener('playing', function () { hiddenFails = 0; clearTimeout(stuck); hush(); loading(false); sessionPos(); remember(); if (!reportedPlay) { reportedPlay = true; report('play'); } });   /* «آخر ما سُمع» يُحفظ حين يبدأ الصوت فعلًا، لا عند طلب رابط قد يفشل */
   audio.addEventListener('ratechange', sessionPos);
   audio.addEventListener('seeked', sessionPos);
@@ -602,22 +642,24 @@
       tail = setTimeout(function () { if (!audio.paused && audio.src === src && audio.currentTime === at) finished(); }, 4000);
     }
   });
-  audio.addEventListener('pause', function () { loading(false); setPlaying(false); save(true); if (!audio.ended) { hush(); sessionState('paused'); } });
+  audio.addEventListener('pause', function () { loading(false); setPlaying(false); save(true); if (!audio.ended) { hush(); sessionState('paused'); } if (S.paint) S.paint(); });
   audio.addEventListener('error', function () { fail(audio.src); });
   audio.addEventListener('ended', finished);
   function finished() {
     clearTimeout(tail);
+    var rest = S.end;   /* مؤقت النوم عند نهاية المقطع: يُجهَّز التالي دون تشغيل */
+    if (rest) { S.end = false; if (S.onEnd) S.onEnd(); }
     if (current < 0) {
       /* بدّل الزائر القارئ أثناء التشغيل: السورة السابقة لم تعد في القائمة، فنكمل بأول سورة في القائمة الجديدة بدل التوقف */
-      if (tracks.length && !embedded) load(order[0], true);
+      if (tracks.length && !embedded) load(order[0], !rest);
       return;
     }
     store.set(KEY + tracks[current].getAttribute('data-id'), JSON.stringify({ t: 0, r: 1 }));
     tracks[current].style.setProperty('--p', 1);
     /* التالي فورًا وفي نفس الحدث: هذا ما يسمح به المتصفح والشاشة مقفلة */
     var n = step(1);
-    if (n > -1) load(n, true);
-    else { hush(); setPlaying(false); sessionState('paused'); }
+    if (n > -1) load(n, !rest);
+    if (n < 0 || rest) { hush(); setPlaying(false); sessionState('paused'); }
   }
   window.addEventListener('pagehide', function () { save(true); });
   /* الهاتف قد يغلق الصفحة وهي في الخلفية دون pagehide: نحفظ عند كل انتقال للخلفية، ونستأنف تشغيلًا مُنع أثناء القفل */
@@ -627,17 +669,17 @@
   });
 
   /* ---------- تصفية القائمة بالتصنيف ---------- */
-  var chips = [].slice.call(document.querySelectorAll('.cat[data-cat]'));
+  var chips = [].slice.call(root.querySelectorAll('.cat[data-cat]'));
   function applyCat(v) {
     cat = v;
     chips.forEach(function (c) { c.setAttribute('aria-pressed', c.getAttribute('data-cat') === v ? 'true' : 'false'); });
     tracks.forEach(function (t, i) { t.hidden = !inCat(i); });  /* الحلقة الجارية تظهر في تبويبها فقط (الكل أو تصنيفها)، والتشغيل يستمر في الشريط السفلي */
-    var box = document.querySelector('.ep-scroll');
+    var box = root.querySelector('.ep-scroll');
     if (box) box.scrollTo({ top: 0 });
     updateNav();
     changed();
   }
-  function changed() { document.dispatchEvent(new CustomEvent('sada:list')); }   /* القائمة تبدّلت: البحث يعيد حسابه */
+  function changed() { root.dispatchEvent(new CustomEvent('sada:list')); }   /* القائمة تبدّلت: البحث يعيد حسابه */
   chips.forEach(function (c) {
     c.addEventListener('click', function () { var v = c.getAttribute('data-cat') || ''; store.set('sada:cat', v); applyCat(v); });
   });
@@ -752,7 +794,7 @@
   /* بعد اكتمال التحميل قد يعيد المتصفح موضع تمرير قديمًا للقائمة فيُخفي الحلقة الجارية: نُظهرها مجددًا
      ما لم يلمس الزائر القائمة بنفسه، وكذلك عند العودة للصفحة من سجل المتصفح */
   var listTouched = false;
-  [].forEach.call(document.querySelectorAll('.ep-scroll'), function (b) {
+  [].forEach.call(root.querySelectorAll('.ep-scroll'), function (b) {
     ['pointerdown', 'wheel', 'touchstart', 'keydown'].forEach(function (ev) { b.addEventListener(ev, function () { listTouched = true; }, { passive: true }); });
   });
   function revealCurrent() { if (!listTouched && current > -1 && tracks[current]) reveal(tracks[current], true); }
@@ -765,7 +807,7 @@
   /* ---------- المصاحف الصوتية: قائمتا القرّاء ونوع المصحف فوق المشغّل ----------
      قائمة النوع (مرتل / مجود / معلم) ترشّح قائمة القرّاء؛ اختيار قارئ يبدّل قائمة المشغّل دون إعادة تحميل الصفحة،
      وإن كانت تلاوة تعمل فهي تستمر حتى يختار الزائر سورة. */
-  var dd = $('mushafPick'), listBox = document.querySelector('.mushaf-player .episodes,.rn-pn .episodes');
+  var dd = $('mushafPick'), listBox = root.querySelector('.mushaf-player .episodes,.rn-pn .episodes');
   var nameRoot = $('mushafPickName'), typeRoot = $('mushafPickType');
   if (dd && listBox && nameRoot) {
     var msg = $('mushafMsg'), reqId = 0;
@@ -825,7 +867,7 @@
 
     var setPlaylist = function (html) {
       listBox.innerHTML = html;
-      tracks = [].slice.call(document.querySelectorAll(TRACK));
+      tracks = [].slice.call(root.querySelectorAll(TRACK));
       marker = null; current = -1; order = [];   /* قبل أي خروج مبكر: لا يبقى مؤشر قديم على قائمة استُبدلت */
       if (!tracks.length) { updateNav(); return; }
       tracks.forEach(function (t) {
@@ -834,7 +876,7 @@
       });
       buildOrder();
       applyOrderToDom();
-      var box = document.querySelector('.ep-scroll');
+      var box = root.querySelector('.ep-scroll');
       if (box) box.scrollTo({ top: 0 });
       var want = restoreId ? indexOfId(restoreId) : -1;
       restoreId = '';
@@ -892,7 +934,119 @@
   /* زر «ابدأ الاستماع»: ينزل إلى القائمة ويشغّل الحلقة الجاهزة في المشغّل */
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-sada-start]');
-    if (!b) return;
+    if (!b || !root.contains(b)) return;
     if (current > -1 && !embedded && audio.paused) { loading(true); play(); }
+  });
+  return me;
+  }
+
+  /* ---------- الصفحة المعروضة ---------- */
+  var B = document.body, sw = document.querySelector('.rn-sw'), first = document.querySelector('main');
+  var modern = !!(sw && first && first.querySelector('.rn-m'));
+  var shown = { path: location.pathname, root: modern ? first : document };
+  shown.api = boot(shown.root);
+
+  /* ---------- التنقل بين الإذاعة والمصحف بلا إعادة تحميل، فلا ينقطع الصوت ----------
+     للشكل الجديد وحده. الصفحة التي تركها الزائر تبقى كما هي (قائمتها ومشغّلها وموضعها) وصوتها يعمل، وتعود فورًا عند الرجوع إليها.
+     وفي الصفحة الأخرى سطر صغير أسفل القائمة فيه اسم ما يُذاع وزر إيقافه.
+     لا يعمل داخل إطار: تطبيق وقار له مشغّله الذي لا ينقطع. وعند أي خلل تُفتح الصفحة فتحًا عاديًا. */
+  if (!modern || window.self !== window.top || !window.fetch || !window.DOMParser || !window.URL || !history.pushState) return;
+  var DYN = /^(rn-on|rn-slim|rn-sc|rn-mini-on|has-dock)$/, views = {}, busy = '';
+  function statics(c) { return (c || '').split(/\s+/).filter(function (x) { return x && !DYN.test(x); }); }
+  shown.cls = statics((document.body.getAttribute('class'))); shown.title = document.title; shown.sw = sw;
+  views[shown.path] = shown;
+  function known(p) { return [].some.call(document.querySelectorAll('.rn-sw a'), function (a) { return a.pathname === p; }); }
+
+  var mini = document.createElement('div');
+  mini.className = 'rn-mini';
+  mini.setAttribute('role', 'group');
+  mini.setAttribute('aria-label', 'يُذاع الآن');
+  mini.innerHTML = '<button type="button" class="ctl main rn-mini-go"></button><button type="button" class="rn-mini-t"><small>يُذاع الآن</small><b></b></button><button type="button" class="ctl rn-mini-x" aria-label="إيقاف وإغلاق">✕</button>';
+  mini.children[0].innerHTML = document.querySelector('#dock .ctl.main') ? document.querySelector('#dock .ctl.main').innerHTML : '';
+  mini.children[0].addEventListener('click', function () { if (S.mini) S.mini.toggle(); });
+  mini.children[1].addEventListener('click', function () { for (var p in views) if (views[p].api && views[p].api === S.mini) { go(views[p].path, true); return; } });
+  mini.children[2].addEventListener('click', function () { var o = S.mini; S.mini = null; if (o) o.quiet(); S.paint(); });
+  S.paint = function () {
+    var o = S.mini, box = shown.root.querySelector('.rn-pn');
+    B.classList.toggle('rn-mini-on', !!(o && box && o !== shown.api));
+    if (!o || !box || o === shown.api) { if (mini.parentNode) mini.parentNode.removeChild(mini); return; }
+    var t = o.title(), b = mini.querySelector('b'), on = !o.audio.paused;
+    if (b.textContent !== t) b.textContent = t;
+    mini.children[1].setAttribute('aria-label', 'العودة إلى: ' + t);
+    mini.children[0].setAttribute('aria-label', on ? 'إيقاف مؤقت' : 'تشغيل');
+    mini.classList.toggle('is-playing', on);
+    if (mini.parentNode !== box) box.appendChild(mini);
+  };
+
+  function show(v, push) {
+    var old = shown, box = old.root.querySelector('.ep-scroll'), focus = old.sw.contains(document.activeElement);
+    if (old.api) {
+      old.top = box ? box.scrollTop : 0;
+      old.was = old.api.at();
+      /* الصوت يبقى في الصفحة: المتصفح يوقف أي صوت يُنزع منها. والنقل في اللحظة نفسها لا يوقفه */
+      if (old.root.contains(old.api.audio)) { old.api.audio.removeAttribute('id'); B.appendChild(old.api.audio); }
+      if (S.owner === old.api && !old.api.audio.paused) S.mini = old.api;
+    }
+    shown = v;
+    old.root.parentNode.replaceChild(v.root, old.root);
+    old.sw.parentNode.replaceChild(v.sw, old.sw);
+    ['rn-on', 'rn-slim', 'rn-sc', 'has-dock'].concat(old.cls).forEach(function (c) { B.classList.remove(c); });
+    v.cls.forEach(function (c) { B.classList.add(c); });
+    document.title = v.title;
+    if (push) history.pushState({ sadaView: v.path }, '', v.path);
+    /* «تحرير الصفحة» في شريط المدير يخص الصفحة الأولى */
+    var ed = document.getElementById('wp-admin-bar-edit');
+    if (ed) ed.style.display = v === views[first0] ? '' : 'none';
+    window.scrollTo(0, 0);
+    if (!v.api) {
+      v.api = boot(v.root);
+      if (window.sadaRn) window.sadaRn(v.root, v.api.audio);
+    } else {
+      if (S.mini === v.api) S.mini = null;
+      var b = v.root.querySelector('.ep-scroll');
+      if (b) b.scrollTop = v.top || 0;
+      v.api.back(v.was);
+      v.root.dispatchEvent(new CustomEvent('sada:back'));
+    }
+    S.paint();
+    if (focus) { var a = v.sw.querySelector('[aria-current]'); if (a) a.focus({ preventScroll: true }); }
+  }
+  var first0 = shown.path;
+  function go(path, push) {
+    if (path === shown.path) { busy = ''; return; }
+    [].forEach.call(document.querySelectorAll('.rn-sw .is-wait'), function (a) { a.classList.remove('is-wait'); });
+    if (views[path]) { busy = ''; show(views[path], push); return; }
+    if (busy === path) return;
+    busy = path;
+    [].forEach.call(document.querySelectorAll('.rn-sw a'), function (a) { a.classList.toggle('is-wait', a.pathname === path); });   /* الاتصال بطيء: يرى الزائر أن ضغطته وصلت */
+    var late = setTimeout(function () { if (busy === path) leave(); }, 8000);
+    function leave() { busy = 'x'; location.href = path; }
+    fetch(path, { credentials: 'same-origin' }).then(function (r) {
+      if (!r.ok || new URL(r.url, location.href).pathname !== path) throw 0;
+      return r.text();
+    }).then(function (h) {
+      clearTimeout(late);
+      if (busy !== path) return;
+      var d = new DOMParser().parseFromString(h, 'text/html'), m = d.querySelector('main'), n = d.querySelector('.rn-sw');
+      if (!m || !n || !m.querySelector('.rn-m #sadaAudio') || !m.querySelector('[data-track="1"]')) throw 0;
+      busy = '';
+      [].forEach.call(document.querySelectorAll('.rn-sw .is-wait'), function (a) { a.classList.remove('is-wait'); });
+      views[path] = { path: path, root: document.importNode(m, true), sw: document.importNode(n, true), title: d.title, cls: statics(d.body.getAttribute('class')) };
+      show(views[path], push);
+    }).catch(function () { clearTimeout(late); if (busy === path) leave(); });
+  }
+  document.addEventListener('click', function (e) {
+    if (e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    var a = e.target.closest('a[href]');
+    if (!a || a.target && a.target !== '_self' || a.hasAttribute('download') || a.origin !== location.origin || a.search || a.hash || !known(a.pathname)) return;
+    /* رابط الصفحة نفسها (الشعار مثلًا) والصوت يعمل: لا يُعاد تحميلها فينقطع */
+    if (a.pathname === shown.path) { if (S.owner && !S.owner.audio.paused) { e.preventDefault(); window.scrollTo(0, 0); } return; }
+    e.preventDefault();
+    go(a.pathname, true);
+  });
+  window.addEventListener('popstate', function () {
+    var p = location.pathname;
+    if (p === shown.path) { busy = ''; return; }
+    if (known(p)) go(p, false); else location.reload();
   });
 })();
