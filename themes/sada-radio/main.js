@@ -201,10 +201,10 @@
   function reveal(t, instant) {
     var box = t.closest('.ep-scroll');
     if (!box || !t.offsetParent) return;   /* مخفية ببحث أو تصنيف: لا نحرّك القائمة إليها */
-    var br = box.getBoundingClientRect(), tr = t.getBoundingClientRect();
-    if (tr.top >= br.top && tr.bottom <= br.bottom) return;
-    var top = box.scrollTop + (tr.top - br.top) - 8;
-    if (!instant && Math.abs(tr.top - br.top) < box.clientHeight * 2) { box.scrollTo({ top: top, behavior: 'smooth' }); return; }
+    var br = box.getBoundingClientRect(), tr = t.getBoundingClientRect(), edge = br.top + (box.sadaLid || 0);   /* على الجوال أول القائمة تحت المشغّل (assets/rn.js) */
+    if (tr.top >= edge && tr.bottom <= br.bottom) return;
+    var top = box.scrollTop + (tr.top - edge) - 8;
+    if (!instant && Math.abs(tr.top - edge) < box.clientHeight * 2) { box.scrollTo({ top: top, behavior: 'smooth' }); return; }
     var prev = box.style.scrollBehavior;
     box.style.scrollBehavior = 'auto';
     box.scrollTop = top;

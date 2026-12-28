@@ -141,9 +141,10 @@
       if (ok && !e.hidden) n++;
     });
     if (none) none.hidden = n > 0 || !q;
+    if (pn) { room(); keep(); }
     rail();
   }
-  if (find) find.addEventListener('input', function () { search(); box.scrollTop = 0; });
+  if (find) find.addEventListener('input', function () { search(); box.scrollTop = D - y; fold(); });
 
   /* ---------- مسطرة أرقام السور ---------- */
   var R = root.querySelector('#rnRail'), marks = [1, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 114], nums = [];
@@ -159,46 +160,132 @@
   function topOf(e) { return e.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop; }
   function mark() {
     if (!R || !R.classList.contains('is-on')) return;
-    var r = box.getBoundingClientRect(), hit = document.elementFromPoint(r.right - 40, r.top + 40), e = hit && hit.closest('.ep'), b = e && e.querySelector('.play[data-n]');
+    var r = box.getBoundingClientRect(), hit = document.elementFromPoint(r.right - 40, r.top + y + 40), e = hit && hit.closest('.ep'), b = e && e.querySelector('.play[data-n]');
     if (!b) return;
     var n = +b.getAttribute('data-n') + 1, k = 0;
     marks.forEach(function (m, i) { if (m <= n) k = i; });
     if (box.scrollTop + box.clientHeight >= box.scrollHeight - 2) k = marks.length - 1;
     each(R.children, function (s, i) { s.className = i === k ? 'cur' : ''; });
   }
-  var held = false;
+  var held = false, D = 0, y = 0;   /* طول ما ينطوي من المشغّل، وما بقي منه مفتوحًا الآن */
   if (R) {
     var go = function (e) {
       var b = R.getBoundingClientRect(), p = Math.max(0, Math.min(1, (e.clientY - b.top - 7) / (b.height - 14))) * 11, i = Math.min(10, Math.floor(p));
       var n = Math.round(marks[i] + (marks[i + 1] - marks[i]) * (p - i)), best = null;
       nums.forEach(function (x) { if (!best || Math.abs(x.n - n) < Math.abs(best.n - n)) best = x; });
-      if (best) box.scrollTop = topOf(best.e) - 14;
+      if (best) box.scrollTop = Math.max(D - y, topOf(best.e) - y - 14);
     };
     R.addEventListener('pointerdown', function (e) { held = true; try { R.setPointerCapture(e.pointerId); } catch (x) {} go(e); });
     R.addEventListener('pointermove', function (e) { if (held) go(e); });
     ['pointerup', 'pointercancel'].forEach(function (x) { R.addEventListener(x, function () { held = false; }); });
   }
 
-  /* ---------- الجوال: النزول في القائمة يطوي المشغّل إلى سطر، والعودة إلى أولها تعيده ----------
-     بيد الزائر فقط: إظهار المقطع الجاري عند فتح الصفحة لا يطويه */
-  var moved = false, due = 0;
-  ['pointerdown', 'touchstart', 'wheel', 'keydown'].forEach(function (x) { box.addEventListener(x, function () { moved = true; }, { passive: true }); });
-  function slim(on) { if (B.classList.contains('rn-slim') !== on) B.classList.toggle('rn-slim', on); }
-  box.addEventListener('scroll', function () {
-    if (due) return;
-    due = requestAnimationFrame(function () {
-      due = 0;
-      mark();
-      if (!phone() || !moved || held) return;   /* لا يتغير طول المسطرة والإصبع عليها */
-      if (box.scrollTop <= 0) slim(false);
-      else if (box.scrollTop > 24 && box.scrollHeight - box.clientHeight > 420) slim(true);
-    });
-  }, { passive: true });
-  addEventListener('resize', function () { if (!root.isConnected) return; if (!phone()) slim(false); mark(); });
-  root.addEventListener('sada:back', function () { moved = false; mark(); });
+  /* ---------- الجوال: المشغّل ينكمش مع الإصبع إلى سطر، ويعود مع الإصبع عند أول القائمة ----------
+     لوح القائمة ممدود من البداية إلى مكانه الأعلى، وحافته الظاهرة تنزل عنه بمقدار y (من D: المشغّل كامل، إلى 0: سطر).
+     فلا يتغير مقاس شيء أثناء الحركة، والقائمة تتحرك بقدر الإصبع تمامًا. وتحريكها بغير يد الزائر لا يطوي شيئًا. */
+  var pn = box.closest('.rn-pn'), S = root.querySelector('#rnWave'), parts = [], F = 1, s0 = 0, way = 0, finger = false, hand = false, due = 0, idle = 0, anim = 0;
+  var mk0 = stage.querySelector('.rn-mk');
+  function pick(q) { return stage.querySelector(q); }
+  function textBox(e) { var r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect(); }
 
-  /* قائمة أخرى (تصنيف أو قارئ): بلا بحث قديم، والمشغّل كامل */
-  root.addEventListener('sada:list', function () { if (find) find.value = ''; slim(false); search(); });
+  /* أين يقف كل جزء وهو كامل، وأين يقف في السطر المطوي */
+  function measure() {
+    parts.forEach(function (p) { p.e.style.transform = ''; });
+    parts = [];
+    var on = phone() && stage.offsetHeight > 0, d0 = D, seen = box.scrollTop + y - D, idleNow = stage.classList.contains('rn-idle');
+    var low = stage.offsetTop + 66;   /* أسفل السطر المطوي */
+    D = on ? Math.max(0, Math.round(stage.offsetTop + stage.offsetHeight - low)) : 0;
+    y = d0 ? Math.min(D, y >= d0 - 1 ? D : y / d0 * D) : D;
+    pn.style.marginTop = D ? -D + 'px' : '';
+    box.style.paddingTop = D ? 'calc(8px + ' + D + 'px)' : '';
+    if (D) {
+      var o = stage.parentNode.getBoundingClientRect(), W = o.width, side = Math.max(16, (W - 640) / 2 + 16), mid = stage.offsetTop + 30;
+      var put = function (e, r, k, x, cy) { parts.push({ e: e, k: k, x: x - (r.left - o.left + r.width / 2), y: cy - (r.top - o.top + r.height / 2) }); };
+      var mk = pick('.rn-mk'), m = mk.getBoundingClientRect(), km = 50 / (m.height || 50), right = W - side - m.width * km - 10, l = side;
+      put(mk, m, km, W - side - m.width * km / 2, mid);
+      var b = pick(idleNow ? '.rn-start' : '.ctl.main'), r = b && b.getBoundingClientRect();
+      if (r && r.width) { var kb = Math.min(1, (idleNow ? 46 : 50) / r.height); put(b, r, kb, side + r.width * kb / 2, mid); l = side + r.width * kb + 12; }
+      (idleNow ? [['.rn-hello h1', 0, .5]] : [['.dock-title', -13, .74], ['.dock-sub', 14, .92]]).forEach(function (t) {
+        var e = pick(t[0]), x = e && textBox(e), bx = e && e.getBoundingClientRect();
+        if (!x || !x.width) return;
+        var w = Math.min(x.width, bx.width), k = Math.min(t[2], Math.max(40, right - l) / w);
+        put(e, bx, k, right - w * k / 2, mid + t[1]);
+      });
+    }
+    room();
+    if (d0 !== D) box.scrollTop = Math.max(0, seen - y + D);   /* المعروض من القائمة لا يتزحزح */
+    keep();
+    paint();
+  }
+  /* قائمة قصيرة يجب أن تبقى قادرة على بلوغ موضعها تحت السطر المطوي */
+  function room() {
+    var e = list.lastElementChild, h = box.clientHeight, empty = none && !none.hidden;
+    while (e && !e.offsetHeight) e = e.previousElementSibling;
+    var n = 28 + (e ? e.getBoundingClientRect().bottom - list.getBoundingClientRect().top : 0);
+    list.style.minHeight = D && !empty ? (n + D > h || y < D ? h - 28 : 0) + 'px' : '';
+    if (none) none.style.minHeight = D && empty && y < D ? h - 28 + 'px' : '';
+  }
+  function keep() { if (D && box.scrollTop < D - y - .5) box.scrollTop = Math.ceil(D - y); s0 = box.scrollTop; }
+  function paint() {
+    var p = D ? 1 - y / D : 0;
+    box.sadaLid = y;
+    pn.style.setProperty('--y', y + 'px');
+    box.style.clipPath = y ? 'inset(' + y + 'px 0 0)' : '';
+    F = Math.max(0, 1 - p * 2.8);
+    stage.style.setProperty('--f', F);
+    if (S) S.style.opacity = F;
+    parts.forEach(function (a) {
+      var q = a.e === mk0 ? 1 - Math.pow(1 - p, 1.9) : p;   /* الشعار يسبق فلا يلامس العنوان */
+      a.e.style.transform = p ? 'translate(' + a.x * q + 'px,' + a.y * q + 'px) scale(' + (1 + (a.k - 1) * q) + ')' : '';
+    });
+    if (root.isConnected && B.classList.contains('rn-slim') !== !F) B.classList.toggle('rn-slim', !F);
+  }
+  /* y بعد حركة القائمة: ينقص بقدر النزول، ولا يزيد إلا حين يصل أول القائمة إلى حافته */
+  function fold() {
+    var s = Math.max(0, box.scrollTop), d = s - s0;
+    s0 = s;
+    if (!D || held) return;
+    if (d) way = d;
+    var to = Math.min(D, Math.max(hand && !anim && d > 0 ? y - d : y, D - s, 0));
+    if (to !== y) { y = to; paint(); }
+  }
+  /* رفع الزائر إصبعه في منتصف الطريق: يكمل بنعومة إلى الأقرب في اتجاهه */
+  function settle() {
+    if (!root.isConnected || !D || finger || held) return;
+    hand = false;
+    if (y <= 0 || y >= D) return;
+    var from = y, to = y / D > (way > 0 ? .75 : .3) ? D : 0, tied = box.scrollTop <= D - y + 1.5, t0 = 0;
+    var calmly = matchMedia('(prefers-reduced-motion:reduce)').matches ? 1 : 300;
+    cancelAnimationFrame(anim);
+    anim = requestAnimationFrame(function go(t) {
+      t0 = t0 || t;
+      var q = Math.min(1, (t - t0) / calmly), e = 1 - Math.pow(1 - q, 3);
+      y = from + (to - from) * e;
+      if (tied || box.scrollTop < D - y) box.scrollTop = D - y;
+      s0 = box.scrollTop;
+      paint();
+      anim = q < 1 ? requestAnimationFrame(go) : 0;
+    });
+  }
+  function rest() { clearTimeout(idle); idle = setTimeout(settle, 140); }
+  function grab() { hand = true; cancelAnimationFrame(anim); anim = 0; s0 = Math.max(0, box.scrollTop); }
+  ['wheel', 'keydown', 'pointerdown'].forEach(function (x) { box.addEventListener(x, function () { grab(); rest(); }, { passive: true }); });
+  box.addEventListener('touchstart', function () { finger = true; grab(); }, { passive: true });
+  ['touchend', 'touchcancel'].forEach(function (x) { box.addEventListener(x, function (e) { if (e.touches.length) return; finger = false; rest(); }, { passive: true }); });
+  box.addEventListener('scroll', function () {
+    rest();
+    if (due) return;
+    due = requestAnimationFrame(function () { due = 0; fold(); mark(); });
+  }, { passive: true });
+  addEventListener('resize', function () { if (!root.isConnected) return; measure(); mark(); });
+  if (window.ResizeObserver) new ResizeObserver(function () { if (root.isConnected) measure(); }).observe(stage);
+  if (window.MutationObserver && pick('.dock-info')) new MutationObserver(measure).observe(pick('.dock-info'), { childList: true, characterData: true, subtree: true });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
+  root.addEventListener('sada:back', function () { hand = finger = false; measure(); mark(); });
+
+  /* قائمة أخرى (تصنيف أو قارئ): بلا بحث قديم، ومن أولها، والمشغّل كما تركه الزائر */
+  root.addEventListener('sada:list', function () { if (find) find.value = ''; search(); });
+  measure();
   search();
 
   /* ---------- الموجة: أضواء متداخلة تخرج من منتصف الميكروفون. ومع القرآن أهدأ ---------- */
@@ -235,7 +322,8 @@
     var dp = Math.min(1.5, window.devicePixelRatio || 1), m = H / 2, cx = r.left + r.width / 2 - cb.left, s = calm ? 1.3 : ph, sx = innerWidth > 900 ? 70 : Math.min(70, W / 9);
     var pw = Math.round(W * dp), phh = Math.round(H * dp);
     if (cv.width !== pw || cv.height !== phh) { cv.width = pw; cv.height = phh; }
-    cv.style.top = (r.top + r.height / 2 - cb.top) + 'px';   /* أساسها عند منتصف الشعار */
+    cv.style.top = (r.top + r.height / 2 - cb.top) + 'px';   /* أساسها عند منتصف الشعار، وتصغر معه عند الطيّ */
+    cv.style.transform = 'translateY(-50%) scaleY(' + (r.height / (mic.offsetHeight || r.height)).toFixed(3) + ')';
     g.setTransform(dp, 0, 0, dp, 0, 0);
     g.clearRect(0, 0, W, H);
     g.globalCompositeOperation = 'source-over';
