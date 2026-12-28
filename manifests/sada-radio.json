@@ -1,9 +1,9 @@
 {
  "theme": "sada-radio",
- "version": "4.0",
- "package": "https://github.com/wqardata/wqar-themes/releases/download/sada-radio-v4.0/sada-radio-4.0.zip",
- "sha256": "4999130d63233e043c641f4e97d4a7bd6dc799680f277a5ba10a545099454a14",
+ "version": "4.1",
+ "package": "https://github.com/wqardata/wqar-themes/releases/download/sada-radio-v4.1/sada-radio-4.1.zip",
+ "sha256": "9d4f64f9963446305b4969e94513b905f635690adfc7c4bdae9b60c312fb68d0",
  "requires": "5.8",
  "requires_php": "7.4",
- "notes": "ألوان كحلية للإذاعة، وصوت لا ينقطع بين الإذاعة والمصحف الصوتي، وموجة تتبع شدة الصوت، ومشغّل ينكمش مع النزول في القائمة، وقائمة لمؤقت النوم، ومدة المقاطع تُحسب تلقائيًا"
+ "notes": "إصلاح ثبات القائمة على الهاتف: تتحرك دائمًا، والسحب من فوق المشغّل يطويه ويفتحه"
 }
