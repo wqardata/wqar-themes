@@ -417,7 +417,7 @@
     el.dur.textContent = '--:--';
 
     srcQueue = take(d.id) || sourcesFor(t); srcIdx = 0; lastFailed = ''; reportedPlay = false; reportedFail = false;
-    audio.src = srcQueue[0] || d.src;       // لا طلب شبكة هنا: preload=none، يبدأ التحميل عند play(). إن فشل البثّ يظهر مشغّل درايف تلقائيًا (fail)
+    setSrc(srcQueue[0] || d.src);       // لا طلب شبكة هنا: preload=none، يبدأ التحميل عند play(). إن فشل البثّ يظهر مشغّل درايف تلقائيًا (fail)
     applyRate();
 
     dock.classList.add('on');
@@ -546,6 +546,17 @@
     stuck = setTimeout(function () { if (document.hidden && navigator.onLine !== false && !audio.paused && audio.src === src && audio.readyState < 3) fail(src); }, 20000);
   }
 
+  /* الموجة تتبع شدة الصوت (assets/rn.js)، ولا يسمح المتصفح بقراءتها إلا لملف طُلب بهذه الصفة ويأذن بها مصدره.
+     درايف يأذن. وما لا نعرف مصدره يُطلب كالمعتاد كي لا يُرفض تشغيله */
+  function setSrc(u) {
+    if (!audio.wq) {
+      var h = ''; try { h = new URL(u, location.href).hostname; } catch (e) {}
+      if (/^blob:/.test(u) || h === location.hostname || h === 'www.googleapis.com' || h === 'drive.usercontent.google.com') audio.crossOrigin = 'anonymous';
+      else audio.removeAttribute('crossorigin');
+    }
+    audio.src = u;
+  }
+
   /* إن رفض المتصفح رابطًا ننتقل للذي بعده، ثم (والصفحة ظاهرة) مشغّل درايف نفسه */
   var srcQueue = [], srcIdx = 0, lastFailed = '', hiddenFails = 0;
   function fail(src) {
@@ -557,7 +568,7 @@
     if (!reportedFail && navigator.onLine !== false) { reportedFail = true; report('fail'); }   /* يُبلَّغ حتى لو أنقذه رابط بديل: علامة مبكرة على «حد التنزيل» */
     if (srcIdx + 1 < srcQueue.length) {
       if (audio.currentTime > 3) pendingSeek = audio.currentTime;   /* انقطع في المنتصف: نكمل من الموضع نفسه لا من البداية */
-      audio.src = srcQueue[++srcIdx];
+      setSrc(srcQueue[++srcIdx]);
       applyRate();
       loading(true);
       play();

@@ -27,6 +27,47 @@
     paintNaps();
   }
 
+  /* ---------- شدة الصوت الجاري: [العامة، المنخفض، الأوسط، الحاد] من 0 إلى 1، أو null إن لم يسمح المتصفح ----------
+     تُقرأ من نسخة جانبية (captureStream)، فالصوت المسموع لا يمرّ من هنا ولا يتأثر، والشاشة مغلقة لا يعمل منها شيء.
+     وما لا يدعمها (الآيفون وفايرفوكس) تبقى موجته كما كانت: ربطها هناك يمرّر الصوت كله من هنا فيقف عند قفل الشاشة. */
+  var AC = window.AudioContext || window.webkitAudioContext, ctx = null;
+  function ear(audio) {
+    if (!audio || audio.wq || !AC || !audio.captureStream) return function () { return null; };
+    var an = null, node = null, track = null, dead = false, from = '', T, F, peak = .05, zero = 0;
+    function plug() {
+      if (dead || audio.wq || audio.paused || document.hidden) return;
+      try {
+        var t = track;
+        if (from !== audio.currentSrc || !t || t.readyState === 'ended') {   /* لكل مقطع مساره، والقديم قد يبقى في القائمة قليلًا */
+          t = audio.captureStream().getAudioTracks().filter(function (x) { return x.readyState === 'live' && x !== track; }).pop();
+          if (!t) return;
+        }
+        if (!ctx) ctx = new AC();
+        if (ctx.state !== 'running') ctx.resume();
+        if (t === track) return;
+        if (node) node.disconnect();
+        if (!an) { an = ctx.createAnalyser(); an.fftSize = 1024; an.smoothingTimeConstant = .5; T = new Uint8Array(an.fftSize); F = new Uint8Array(an.frequencyBinCount); }
+        node = ctx.createMediaStreamSource(new MediaStream([t]));
+        node.connect(an);
+        track = t; from = audio.currentSrc; zero = 0; peak = .05;
+      } catch (e) { dead = true; }
+    }
+    audio.addEventListener('playing', plug);
+    document.addEventListener('visibilitychange', function () { if (document.hidden) { if (ctx && ctx.state === 'running') ctx.suspend(); } else plug(); });
+    function band(a, b) { var s = 0, w = ctx.sampleRate / an.fftSize, i = Math.max(1, Math.round(a / w)), e = Math.round(b / w), n = e - i; for (; i < e; i++) s += F[i]; return s / n / 255; }
+    return function (dt) {
+      if (!dead && !audio.paused && audio.readyState > 2 && (!track || from !== audio.currentSrc || track.readyState === 'ended')) plug();   /* مقطع جديد له مسار جديد */
+      if (dead || !track || from !== audio.currentSrc || !ctx || ctx.state !== 'running' || zero > 4) return null;
+      an.getByteTimeDomainData(T);
+      for (var i = 0, s = 0; i < T.length; i++) { var x = (T[i] - 128) / 128; s += x * x; }
+      s = Math.sqrt(s / T.length);
+      zero = s > 0 ? 0 : zero + dt;   /* صفر تام ثواني متصلة: المتصفح يحجب القراءة لا صمت في المقطع */
+      peak = Math.max(s, peak - peak * dt * .06, .05);   /* مقطع مسجّل خافتًا تظهر حركته كغيره */
+      an.getByteFrequencyData(F);
+      return [Math.min(1, Math.pow(s / peak, .8)), band(80, 400), band(400, 1600), band(1600, 5000)];
+    };
+  }
+
   function init(root, audio) {
   var box = root.querySelector('.rn-m .ep-scroll'), list = box && box.querySelector('.episodes');
   var stage = root.querySelector('#rnStage');
@@ -166,6 +207,7 @@
   var css = getComputedStyle(document.documentElement);
   function rgb(v, d) { var m = /^#([0-9a-f]{6})$/i.exec(css.getPropertyValue(v).trim()); if (!m) return d; m = parseInt(m[1], 16); return [m >> 16, m >> 8 & 255, m & 255]; }
   var quran = B.classList.contains('mushaf-mode'), C1 = rgb('--accent', [32, 188, 228]), C2 = rgb('--accent-2', [233, 173, 64]), C = [C1, C2, quran ? [60, 170, 130] : [255, 111, 97]];
+  var hear = ear(audio), bands = [1, 1, 1];
   var calm = matchMedia('(prefers-reduced-motion:reduce)').matches, amp = 0, last = 0, still = '', ph = 0, lobes = [];
   for (var k = 0; k < 3; k++) for (var i = 0; i < 4; i++) lobes.push({ k: k, o: (k - 1) * .9 + (i - 1.5) * 1.45, w: 1.1 + ((i * 7 + k * 3) % 5) * .22, s: .55 + ((i * 5 + k * 2) % 4) * .17, p: i * 1.9 + k * 2.3, v: (i + k) % 2 ? 1 : -1 });
   function voice(s) { return .62 + .22 * Math.sin(s * 2.1) + .12 * Math.sin(s * 3.7 + 1) + .08 * Math.sin(s * 7.3 + 2); }
@@ -178,7 +220,16 @@
     last = ms;
     if (!r.height || r.bottom < 0) return;   /* خارج الشاشة: لا رسم */
     var W = cv.clientWidth, H = cv.clientHeight, cb = cv.parentNode.getBoundingClientRect(), key = [r.left, r.top - cb.top, W, H].join();
-    amp += ((on ? voice(ms / 1000) * (quran ? .65 : 1) : 0) - amp) * Math.min(1, dt * (on ? 5 : 3));
+    var lv = on ? hear(dt) : null;   /* علوّ الصوت الفعلي، وبدونه حركة مرسومة */
+    if (lv) {
+      var to = lv[0] * (quran ? .85 : 1.05), mx = Math.max(lv[1], lv[2], lv[3], .05);
+      amp += (to - amp) * Math.min(1, dt * (to > amp ? 16 : 6));   /* يعلو سريعًا ويهبط بنعومة */
+      for (var q = 0; q < 3; q++) bands[q] += (.45 + .75 * lv[q + 1] / mx - bands[q]) * Math.min(1, dt * 8);
+    } else {
+      amp += ((on ? voice(ms / 1000) * (quran ? .65 : 1) : 0) - amp) * Math.min(1, dt * (on ? 5 : 3));
+      bands = [1, 1, 1];
+    }
+    P.level = amp;
     if (!on && amp < .004) { if (still === key) return; amp = 0; still = key; } else still = '';
     ph += dt * (quran ? .55 : 1);
     var dp = Math.min(1.5, window.devicePixelRatio || 1), m = H / 2, cx = r.left + r.width / 2 - cb.left, s = calm ? 1.3 : ph, sx = innerWidth > 900 ? 70 : Math.min(70, W / 9);
@@ -194,8 +245,9 @@
     if (!amp) return;
     g.globalCompositeOperation = 'screen';
     lobes.forEach(function (b) {
-      var life = .5 + .5 * Math.sin(s * b.s * 1.5 + b.p), h = amp * life * m * 1.2 * Math.exp(-b.o * b.o * .035), o = b.o + Math.sin(s * b.s * .7 + b.p) * .7;
+      var life = .5 + .5 * Math.sin(s * b.s * 1.5 + b.p), h = amp * bands[b.k] * (lv ? .35 + .65 * life : life) * m * 1.2 * Math.exp(-b.o * b.o * .035), o = b.o + Math.sin(s * b.s * .7 + b.p) * .7;
       if (h < 1) return;
+      h = m * .97 * Math.tanh(h / m);   /* الأعلى صوتًا يقترب من الحافة ولا يُقصّ عندها */
       var gr = g.createLinearGradient(0, m - h, 0, m + h), P = [], x, j, x0 = Math.max(0, cx - sx * 7.5), x1 = Math.min(W, cx + sx * 7.5);
       gr.addColorStop(0, rgba(C[b.k], .95)); gr.addColorStop(.5, rgba(C[b.k], .34)); gr.addColorStop(1, rgba(C[b.k], .95));
       g.fillStyle = gr;
