@@ -1,9 +1,9 @@
 {
  "theme": "wqar",
- "version": "4.4",
- "package": "https://github.com/wqardata/wqar-themes/releases/download/wqar-v4.4/wqar-4.4.zip",
- "sha256": "1259dde266045ab0ec26fa7cb450f18fe9aeae03d8e8594a6cb9dcb5ea707ffa",
+ "version": "4.5",
+ "package": "https://github.com/wqardata/wqar-themes/releases/download/wqar-v4.5/wqar-4.5.zip",
+ "sha256": "2fbbe74f048f2c6c6d46b6c5cc4bee76c7898d0384fbb1e58d0b49c7625bd420",
  "requires": "6.0",
  "requires_php": "7.4",
- "notes": "زرا الصعود وتليجرام ثابتان عند الفوتر بلا اهتزاز"
+ "notes": "شريط المشغّل في التطبيق يظهر ويُغلق بنعومة والصفحة تتحرك معه"
 }
