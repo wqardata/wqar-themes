@@ -289,10 +289,10 @@
 		if (!drag) $('seek').value = p * 1000;
 		$('seek').style.setProperty('--p', p * 100 + '%'); $('line').style.setProperty('--p', p * 100 + '%');
 	}
-	function play() { a.playbackRate = a.defaultPlaybackRate = rate; var p = a.play(); if (p) p.catch(function () { draw(); }); }
+	function play() { if (a.error && t) { renew(); return; } a.playbackRate = a.defaultPlaybackRate = rate; var p = a.play(); if (p) p.catch(function () { draw(); }); }
 	function track(x) {
 		if (t && t.k === x.k && t.src === x.src) { if (x.list.length > 1) t.list = x.list; if (a.paused) play(); else a.pause(); return; }
-		t = x; t.no = 0; a.src = t.src; play(); draw();
+		t = x; t.no = 0; a.src = source(t.src); play(); draw();
 		if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: t.title, artist: sites[t.k].name, artwork: [{ src: sites[t.k].art }] });
 		wire();
 	}
@@ -302,15 +302,75 @@
 		var x = near(1), l = t.list && t.list.length > 1;
 		try { navigator.mediaSession.setActionHandler('nexttrack', x && x.src ? function () { step(1); } : null); navigator.mediaSession.setActionHandler('previoustrack', l ? function () { step(-1); } : null); } catch (e) {}
 	}
-	function close() { a.pause(); t = null; a.removeAttribute('src'); a.load(); keep(); draw(); tell(); }
+	function close() { a.pause(); t = null; source(''); hush(); a.removeAttribute('src'); a.load(); keep(); draw(); tell(); }
 	['play', 'pause', 'ended'].forEach(function (x) { a.addEventListener(x, function () { if (x === 'play') send(shown, { wq: 'stop' }); keep(); draw(); tell(); }); });
-	a.addEventListener('ended', function () { if (t && set[t.k]) step(1); }); /* في الحدث نفسه: هذا ما يُسمح به والشاشة مقفلة */
+	a.addEventListener('ended', function () { if (!t || !set[t.k] || !step(1)) hush(); }); /* في الحدث نفسه: هذا ما يُسمح به والشاشة مقفلة */
 	/* رفض المصدر الرابط: نجرّب بدائله من الموضع نفسه، ثم نخبر المستمع */
 	a.addEventListener('error', function () {
 		if (!t || !a.getAttribute('src')) return;
-		var x = (t.alts || [])[t.no = t.no || 0]; t.no++;
-		if (x) { t.at = a.currentTime || t.at; a.src = x; play(); } else { a.pause(); tip('تعذّر تشغيل هذا الصوت'); sites[t.k].stack.forEach(function (p) { send(p, now({ fail: 1 })); }); }
+		var x = blob ? t.src : (t.alts || [])[t.no = t.no || 0]; if (blob) source(''); else t.no++;
+		t.at = a.currentTime || t.at;
+		if (x) { a.src = x; play(); } else if (a.paused) fail(); else cutoff(t);
 	});
+	function fail() { t.lost = 0; a.pause(); hush(); tip('تعذّر تشغيل هذا الصوت'); sites[t.k].stack.forEach(function (p) { send(p, now({ fail: 1 })); }); }
+	/* ---------- التتابع والشاشة مغلقة ----------
+	   الهاتف ينيم الصفحة متى سكت الصوت، فطلب التالي عند نهاية الجاري قد لا يصل. لذلك:
+	   1) يُجلب التالي كاملًا في آخر دقيقتين فيبدأ من الذاكرة. ولا يُجلب شيء إن كان الانتقال التلقائي مطفأ، ولا ملف أكبر من 48 ميغابايت.
+	   2) إن لم يجهز (ملف كبير أو اتصال بطيء) يسدّ صوت صامت ما بينهما، دقيقة على الأكثر.
+	   3) إن انقطع الاتصال نفسه يُعاد الطلب من الموضع نفسه حتى خمس دقائق. */
+	var ahead = null, blob = '', gap = null;
+	function unready() { if (!ahead) return; ahead.ctl.abort(); if (ahead.url) URL.revokeObjectURL(ahead.url); ahead = null; }
+	function prepare() {
+		var x = t && set[t.k] && near(1), left = (a.duration - a.currentTime) / rate, q = ahead;
+		if (!x || !x.src) return unready();
+		if (a.paused || !(left < 120)) return;
+		if (left < 2 && !(q && q.src === x.src && q.url)) fill();
+		if (q && q.src === x.src && (q.busy || q.url || q.no > 4 || Date.now() - q.at < 15000)) return;
+		var no = q && q.src === x.src ? q.no : 0; unready();
+		q = ahead = { src: x.src, url: '', busy: true, no: no + 1, at: Date.now(), ctl: new AbortController() };
+		fetch(q.src, { signal: q.ctl.signal, credentials: 'omit' }).then(function (r) {
+			var size = +r.headers.get('content-length');
+			if (r.ok && size && size <= 48 * 1048576 && /^(audio|video)\/|octet-stream/i.test(r.headers.get('content-type'))) return r.blob();
+			q.no = 9; q.ctl.abort(); /* لا يصلح للتجهيز: يُشغَّل من رابطه كالمعتاد */
+		}).then(function (b) { if (b && b.size && ahead === q) q.url = URL.createObjectURL(b); }).catch(function () {}).then(function () { q.busy = false; q.at = Date.now(); });
+	}
+	/* مصدر المقطع: ملفه المجهّز إن وُجد وإلا رابطه. ويُحرَّر ما قبله من الذاكرة */
+	function source(src) {
+		var old = blob; blob = '';
+		if (ahead && ahead.src === src && ahead.url) { blob = ahead.url; ahead = null; } else unready();
+		if (old) setTimeout(function () { URL.revokeObjectURL(old); }, 1000);
+		return blob || src;
+	}
+	function fill() {
+		clearTimeout(hush.t); hush.t = setTimeout(hush, 60000);
+		if (!gap) { /* 10 ثوانٍ صامتة تُصنع هنا بلا ملف */
+			var v = new DataView(new ArrayBuffer(80044)), i = 44; for (; i < 80044; i++) v.setUint8(i, 128);
+			[[0, 0x52494646], [8, 0x57415645], [12, 0x666d7420], [36, 0x64617461]].forEach(function (x) { v.setUint32(x[0], x[1]); });
+			[[4, 80036], [16, 16], [20, 65537], [24, 8000], [28, 8000], [32, 524289], [40, 80000]].forEach(function (x) { v.setUint32(x[0], x[1], true); });
+			gap = new Audio(URL.createObjectURL(new Blob([v], { type: 'audio/wav' }))); gap.loop = true;
+			/* زر شاشة القفل يتحكم في المقطع لا في الصامت */
+			if ('mediaSession' in navigator) try { navigator.mediaSession.setActionHandler('play', function () { play(); }); navigator.mediaSession.setActionHandler('pause', function () { a.pause(); hush(); }); } catch (e) {}
+		}
+		if (gap.paused) gap.play().catch(function () {});
+	}
+	function hush() { clearTimeout(hush.t); if (gap) gap.pause(); }
+	/* من الرابط الأصلي والموضع نفسه */
+	function renew() { t.at = a.currentTime || t.at; t.no = 0; source(''); a.src = t.src; play(); }
+	/* فشلت الروابط كلها: إن كان موقعنا يجيب فالعطل في الملف، وإلا فالاتصال مقطوع فننتظر عودته */
+	function cutoff(x) {
+		x.lost = x.lost || Date.now(); fill();
+		fetch(C.base + '?wqapp=head', { credentials: 'omit', cache: 'no-store' }).then(function () { return true; }, function () { return false; }).then(function (up) {
+			if (t !== x || a.paused || !a.error) return;
+			if (up && x.up || Date.now() - x.lost > 300000) return fail();
+			x.up = up; setTimeout(function () { if (t === x && !a.paused && a.error) renew(); }, up ? 0 : 4000);
+		});
+	}
+	a.addEventListener('timeupdate', prepare);
+	a.addEventListener('waiting', function () { if (t) t.wait = Date.now(); if (document.hidden) fill(); });
+	a.addEventListener('playing', function () { hush(); if (t) t.lost = t.up = 0; });
+	a.addEventListener('pause', function () { if (!a.ended) hush(); });
+	/* فُتحت الشاشة والطلب عالق منذ نامت الصفحة: يُعاد */
+	document.addEventListener('visibilitychange', function () { if (!document.hidden && t && !a.paused && !a.error && a.readyState < 3 && Date.now() - (t.wait || 0) > 10000) renew(); });
 	$('next').onclick = function () { step(1); }; $('prev').onclick = function () { step(-1); };
 	$('auto').onclick = function () { flip(t.k); };
 	a.addEventListener('timeupdate', function () { draw(); if (t) sites[t.k].stack.forEach(function (p) { send(p, now()); }); if (Date.now() - saved > 5000) { saved = Date.now(); keep(); } });
