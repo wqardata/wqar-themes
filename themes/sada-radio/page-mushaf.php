@@ -17,7 +17,7 @@ if ($rn) :
     <canvas class="rn-wv" id="rnWave" aria-hidden="true"></canvas>
     <?php sada_rn_stage(esc_html(get_the_title()), sada_opt('mushaf_sub'), $logo); ?>
     <div class="rn-pn">
-      <div class="rn-gl" aria-hidden="true"><i></i></div>
+      <div class="rn-bk rn-bk-glow" aria-hidden="true"></div><div class="rn-gl" aria-hidden="true"><i></i></div><div class="rn-bk" aria-hidden="true"></div>
       <div class="rn-top">
 <?php else : ?>
 <main class="page mushaf-page">

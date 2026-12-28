@@ -184,6 +184,7 @@
      لوح القائمة ممدود من البداية إلى مكانه الأعلى، وحافته الظاهرة تنزل عنه بمقدار y (من D: المشغّل كامل، إلى 0: سطر).
      فلا يتغير مقاس شيء أثناء الحركة، والقائمة تتحرك بقدر الإصبع تمامًا. وتحريكها بغير يد الزائر لا يطوي شيئًا. */
   var pn = box.closest('.rn-pn'), S = root.querySelector('#rnWave'), parts = [], F = 1, s0 = 0, way = 0, finger = false, hand = false, due = 0, idle = 0, anim = 0;
+  var v = 0, chase = 0, seenAt = 0, fades = [], lids = [], markAt = 0;   /* v: ما يُعرض من y، يلحق به بنعومة */
   var mk0 = stage.querySelector('.rn-mk');
   function pick(q) { return stage.querySelector(q); }
   function textBox(e) { var r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect(); }
@@ -214,8 +215,10 @@
     }
     room();
     if (d0 !== D) box.scrollTop = Math.max(0, seen - y + D);   /* المعروض من القائمة لا يتزحزح */
+    fades = [].slice.call(stage.querySelectorAll('.dock-seek,.ctl.speed,.rn-nap,.dock-ctrl .ctl:not(.main),.rn-hello p,.rn-hello .tag,.dock-embed'));
+    lids = [].slice.call(pn.querySelectorAll('.rn-bk,.rn-gl,.rn-top'));
     keep();
-    paint();
+    paint(true);
   }
   /* قائمة قصيرة يجب أن تبقى قادرة على بلوغ موضعها تحت السطر المطوي */
   function room() {
@@ -226,13 +229,27 @@
     if (none) none.style.minHeight = D && empty && y < D ? h - 28 + 'px' : '';
   }
   function keep() { if (D && box.scrollTop < D - y - .5) box.scrollTop = Math.ceil(D - y); s0 = box.scrollTop; }
-  function paint() {
-    var p = D ? 1 - y / D : 0;
+  /* القائمة يحرّكها الهاتف نفسه، وخبر موضعها يصل متقطعًا. فالمشغّل لا يقفز إليه، بل يلحق به في كل لقطة */
+  function paint(now) {
     box.sadaLid = y;
-    pn.style.setProperty('--y', y + 'px');
-    box.style.clipPath = y ? 'inset(' + y + 'px 0 0)' : '';
-    F = Math.max(0, 1 - p * 2.8);
-    stage.style.setProperty('--f', F);
+    if (now === true || matchMedia('(prefers-reduced-motion:reduce)').matches) { cancelAnimationFrame(chase); chase = 0; v = y; draw(); return; }
+    if (chase || v === y) return;
+    seenAt = performance.now();
+    chase = requestAnimationFrame(function go(t) {
+      var ms = Math.max(8, Math.min(50, t - seenAt)); seenAt = t;
+      v += (y - v) * (1 - Math.exp(-ms / 55));
+      if (Math.abs(y - v) < .4) v = y;
+      draw();
+      chase = v !== y && root.isConnected ? requestAnimationFrame(go) : 0;
+    });
+  }
+  function draw() {
+    var p = D ? 1 - v / D : 0, o = F;
+    lids.forEach(function (e) { e.style.transform = v ? 'translateY(' + v.toFixed(2) + 'px)' : ''; });
+    if (R) R.style.top = D && R.classList.contains('is-on') ? 8 + Math.round(v) + 'px' : '';
+    box.style.clipPath = v ? 'inset(' + v.toFixed(2) + 'px 0 0)' : '';
+    F = Math.max(0, 1 - p * 2.2);
+    if (F !== o || F === 1) fades.forEach(function (e) { e.style.opacity = F < 1 ? F.toFixed(3) : ''; });
     if (S) S.style.opacity = F;
     parts.forEach(function (a) {
       var q = a.e === mk0 ? 1 - Math.pow(1 - p, 1.9) : p;   /* الشعار يسبق فلا يلامس العنوان */
@@ -255,19 +272,19 @@
     hand = false;
     if (y <= 0 || y >= D) return;
     var from = y, to = y / D > (way > 0 ? .75 : .3) ? D : 0, tied = box.scrollTop <= D - y + 1.5, t0 = 0;
-    var calmly = matchMedia('(prefers-reduced-motion:reduce)').matches ? 1 : 300;
+    var calmly = matchMedia('(prefers-reduced-motion:reduce)').matches ? 1 : 220 + 200 * Math.abs(to - y) / D;
     cancelAnimationFrame(anim);
     anim = requestAnimationFrame(function go(t) {
       t0 = t0 || t;
-      var q = Math.min(1, (t - t0) / calmly), e = 1 - Math.pow(1 - q, 3);
-      y = from + (to - from) * e;
+      var q = Math.min(1, (t - t0) / calmly), e = q * q * (3 - 2 * q);
+      y = q < 1 ? from + (to - from) * e : to;
       if (tied || box.scrollTop < D - y) box.scrollTop = D - y;
       s0 = box.scrollTop;
       paint();
       anim = q < 1 ? requestAnimationFrame(go) : 0;
     });
   }
-  function rest() { clearTimeout(idle); idle = setTimeout(settle, 140); }
+  function rest() { clearTimeout(idle); idle = setTimeout(settle, 90); }
   function grab() { hand = true; cancelAnimationFrame(anim); cancelAnimationFrame(glide); anim = 0; }   /* لا يُقرأ موضع القائمة هنا: عجلة الفأرة تحرّكها قبل أن يصل خبرها */
   ['wheel', 'keydown', 'pointerdown'].forEach(function (x) { box.addEventListener(x, function () { grab(); rest(); }, { passive: true }); });
   box.addEventListener('touchstart', function () { finger = true; grab(); }, { passive: true });
@@ -275,7 +292,7 @@
   box.addEventListener('scroll', function () {
     rest();
     if (due) return;
-    due = requestAnimationFrame(function () { due = 0; fold(); mark(); });
+    due = requestAnimationFrame(function () { due = 0; fold(); if (!markAt) markAt = setTimeout(function () { markAt = 0; mark(); }, 120); });
   }, { passive: true });
   /* لا تُقفل القائمة أبدًا (overflow:hidden يبتلع اللمس كله على الهاتف فلا تنزل ولا تصعد). بدل ذلك:
      - السحب من فوق المشغّل يحرّك القائمة نفسها، فيطويه ويفتحه، ولا ينزّل الصفحة من تحته.

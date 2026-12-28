@@ -9,7 +9,7 @@ $logo  = '<img class="rn-mk" id="rnMic" src="' . esc_url(get_template_directory_
   <canvas class="rn-wv" id="rnWave" aria-hidden="true"></canvas>
   <?php sada_rn_stage($title, sada_opt('hero_text'), $logo); ?>
   <div class="rn-pn">
-    <div class="rn-gl" aria-hidden="true"><i></i></div>
+    <div class="rn-bk rn-bk-glow" aria-hidden="true"></div><div class="rn-gl" aria-hidden="true"><i></i></div><div class="rn-bk" aria-hidden="true"></div>
     <?php if ($episodes->have_posts()) : ?>
       <div class="rn-top">
         <?php sada_cat_bar(); sada_rn_tools(sada_rn_hint('sada_rn_find', 'ابحث في المقاطع'), true); ?>
