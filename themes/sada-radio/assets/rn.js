@@ -268,7 +268,7 @@
     });
   }
   function rest() { clearTimeout(idle); idle = setTimeout(settle, 140); }
-  function grab() { hand = true; cancelAnimationFrame(anim); anim = 0; }   /* لا يُقرأ موضع القائمة هنا: عجلة الفأرة تحرّكها قبل أن يصل خبرها */
+  function grab() { hand = true; cancelAnimationFrame(anim); cancelAnimationFrame(glide); anim = 0; }   /* لا يُقرأ موضع القائمة هنا: عجلة الفأرة تحرّكها قبل أن يصل خبرها */
   ['wheel', 'keydown', 'pointerdown'].forEach(function (x) { box.addEventListener(x, function () { grab(); rest(); }, { passive: true }); });
   box.addEventListener('touchstart', function () { finger = true; grab(); }, { passive: true });
   ['touchend', 'touchcancel'].forEach(function (x) { box.addEventListener(x, function (e) { if (e.touches.length) return; finger = false; rest(); }, { passive: true }); });
@@ -277,8 +277,67 @@
     if (due) return;
     due = requestAnimationFrame(function () { due = 0; fold(); mark(); });
   }, { passive: true });
-  /* نزلت الصفحة نفسها إلى ما تحت القائمة: تقف القائمة، فيعيد الصعودُ الصفحةَ إلى مكانها أولًا ولا يبقى المشغّل مقطوعًا */
-  function lock() { if (root.isConnected) box.style.overflowY = D && scrollY > 1 ? 'hidden' : ''; }
+  /* لا تُقفل القائمة أبدًا (overflow:hidden يبتلع اللمس كله على الهاتف فلا تنزل ولا تصعد). بدل ذلك:
+     - السحب من فوق المشغّل يحرّك القائمة نفسها، فيطويه ويفتحه، ولا ينزّل الصفحة من تحته.
+     - إن نزلت الصفحة إلى ما تحت القائمة فالصعود من فوق القائمة يعيد الصفحة أولًا، ثم تتحرك القائمة. وإن لم يعمل هذا بقي التمرير العادي */
+  var drag = null, glide = 0;
+  function push(d) {
+    var up = d < 0 ? Math.max(d, -scrollY) : 0;
+    if (up) { scrollBy(0, up); d -= up; }
+    if (!d) return;
+    var end = box.scrollHeight - box.clientHeight, t = box.scrollTop, to = Math.max(0, Math.min(end, t + d));
+    if (Math.abs(to - t) > .4) box.scrollTop = to;
+    else if (d > 0) scrollBy(0, d);
+  }
+  function hold(e, mine) {
+    cancelAnimationFrame(glide);
+    var q = e.touches[0];
+    drag = e.touches.length === 1 && D && !e.target.closest('input[type=range],iframe,.rn-naps,.mushaf-dd-list') ? { x: q.clientX, y: q.clientY, at: e.timeStamp, v: 0, mine: mine, on: false } : null;
+  }
+  function pull(e) {
+    if (!drag) return;
+    var q = e.touches[0], d = drag.y - q.clientY;
+    if (e.touches.length > 1) { drag = null; return; }
+    if (!drag.on) {
+      if (Math.abs(d) < 6) return;
+      if (Math.abs(q.clientX - drag.x) > Math.abs(d) || (!drag.mine && (d > 0 || scrollY <= 1 || !e.cancelable))) { drag = null; return; }
+      drag.on = true;
+    }
+    if (e.cancelable) e.preventDefault();
+    drag.v = .7 * d / Math.max(4, e.timeStamp - drag.at) + .3 * drag.v;
+    drag.y = q.clientY; drag.at = e.timeStamp;
+    push(d);
+  }
+  function release(e) {
+    var v = drag && drag.on && e.type === 'touchend' && e.timeStamp - drag.at < 60 ? drag.v : 0, t0 = performance.now();
+    drag = null;
+    if (Math.abs(v) < .1 || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+    glide = requestAnimationFrame(function go(t) {
+      var ms = Math.min(40, Math.max(0, t - t0)); t0 = t;
+      push(v * ms); v *= Math.pow(.997, ms);
+      if (Math.abs(v) > .04 && root.isConnected) glide = requestAnimationFrame(go);
+    });
+  }
+  var tops = [stage, pn.querySelector('.rn-top')].filter(Boolean);   /* ما فوق القائمة: المشغّل، وسطر التصنيفات أو القارئ والبحث */
+  tops.forEach(function (el) { el.addEventListener('touchstart', function (e) {
+    if (!D) return;
+    finger = true; grab(); hold(e, true);
+    if (box.scrollTop > 1 || scrollY > 1) e.stopPropagation();   /* داخل تطبيق وقار: ليس سحبًا للتحديث */
+  }, { passive: true }); el.addEventListener('touchmove', pull, { passive: false }); });
+  box.addEventListener('touchstart', function (e) { hold(e, false); }, { passive: true });
+  ['touchend', 'touchcancel'].forEach(function (x) {
+    tops.forEach(function (el) { el.addEventListener(x, function (e) { if (e.touches.length) return; finger = false; release(e); rest(); }, { passive: true }); });
+    box.addEventListener(x, function (e) { if (!e.touches.length) release(e); }, { passive: true });
+  });
+  function roll(e) { if (e.deltaY < 0 && scrollY > 1 && !e.ctrlKey) { e.preventDefault(); scrollBy(0, e.deltaMode ? e.deltaY * 30 : e.deltaY); } }
+  /* يُصغى إليهما قبل التمرير ما دامت الصفحة نازلة فقط، فلا يبطئان القائمة في غير ذلك */
+  var low = false;
+  function lock() {
+    var on = root.isConnected && D > 0 && scrollY > 1;
+    if (on === low) return; low = on;
+    box[on ? 'addEventListener' : 'removeEventListener']('touchmove', pull, { passive: false });
+    box[on ? 'addEventListener' : 'removeEventListener']('wheel', roll, { passive: false });
+  }
   addEventListener('scroll', lock, { passive: true });
   addEventListener('resize', function () { if (!root.isConnected) return; measure(); lock(); mark(); });
   if (window.ResizeObserver) new ResizeObserver(function () { if (root.isConnected) measure(); }).observe(stage);

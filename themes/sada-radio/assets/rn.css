@@ -203,12 +203,12 @@
   .rn-m .dock-ctrl,.rn-m .ctl.speed,.rn-nap{margin-top:-6px}
   .rn-pn{flex:1;width:100%;max-width:640px;margin-inline:auto;border-radius:26px 26px 0 0}
   .rn-gl{inset:-2px 0 0;border-radius:28px 28px 0 0}
-  .rn-top{padding:12px 14px 4px}
+  .rn-top{padding:12px 14px 4px;touch-action:pan-x}
   .rn-tools{margin-top:2px}
   .rn-m .ep-scroll{padding:8px 8px 20px}
   /* المشغّل ينكمش مع الإصبع إلى سطر واحد (assets/rn.js): --y ما بقي منه مفتوحًا، و--f ظهور ما يختفي في السطر.
      اللوح ممدود فوق المشغّل، فلا يلتقط اللمس إلا ما يظهر منه */
-  .rn-st{padding-bottom:14px}
+  .rn-st{padding-bottom:14px;touch-action:none}   /* السحب من فوق المشغّل يحرّك القائمة (rn.js) */
   .rn-mk,.rn-m .ctl.main,.rn-start,.rn-hello h1,.rn-m .dock-title,.rn-m .dock-sub{will-change:transform}
   .rn-m .ctl.main,.rn-start{transition-property:background-color,filter}
   .rn-m .dock-seek,.rn-m .ctl.speed,.rn-nap,.rn-m .dock-ctrl .ctl:not(.main),.rn-hello p,.rn-hello .tag,.rn-m .dock-embed{opacity:var(--f,1)}
