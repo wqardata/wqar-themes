@@ -28,7 +28,7 @@ $wqar_name  = $wqar_sites[0]['name'];
 <body>
 <header id="head">
 	<button id="menu" type="button" aria-label="قائمة الموقع" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg></button>
-	<span id="ava" role="img"></span>
+	<span id="ava" role="button" tabindex="0"></span>
 	<form id="find" role="search" hidden><input type="search" enterkeyhint="search" aria-label="بحث" autocomplete="off"></form>
 	<button id="sch" type="button" aria-label="بحث"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/></svg></button>
 	<button id="shr" type="button" aria-label="مشاركة الصفحة" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="17.500" cy="5.500" r="2.500"/><circle cx="6.500" cy="12" r="2.500"/><circle cx="17.500" cy="18.500" r="2.500"/><path d="M8.700 10.700l6.600-3.900M8.700 13.300l6.600 3.900"/></svg></button>

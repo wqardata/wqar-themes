@@ -20,7 +20,7 @@ body{--bar:#006a7c;background:var(--bar)}
 /* أزرار الموقع بشكلها فيه، والنقاط بلا إطار لأنها للتطبيق */
 #head.w #menu,#head.w #sch,#head.w #shr{border-radius:14px;background:rgba(255,255,255,.13)}#head.r #menu,#head.r #sch,#head.r #shr{border-radius:8px;border:1px solid rgba(255,255,255,.5)}
 #head button{width:42px;height:42px}#head svg{width:23px;height:23px}#head #dots{width:36px;margin-inline-start:4px}#dots svg{fill:currentColor;stroke:none}
-#ava{flex:none;display:grid;place-items:center;height:44px;margin:0 10px}#ava img{width:42px;height:42px;object-fit:contain}.w #ava img,.r #ava img{filter:brightness(0) invert(1)}
+#ava{cursor:pointer;flex:none;display:grid;place-items:center;height:44px;margin:0 10px}#ava img{width:42px;height:42px;object-fit:contain}.w #ava img,.r #ava img{filter:brightness(0) invert(1)}
 #head #sch,#head #shr{margin-inline-start:auto}
 #find{flex:1;margin:0 6px}#find input{width:100%;height:44px;padding:0;border:0;outline:0;color:#fff;font:600 17px Cairo;background:none}#find input::placeholder{color:rgba(255,255,255,.45);font-weight:400}#find input::-webkit-search-cancel-button{display:none}
 #veil{position:fixed;inset:0;z-index:2}/* البحث مفتوح: الضغط خارجه يغلقه */

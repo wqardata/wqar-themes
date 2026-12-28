@@ -73,7 +73,7 @@
 		$('menu').hidden = over === unfind;
 		var inner = deep && !/[?&]s=/.test(shown.url); $('sch').hidden = over === unfind || inner; $('shr').hidden = over === unfind || !inner; $('dots').hidden = over === unfind;
 		$('ava').innerHTML = document.querySelector('[data-site=' + cur + ']').innerHTML;
-		$('ava').setAttribute('aria-label', s.name);
+		$('ava').setAttribute('aria-label', 'رئيسية ' + s.name);
 	}
 	/* ما يُفتح فوق الصفحة (المشغّل والقائمة والبحث) له خانة في السجل، فزر الرجوع يغلقه */
 	function lay(close) { over = close; n++; history.pushState({ n: n }, ''); }
@@ -217,6 +217,35 @@
 		if (cur !== 'w') return show('w');
 		if (n > 0) { folding = true; history.go(-n); } /* أول صفحة في وقار: نطوي ما بقي، فالضغطة التالية تغلق التطبيق */
 	}
+	/* الشعار في الترويسة: رئيسية الموقع المفتوح، وزر الرجوع يعيد إلى الصفحة. ومن كان فيها يصعد إلى أولها (#top لأن رواق والإذاعة من عنوان آخر فلا نمرّرهما مباشرة) */
+	function home() {
+		if (over) return shut(home);
+		var p = shown, u = new URL(p.url);
+		if (u.pathname !== '/' || u.search) return open(u.origin + '/');
+		if (p.frame && p.ready) p.frame.contentWindow.location.replace(u.origin + '/#top');
+	}
+	$('ava').onclick = home;
+	$('ava').onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); home(); } };
+	/* الهاتف يغلق التطبيق في الخلفية ليوفّر الذاكرة، فتضيع صفحات المواقع كلها. نحفظها عند الخروج، وتعود إن فُتح التطبيق خلال 3 ساعات */
+	function store() {
+		var o = { at: Date.now(), cur: cur, s: {} };
+		Object.keys(sites).forEach(function (k) { o.s[k] = sites[k].stack.slice(-6).map(function (p) {
+			var y = p.y; if (p.ready) try { y = p.frame.contentWindow.scrollY; } catch (e) {} /* وقار وحده يُقرأ موضعه */
+			return { url: p.url, y: y || 0 };
+		}); });
+		try { localStorage.setItem('wq:open', JSON.stringify(o)); } catch (e) {}
+	}
+	function restore() {
+		try {
+			var o = JSON.parse(localStorage.getItem('wq:open'));
+			if (!o || !sites[o.cur] || !(Date.now() - o.at < 108e5)) return false;
+			Object.keys(sites).forEach(function (k) { sites[k].stack = (o.s[k] || []).filter(function (p) { return new URL(p.url).origin === sites[k].origin; }).map(function (p) { return { url: p.url, y: +p.y || 0 }; }); });
+			if (!sites.w.stack.length) sites.w.stack.push({ url: sites.w.origin + '/', y: 0 });
+			show(o.cur); if (cur !== 'w' || sites.w.stack.length > 1) entries(); return true;
+		} catch (e) { cur = ''; shown = null; Object.keys(sites).forEach(function (k) { sites[k].stack.forEach(drop); sites[k].stack = []; }); return false; }
+	}
+	document.addEventListener('visibilitychange', function () { if (document.hidden) store(); });
+	window.addEventListener('pagehide', store);
 	history.replaceState({ n: 0 }, '');
 	window.addEventListener('popstate', function () {
 		var s = history.state;
@@ -491,8 +520,8 @@
 	function enter(x) { if (!x) return; if (over) return shut(function () { enter(x); }); open(x); }
 	draw();
 	var first = outside(new URLSearchParams(location.search).get('u') || C.app); history.replaceState({ n: 0 }, '', C.app);
-	sites.w.stack.push({ url: sites.w.origin + '/', y: 0 });
-	if (first && first !== sites.w.origin + '/') {
+	if (first || !restore()) sites.w.stack.push({ url: sites.w.origin + '/', y: 0 });
+	if (cur) {} else if (first && first !== sites.w.origin + '/') {
 		var fk = Object.keys(sites).filter(function (k) { return sites[k].origin === new URL(first).origin; })[0];
 		if (fk !== 'w') sites[fk].stack.push({ url: sites[fk].origin + '/', y: 0 });
 		if (top(sites[fk]).url !== first) sites[fk].stack.push({ url: first, y: 0 });
