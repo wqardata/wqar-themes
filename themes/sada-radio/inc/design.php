@@ -12,14 +12,43 @@ function sada_design_colors() {
         'sada_color1' => ['--accent',    '#20bce4', 'اللون الأول (الأزرار والتمييز)'],
         'sada_color2' => ['--accent-2',  '#e9ad40', 'اللون الثاني (العناوين الصغيرة والأرقام)'],
         'sada_c_on'   => ['--on-accent', '#ffffff', 'لون النص فوق الأزرار'],
-        'sada_c_bg'   => ['--bg',        '#141111', 'خلفية الصفحة'],
-        'sada_c_bg2'  => ['--bg-2',      '#1c1818', 'خلفية الأقسام البديلة'],
-        'sada_c_card' => ['--card',      '#221d1d', 'لون البطاقات'],
-        'sada_c_line' => ['--line',      '#352e2e', 'لون الحدود والفواصل'],
+        'sada_c_bg'   => ['--bg',        '#0c131b', 'خلفية الصفحة'],
+        'sada_c_bg2'  => ['--bg-2',      '#18232f', 'خلفية الأقسام البديلة'],
+        'sada_c_card' => ['--card',      '#1d2a38', 'لون البطاقات'],
+        'sada_c_line' => ['--line',      '#2d3c4b', 'لون الحدود والفواصل'],
         'sada_c_text' => ['--text',      '#f4efe9', 'لون النص الأساسي'],
-        'sada_c_muted'=> ['--muted',     '#a99f96', 'لون النص الفرعي'],
+        'sada_c_muted'=> ['--muted',     '#9dabb8', 'لون النص الفرعي'],
     ];
 }
+
+/* اللون المختار في اللوحة، أو الافتراضي */
+function sada_design_color($id) {
+    $c = sada_design_colors()[$id];
+    return sanitize_hex_color((string) get_theme_mod($id, $c[1])) ?: $c[1];
+}
+
+/* الإصدار 4.0: الخلفية صارت كحلية. اللوحة قد تكون حفظت الدرجات البنية القديمة وهي على الافتراضي، فتُزال مرة واحدة.
+   وما اختاره المدير بنفسه يبقى، وكذلك إن أعاد البني بعدها */
+add_action('init', function () {
+    if (get_option('sada_navy')) return;
+    foreach (['sada_c_bg' => '#141111', 'sada_c_bg2' => '#1c1818', 'sada_c_card' => '#221d1d', 'sada_c_line' => '#352e2e', 'sada_c_muted' => '#a99f96'] as $id => $old) {
+        if (strtolower((string) get_theme_mod($id, '')) === $old) remove_theme_mod($id);
+    }
+    update_option('sada_navy', 1);
+});
+
+/* كتابة الأزرار الملونة: داكنة على اللون الفاتح لتُقرأ، إلا إن غيّر المدير «لون النص فوق الأزرار» */
+function sada_btn_ink() {
+    $on = sada_design_color('sada_c_on');
+    if (strtolower($on) !== '#ffffff') return $on;
+    $l = 0;
+    foreach ([.2126, .7152, .0722] as $i => $w) {
+        $x = hexdec(substr(sada_hex6(sada_design_color('sada_color1')), $i * 2, 2)) / 255;
+        $l += $w * ($x <= .03928 ? $x / 12.92 : pow(($x + .055) / 1.055, 2.4));
+    }
+    return $l > .3 ? '#0b1a22' : $on;
+}
+function sada_hex6($h) { $h = ltrim($h, '#'); return strlen($h) === 3 ? $h[0] . $h[0] . $h[1] . $h[1] . $h[2] . $h[2] : $h; }
 
 /* [معرّف => [متغير, افتراضي, أدنى, أعلى, خطوة, الصيغة, التسمية]]  الصيغة: px | pct (مضاعف) | fs (نسبة مئوية) */
 function sada_design_nums() {
@@ -77,9 +106,9 @@ add_action('wp_head', function () {
     $o = [];
     foreach (sada_design_colors() as $id => $c) {
         /* الألوان تُطبَع دائمًا (حتى الافتراضية) كي يطابق الموقع الحقيقي معاينة التخصيص ولا يغلبه أي تنسيق قديم أو إضافة */
-        $v = sanitize_hex_color((string) get_theme_mod($id, $c[1])) ?: $c[1];
-        $o[] = $c[0] . ':' . $v;
+        $o[] = $c[0] . ':' . sada_design_color($id);
     }
+    $o[] = '--btn-ink:' . sada_btn_ink();
     foreach (sada_design_nums() as $id => $n) {
         $v = max($n[2], min($n[3], (int) get_theme_mod($id, $n[1])));
         if ($v === $n[1]) continue;

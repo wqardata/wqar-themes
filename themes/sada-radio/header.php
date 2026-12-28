@@ -3,7 +3,7 @@
 <head>
 <meta charset="<?php bloginfo('charset'); ?>">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#141111">
+<meta name="theme-color" content="<?php echo esc_attr(sada_design_color('sada_c_bg')); ?>">
 <?php wp_head(); ?>
 </head>
 <body id="top" <?php body_class(); ?>>

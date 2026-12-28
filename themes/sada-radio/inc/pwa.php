@@ -68,8 +68,8 @@ add_action('template_redirect', function () {
             'display'          => 'standalone',
             'dir'              => 'rtl',
             'lang'             => 'ar',
-            'background_color' => '#141111',
-            'theme_color'      => '#141111',
+            'background_color' => sada_design_color('sada_c_bg'),
+            'theme_color'      => sada_design_color('sada_c_bg'),
             'prefer_related_applications' => false,
             'related_applications' => [['platform' => 'webapp', 'url' => home_url('/') . '?sada_pwa=manifest']], /* يتيح سؤال المتصفح: هل التطبيق مثبّت؟ */
             'icons'            => sada_pwa_icons(),

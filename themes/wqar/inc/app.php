@@ -41,7 +41,7 @@ function wqar_app_origin($url) {
 function wqar_app_sites() {
 	$home = home_url('/');
 	$s = [['k' => 'w', 'name' => html_entity_decode(get_bloginfo('name'), ENT_QUOTES, 'UTF-8'), 'url' => $home, 'icon' => (string) get_site_icon_url(192), 'bar' => wqar_color('ink')]];
-	foreach (['r' => ['edu.', 'i-edu', '#064b61'], 's' => ['radio.', 'i-radio', '#141111']] as $k => $x) {
+	foreach (['r' => ['edu.', 'i-edu', '#064b61'], 's' => ['radio.', 'i-radio', '#0c131b']] as $k => $x) {
 		if ($i = wqar_app_site($x[0], $x[1])) $s[] = ['k' => $k, 'bar' => $x[2]] + $i;
 	}
 	foreach (apply_filters('wqar_app_sites', $s) as $x) {
