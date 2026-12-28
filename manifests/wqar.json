@@ -1,9 +1,9 @@
 {
  "theme": "wqar",
- "version": "4.3",
- "package": "https://github.com/wqardata/wqar-themes/releases/download/wqar-v4.3/wqar-4.3.zip",
- "sha256": "dcd313373a9d32dce93668b3f23d4c0afafce6787d989d306aab9b4a663c7dde",
+ "version": "4.4",
+ "package": "https://github.com/wqardata/wqar-themes/releases/download/wqar-v4.4/wqar-4.4.zip",
+ "sha256": "1259dde266045ab0ec26fa7cb450f18fe9aeae03d8e8594a6cb9dcb5ea707ffa",
  "requires": "6.0",
  "requires_php": "7.4",
- "notes": "في تطبيق وقار: الشعار يفتح رئيسية الموقع المفتوح، وتعود صفحاتك كما كانت إن أغلق الهاتف التطبيق في الخلفية"
+ "notes": "زرا الصعود وتليجرام ثابتان عند الفوتر بلا اهتزاز"
 }
