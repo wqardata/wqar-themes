@@ -1,9 +1,9 @@
 {
  "theme": "rewaq-theme",
- "version": "3.8",
- "package": "https://github.com/wqardata/wqar-themes/releases/download/rewaq-theme-v3.8/rewaq-theme-3.8.zip",
- "sha256": "1c556c7ab1c1af97276a7a4fa664caddbef14afc5ff5f05cd52c429ba61352c7",
+ "version": "3.9",
+ "package": "https://github.com/wqardata/wqar-themes/releases/download/rewaq-theme-v3.9/rewaq-theme-3.9.zip",
+ "sha256": "f0e1fc4616e799f09c58d15006b5f36af57209cb0460556c86cf4df2d0813898",
  "requires": "6.0",
  "requires_php": "7.4",
- "notes": "زرا الصعود وتليجرام ثابتان عند الفوتر بلا اهتزاز"
+ "notes": "الصفحة تتحرك بنعومة مع شريط المشغّل في التطبيق"
 }
