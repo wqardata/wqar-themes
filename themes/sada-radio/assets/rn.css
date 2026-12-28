@@ -110,6 +110,13 @@
 .rn-top .mushaf-pick-name{flex:1 1 0;width:auto}
 .rn-top .mushaf-pick-name .mushaf-dd-btn{background:#fff}
 .rn-top .mushaf-pick-name .mushaf-dd-list{background:#fff}
+/* نوع المصحف: زر بذهبي الشعار، وقائمة بيضاء بنص أسود، والمختار فيها بالذهبي */
+.rn-top .mushaf-pick-type .mushaf-dd-btn,.rn-top .mushaf-pick-type .mushaf-dd-btn:hover{background:var(--accent-2);border-color:var(--accent-2);color:#14181d}
+.rn-top .mushaf-pick-type .mushaf-chev{color:#14181d}
+.rn-top .mushaf-pick-type .mushaf-dd-list{background:#fff;border-color:#fff}
+.rn-top .mushaf-pick-type .mushaf-dd-list [role="option"]{color:#111}
+.rn-top .mushaf-pick-type .mushaf-dd-list [role="option"]:is(:hover,:focus-visible){background:color-mix(in srgb,var(--accent-2) 22%,#fff)}
+.rn-top .mushaf-pick-type .mushaf-dd-list [role="option"][aria-selected="true"]{background:var(--accent-2);color:#111}
 .rn-top .mushaf-dd-btn{height:100%;min-height:50px;padding-block:6px;box-shadow:none;line-height:1.35}
 .rn-top .mushaf-dd-list{--opt-h:46px;max-height:min(calc(var(--opt-h) * 7 + 18px),46vh);top:calc(100% + 8px)}
 .rn-top .mushaf-msg{margin:8px 0 0}
@@ -163,14 +170,6 @@
 .rn-mini-t b{font-size:1.05rem;font-weight:800;color:var(--accent-2)}
 .rn-mini .rn-mini-x{flex:none;color:var(--muted);font-size:1.05rem}
 
-/* مسطرة أرقام السور: سحبة واحدة تصل إلى أي سورة */
-.rn-rail{display:none}
-.rn-rail.is-on{position:absolute;z-index:2;left:calc(var(--rn-in) - 12px);top:8px;bottom:12px;width:44px;display:flex;flex-direction:column;justify-content:space-between;align-items:center;touch-action:none;cursor:pointer;user-select:none;-webkit-user-select:none;color:var(--muted);font-size:.86rem;font-weight:700;font-variant-numeric:tabular-nums}
-.rn-rail span{pointer-events:none;line-height:1}
-.rn-rail .cur{color:var(--accent-2)}
-.rn-bd:has(.rn-rail.is-on) .ep-scroll{padding-left:calc(var(--rn-in) + 34px);scrollbar-width:none}
-.rn-bd:has(.rn-rail.is-on) .ep-scroll::-webkit-scrollbar{display:none}
-
 /* ما تحت الشاشة الأولى */
 .rn .mushaf-promo{display:none}   /* رابطه في الترويسة */
 .in-app .rn .mushaf-promo{display:block;padding-top:22px}   /* وترويسة الموقع مخفية في التطبيق */
@@ -215,7 +214,7 @@
   .rn-m .dock-seek,.rn-m .ctl.speed,.rn-nap,.rn-m .dock-ctrl .ctl:not(.main),.rn-hello p,.rn-hello .tag,.rn-m .dock-embed{opacity:1}
   .rn-slim .rn-m .dock-seek,.rn-slim .rn-m .ctl.speed,.rn-slim .rn-nap,.rn-slim .rn-m .dock-ctrl .ctl:not(.main),.rn-slim .rn-hello p,.rn-slim .rn-hello .tag,.rn-slim .rn-m .dock-embed{visibility:hidden}
   .rn-pn,.rn-bd{pointer-events:none}
-  .rn-top,.rn-m .ep-scroll,.rn-rail,.rn-mini{pointer-events:auto}
+  .rn-top,.rn-m .ep-scroll,.rn-mini{pointer-events:auto}
   .rn-bk,.rn-gl,.rn-top,.rn-bd,.rn-m .ep-scroll{will-change:transform}
   .rn-mini{position:relative;z-index:3}   /* إطار القائمة ينزل من تحته */
   .rn-m .ep-scroll{overflow-anchor:none}

@@ -85,7 +85,6 @@ if ($rn) :
           </div>
           <p class="rn-none" id="rnNone" role="status" hidden>لا نتيجة لهذا البحث. جرّب كلمة أخرى.</p>
         </div>
-        <div class="rn-rail" id="rnRail" aria-hidden="true"></div>
       </div>
     </div>
   </section>

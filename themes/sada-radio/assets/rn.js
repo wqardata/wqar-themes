@@ -1,4 +1,4 @@
-/* الشكل الجديد (inc/modern.php): الموجة، والبحث، وطيّ المشغّل على الجوال، ومسطرة الأرقام، ومؤقت النوم. التشغيل كله في main.js */
+/* الشكل الجديد (inc/modern.php): الموجة، والبحث، وطيّ المشغّل على الجوال، ومؤقت النوم. التشغيل كله في main.js */
 (function () {
   'use strict';
   var B = document.body, P = window.sadaPlayer || {};
@@ -143,44 +143,11 @@
     });
     if (none) none.hidden = n > 0 || !q;
     if (pn) { room(); keep(); }
-    rail();
+    if (D) { unbind(); collect(); draw(); }
   }
   if (find) find.addEventListener('input', function () { search(); box.scrollTop = D - y; fold(); });
 
-  /* ---------- مسطرة أرقام السور ---------- */
-  var R = root.querySelector('#rnRail'), marks = [1, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 114], nums = [];
-  function rail() {
-    if (!R) return;
-    nums = [];
-    each(list.querySelectorAll('.play[data-n]'), function (b) { nums.push({ n: +b.getAttribute('data-n'), e: b.closest('.ep') }); });
-    var on = nums.length > 100 && !(find && norm(find.value));   /* لمصحف كامل، وبلا بحث */
-    R.classList.toggle('is-on', on);
-    if (on && !R.children.length) R.innerHTML = marks.map(function (n) { return '<span>' + n + '</span>'; }).join('');
-    if (D) { unbind(); collect(); draw(); }
-    if (on) mark();
-  }
-  function topOf(e) { return e.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop; }
-  function mark() {
-    if (!R || !R.classList.contains('is-on')) return;
-    var r = box.getBoundingClientRect(), hit = document.elementFromPoint(r.right - 40, r.top + y + 40), e = hit && hit.closest('.ep'), b = e && e.querySelector('.play[data-n]');
-    if (!b) return;
-    var n = +b.getAttribute('data-n') + 1, k = 0;
-    marks.forEach(function (m, i) { if (m <= n) k = i; });
-    if (box.scrollTop + box.clientHeight >= box.scrollHeight - 2) k = marks.length - 1;
-    each(R.children, function (s, i) { s.className = i === k ? 'cur' : ''; });
-  }
-  var held = false, D = 0, y = 0;   /* طول ما ينطوي من المشغّل، وما بقي منه مفتوحًا الآن */
-  if (R) {
-    var go = function (e) {
-      var b = R.getBoundingClientRect(), p = Math.max(0, Math.min(1, (e.clientY - b.top - 7) / (b.height - y - 14))) * 11, i = Math.min(10, Math.floor(p));
-      var n = Math.round(marks[i] + (marks[i + 1] - marks[i]) * (p - i)), best = null;
-      nums.forEach(function (x) { if (!best || Math.abs(x.n - n) < Math.abs(best.n - n)) best = x; });
-      if (best) box.scrollTop = Math.max(D - y, topOf(best.e) - y - 14);
-    };
-    R.addEventListener('pointerdown', function (e) { unbind(); held = true; try { R.setPointerCapture(e.pointerId); } catch (x) {} go(e); });
-    R.addEventListener('pointermove', function (e) { if (held) go(e); });
-    ['pointerup', 'pointercancel'].forEach(function (x) { R.addEventListener(x, function () { held = false; }); });
-  }
+  var D = 0, y = 0;   /* طول ما ينطوي من المشغّل، وما بقي منه مفتوحًا الآن */
 
   /* ---------- الجوال: المشغّل ينكمش مع الإصبع إلى سطر، ويعود مع الإصبع عند أول القائمة ----------
      لوح القائمة ممدود من البداية إلى مكانه الأعلى، وحافته الظاهرة تنزل عنه بمقدار y (من D: المشغّل كامل، إلى 0: سطر).
@@ -189,7 +156,7 @@
      بلا انتظار لهذا الملف. واندفاع القائمة بعد رفع الإصبع لا يُمسّ. وإن كان سيقف في منتصف الطي
      فالقائمة نفسها تكمل بنعومة إلى أحد الشكلين (settle). ولا يُستعمل scroll-snap هنا: يستبدل اندفاعها بحركة واحدة مصطنعة (خلل 4.4). وما لا يدعم ذلك يُرسم من هنا (paint). */
   var pn = box.closest('.rn-pn'), S = root.querySelector('#rnWave'), parts = [], F = 1, s0 = 0, way = 0, finger = false, hand = false, due = 0, idle = 0, anim = 0;
-  var v = 0, chase = 0, seenAt = 0, fades = [], tracks = [], markAt = 0;   /* v: ما يُعرض من y، يلحق به بنعومة */
+  var v = 0, chase = 0, seenAt = 0, fades = [], tracks = [];   /* v: ما يُعرض من y، يلحق به بنعومة */
   var mk0 = stage.querySelector('.rn-mk'), base = null, bd = box.parentNode;
   var line = window.ScrollTimeline ? new ScrollTimeline({ source: box, axis: 'block' }) : null;
   var acts = [], org = 0, late = false, pace = 0, paceAt = 0, tried = false, flung = 0;   /* org: موضع القائمة الذي يبدأ عنده الطي */
@@ -263,7 +230,6 @@
     each(pn.querySelectorAll('.rn-bk,.rn-gl,.rn-top'), function (e) { add(e, 'transform', down); });
     add(bd, 'transform', down);                                       /* إطار القائمة ينزل مع اللوح فيقصّها عند حافته */
     add(box, 'transform', function (v) { return down(-v); });         /* وهي ترتفع بالقدر نفسه فتبقى في مكانها */
-    if (R && R.classList.contains('is-on')) each(R.children, function (e, i) { add(e, 'transform', function (v) { return down(-v * i / (R.children.length - 1)); }); });
     parts.forEach(function (a) {
       add(a.e, 'transform', function (v) {
         var p = D ? 1 - v / D : 0, q = a.e === mk0 ? 1 - Math.pow(1 - p, 1.9) : p;   /* الشعار يسبق فلا يلامس العنوان */
@@ -281,7 +247,7 @@
   }
   /* يد الزائر على القائمة: اربط كل جزء بموضعها. الطي بين org وorg + D، وما قبله مشغّل كامل وما بعده سطر */
   function bind() {
-    if (!line || !D || acts.length || held || scrollY > 1) return;
+    if (!line || !D || acts.length || scrollY > 1) return;
     cancelAnimationFrame(chase); chase = 0;
     org = y <= 0 ? 0 : Math.max(0, s0 - (D - y));
     var opt = { timeline: line, fill: 'both', rangeStart: org + 'px', rangeEnd: org + D + 'px' };
@@ -313,14 +279,14 @@
     if (acts.length) { v = y = box.sadaLid = where(); F = D ? Math.max(0, 1 - (1 - y / D) * 2.2) : 1; if (d) way = d;
       if (d && !finger && !tried && y > 0 && y < D && Math.abs(pace) * 300 < (way > 0 ? y : D - y)) settle();   /* اندفاعه يوشك أن يقف في المنتصف: يكمل قبل أن يقف */
       return; }
-    if (!D || held) return;
+    if (!D) return;
     if (d) way = d;
     var to = Math.min(D, Math.max(hand && !anim && d > 0 ? y - d : y, D - s, 0));
     if (to !== y) { y = to; paint(now); }
   }
   /* رفع الزائر إصبعه في منتصف الطريق: يكمل بنعومة إلى الأقرب في اتجاهه */
   function settle() {
-    if (!root.isConnected || !D || finger || held) return;
+    if (!root.isConnected || !D || finger) return;
     /* وقفت القائمة والمشغّل في منتصف الطريق: يكملها الهاتف نفسه بحركته الناعمة، والمشغّل مربوط بها */
     if (acts.length && !tried && y > 0 && y < D && scrollY <= 1 && !matchMedia('(prefers-reduced-motion:reduce)').matches) {
       tried = true;
@@ -354,7 +320,7 @@
   box.addEventListener('scroll', function () {
     rest();
     if (due) return;
-    due = requestAnimationFrame(function () { due = 0; fold(); if (!markAt) markAt = setTimeout(function () { markAt = 0; mark(); }, 120); });
+    due = requestAnimationFrame(function () { due = 0; fold(); });
   }, { passive: true });
   /* لا تُقفل القائمة أبدًا (overflow:hidden يبتلع اللمس كله على الهاتف فلا تنزل ولا تصعد). بدل ذلك:
      - السحب على المشغّل لأسفل يفتحه في مكانه أينما كانت القائمة، ولأعلى يطويه ثم يحرّك القائمة. ولا ينزّل الصفحة من تحته.
@@ -436,13 +402,13 @@
     box[on ? 'addEventListener' : 'removeEventListener']('wheel', roll, { passive: false });
   }
   addEventListener('scroll', lock, { passive: true });
-  addEventListener('resize', function () { if (!root.isConnected) return; measure(); lock(); mark(); });
+  addEventListener('resize', function () { if (!root.isConnected) return; measure(); lock(); });
   if (window.ResizeObserver) new ResizeObserver(function () { if (root.isConnected) measure(); }).observe(stage);
   /* تغيّر ما فوق المشغّل (شريط تطبيق وقار ظهر أو أُغلق): يُقاس مرة واحدة بعد أن تستقر الحركة */
   if (window.ResizeObserver) { var sized = 0; new ResizeObserver(function () { clearTimeout(sized); sized = setTimeout(function () { if (root.isConnected) measure(); }, 160); }).observe(box); }
   if (window.MutationObserver && pick('.dock-info')) new MutationObserver(measure).observe(pick('.dock-info'), { childList: true, characterData: true, subtree: true });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
-  root.addEventListener('sada:back', function () { hand = finger = false; measure(); lock(); mark(); });
+  root.addEventListener('sada:back', function () { hand = finger = false; measure(); lock(); });
 
   /* ---------- السحب يمينًا وشمالًا على القائمة ينقل بين التبويبات ----------
      القائمة المجاورة تدخل مع الإصبع من جهتها (التالي في التبويبات من اليسار)، ثم يُضغط تبويبها فعلًا بعد أن تستقر.
