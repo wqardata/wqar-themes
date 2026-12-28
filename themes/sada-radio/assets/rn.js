@@ -268,7 +268,7 @@
     });
   }
   function rest() { clearTimeout(idle); idle = setTimeout(settle, 140); }
-  function grab() { hand = true; cancelAnimationFrame(anim); anim = 0; s0 = Math.max(0, box.scrollTop); }
+  function grab() { hand = true; cancelAnimationFrame(anim); anim = 0; }   /* لا يُقرأ موضع القائمة هنا: عجلة الفأرة تحرّكها قبل أن يصل خبرها */
   ['wheel', 'keydown', 'pointerdown'].forEach(function (x) { box.addEventListener(x, function () { grab(); rest(); }, { passive: true }); });
   box.addEventListener('touchstart', function () { finger = true; grab(); }, { passive: true });
   ['touchend', 'touchcancel'].forEach(function (x) { box.addEventListener(x, function (e) { if (e.touches.length) return; finger = false; rest(); }, { passive: true }); });
@@ -277,11 +277,14 @@
     if (due) return;
     due = requestAnimationFrame(function () { due = 0; fold(); mark(); });
   }, { passive: true });
-  addEventListener('resize', function () { if (!root.isConnected) return; measure(); mark(); });
+  /* نزلت الصفحة نفسها إلى ما تحت القائمة: تقف القائمة، فيعيد الصعودُ الصفحةَ إلى مكانها أولًا ولا يبقى المشغّل مقطوعًا */
+  function lock() { if (root.isConnected) box.style.overflowY = D && scrollY > 1 ? 'hidden' : ''; }
+  addEventListener('scroll', lock, { passive: true });
+  addEventListener('resize', function () { if (!root.isConnected) return; measure(); lock(); mark(); });
   if (window.ResizeObserver) new ResizeObserver(function () { if (root.isConnected) measure(); }).observe(stage);
   if (window.MutationObserver && pick('.dock-info')) new MutationObserver(measure).observe(pick('.dock-info'), { childList: true, characterData: true, subtree: true });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
-  root.addEventListener('sada:back', function () { hand = finger = false; measure(); mark(); });
+  root.addEventListener('sada:back', function () { hand = finger = false; measure(); lock(); mark(); });
 
   /* قائمة أخرى (تصنيف أو قارئ): بلا بحث قديم، ومن أولها، والمشغّل كما تركه الزائر */
   root.addEventListener('sada:list', function () { if (find) find.value = ''; search(); });

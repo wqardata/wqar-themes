@@ -216,8 +216,8 @@
   .rn-pn,.rn-bd{pointer-events:none}
   .rn-top,.rn-m .ep-scroll,.rn-rail,.rn-mini{pointer-events:auto}
   .rn-pn::before,.rn-pn::after,.rn-gl,.rn-top{transform:translateY(var(--y,0))}
-  .rn-m .ep-scroll{scrollbar-width:none;overflow-anchor:none}
-  .rn-m .ep-scroll::-webkit-scrollbar{display:none}
+  .rn-m .ep-scroll{overflow-anchor:none}
+  .rn-sc.rn-slim .rn-pn{border-radius:26px}.rn-sc.rn-slim .rn-gl{border-radius:28px}   /* آخر القائمة ظاهر حين تنزل الصفحة تحتها */
   .rn-rail.is-on{top:calc(8px + var(--y,0px))}
 }
 /* هاتف قصير وفيه سطر «يُذاع الآن»: يصغر ما فوق القائمة فتبقى ظاهرة */
