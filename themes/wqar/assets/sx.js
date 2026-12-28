@@ -1,11 +1,11 @@
 /* صفحات الأقسام: سطر التصفية */
 (function () {
 'use strict';
-/* ظل أطراف سطر التصفية: يظهر على الطرف الذي بعده تبويبات */
+/* تلاشي أطراف سطر التصفية: على الطرف الذي بعده تبويبات */
 document.querySelectorAll('.sx-ch').forEach(function (c) {
 	var r = c.firstElementChild;
 	function up() {
-		var m = r.scrollWidth - r.clientWidth, p = Math.abs(r.scrollLeft), e = parseFloat(getComputedStyle(r).paddingLeft) + 2; /* الهامش وحده لا يُعدّ تبويبًا مخفيًا */
+		var m = r.scrollWidth - r.clientWidth, p = Math.abs(r.scrollLeft), e = 3;
 		c.classList.toggle('sx-r', p > e); c.classList.toggle('sx-l', m - p > e);
 	}
 	r.addEventListener('scroll', up, { passive: true }); addEventListener('resize', up); addEventListener('load', up);

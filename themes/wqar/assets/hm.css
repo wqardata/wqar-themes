@@ -236,11 +236,12 @@ main > .hm-s:last-child { padding-bottom: 64px; }
 .sx-ch { position: relative; grid-column: 2; grid-row: 1 / span 2; min-width: 0; }
 .sx-hd .rtabs { flex-wrap: nowrap; gap: 8px; margin: 0; overflow-x: auto; scrollbar-width: none; }
 .sx-hd .rtabs::-webkit-scrollbar { display: none; }
-/* ظل على الطرف الذي بعده تبويبات، فيوحي بالسحب، ويختفي عند آخرها (sx-r وsx-l من sx.js) */
-.sx-ch::before, .sx-ch::after { content: ""; position: absolute; z-index: 2; inset-block: 0; width: 40px; opacity: 0; pointer-events: none; transition: opacity .25s; }
-.sx-ch::before { right: 0; background: radial-gradient(farthest-side at 100% 50%, rgba(8, 48, 56, .42), rgba(8, 48, 56, .16) 45%, transparent); }
-.sx-ch::after { left: 0; background: radial-gradient(farthest-side at 0 50%, rgba(8, 48, 56, .42), rgba(8, 48, 56, .16) 45%, transparent); }
-.sx-ch.sx-r::before, .sx-ch.sx-l::after { opacity: 1; }
+/* التبويب الذي عند الطرف يتلاشى إن كان بعده غيره، فيوحي بالسحب (sx-r وsx-l من sx.js) */
+@property --sx-r { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --sx-l { syntax: "<length>"; inherits: false; initial-value: 0px; }
+.sx-hd .rtabs { --sx-r: 0px; --sx-l: 0px; -webkit-mask-image: linear-gradient(to left, transparent, #000 var(--sx-r), #000 calc(100% - var(--sx-l)), transparent); mask-image: linear-gradient(to left, transparent, #000 var(--sx-r), #000 calc(100% - var(--sx-l)), transparent); transition: --sx-r .25s, --sx-l .25s; }
+.sx-hd .sx-r .rtabs { --sx-r: 64px; }
+.sx-hd .sx-l .rtabs { --sx-l: 64px; }
 .sx-gr { transition: opacity .2s; }
 .sx-gr a { display: inline-flex; align-items: center; flex: none; text-decoration: none; }
 .sx-gr i { margin-inline-start: 7px; font: 600 .84em/1.6 var(--font-head); opacity: .7; }
@@ -365,8 +366,6 @@ main > .hm-s:last-child { padding-bottom: 64px; }
 	.sx-hd { margin-bottom: 16px; }
 	.sx-hd h1 { font-size: 1.75rem; }
 	.sx-hd p { font-size: 1rem; }
-	.sx-ch { margin-inline: -16px; }
-	.sx-hd .rtabs { padding-inline: 16px; }
 	.sx-hd .rtabs__tab { min-height: 40px; padding: 4px 15px 7px; font-size: .9rem; }
 	.sx-c { top: 11px; right: 11px; padding: 0 12px 3px; font-size: .84rem; }
 	.sx :is(.sx-one, .sx-ld, .hm-app:has(.sx-c), .is-one) .card__badge { top: 11px; inset-inline: auto 11px; padding: 0 12px 3px; font-size: .84rem; }
