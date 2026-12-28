@@ -271,7 +271,7 @@
     if (!root.isConnected || !D || finger || held) return;
     hand = false;
     if (y <= 0 || y >= D) return;
-    var from = y, to = y / D > (way > 0 ? .75 : .3) ? D : 0, tied = box.scrollTop <= D - y + 1.5, t0 = 0;
+    var from = y, to = y / D > (way > 0 ? .75 : .3) + (direct ? way > 0 ? .13 : -.2 : 0) ? D : 0, tied = box.scrollTop <= D - y + 1.5, t0 = 0;
     var calmly = matchMedia('(prefers-reduced-motion:reduce)').matches ? 1 : 220 + 200 * Math.abs(to - y) / D;
     cancelAnimationFrame(anim);
     anim = requestAnimationFrame(function go(t) {
@@ -287,7 +287,7 @@
   function rest() { clearTimeout(idle); idle = setTimeout(settle, 90); }
   function grab() { hand = true; cancelAnimationFrame(anim); cancelAnimationFrame(glide); anim = 0; }   /* لا يُقرأ موضع القائمة هنا: عجلة الفأرة تحرّكها قبل أن يصل خبرها */
   ['wheel', 'keydown', 'pointerdown'].forEach(function (x) { box.addEventListener(x, function () { grab(); rest(); }, { passive: true }); });
-  box.addEventListener('touchstart', function () { finger = true; grab(); }, { passive: true });
+  box.addEventListener('touchstart', function () { finger = true; direct = false; grab(); }, { passive: true });
   ['touchend', 'touchcancel'].forEach(function (x) { box.addEventListener(x, function (e) { if (e.touches.length) return; finger = false; rest(); }, { passive: true }); });
   box.addEventListener('scroll', function () {
     rest();
@@ -295,9 +295,23 @@
     due = requestAnimationFrame(function () { due = 0; fold(); if (!markAt) markAt = setTimeout(function () { markAt = 0; mark(); }, 120); });
   }, { passive: true });
   /* لا تُقفل القائمة أبدًا (overflow:hidden يبتلع اللمس كله على الهاتف فلا تنزل ولا تصعد). بدل ذلك:
-     - السحب من فوق المشغّل يحرّك القائمة نفسها، فيطويه ويفتحه، ولا ينزّل الصفحة من تحته.
+     - السحب على المشغّل لأسفل يفتحه في مكانه أينما كانت القائمة، ولأعلى يطويه ثم يحرّك القائمة. ولا ينزّل الصفحة من تحته.
+     - السحب على سطر التصنيفات والبحث يحرّك القائمة نفسها.
      - إن نزلت الصفحة إلى ما تحت القائمة فالصعود من فوق القائمة يعيد الصفحة أولًا، ثم تتحرك القائمة. وإن لم يعمل هذا بقي التمرير العادي */
-  var drag = null, glide = 0;
+  var drag = null, glide = 0, ours = false, direct = false;   /* direct: الإصبع على المشغّل نفسه، فتكفي سحبة قصيرة. ours: لمسة لا يجوز أن تُحسب سحبًا للتحديث */
+  /* القائمة تبقى في موضعها والمشغّل ينزل فوقها، إلا في أولها فتنزل معه. ويعيد ما بقي من الحركة */
+  function unlid(d) {
+    var up = d < 0 ? Math.max(d, -scrollY) : 0, to, tied;
+    if (up) { scrollBy(0, up); d -= up; }
+    if (!d) return 0;
+    to = Math.max(0, Math.min(D, y - d)); tied = box.scrollTop <= D - y + 1.5;
+    if (to === y) return d < 0 ? 0 : d;
+    way = d; d -= y - to; y = to;
+    if (tied || box.scrollTop < D - y) box.scrollTop = Math.ceil(D - y);
+    s0 = box.scrollTop;
+    paint();
+    return d < 0 ? 0 : d;
+  }
   function push(d) {
     var up = d < 0 ? Math.max(d, -scrollY) : 0;
     if (up) { scrollBy(0, up); d -= up; }
@@ -323,10 +337,12 @@
     if (e.cancelable) e.preventDefault();
     drag.v = .7 * d / Math.max(4, e.timeStamp - drag.at) + .3 * drag.v;
     drag.y = q.clientY; drag.at = e.timeStamp;
+    if (drag.lid && !(d = unlid(d))) return;
     push(d);
   }
   function release(e) {
     var v = drag && drag.on && e.type === 'touchend' && e.timeStamp - drag.at < 60 ? drag.v : 0, t0 = performance.now();
+    if (drag && drag.lid && (v < 0 || y > 0)) v = 0;   /* سحب المشغّل نفسه: يكمله settle إلى الأقرب */
     drag = null;
     if (Math.abs(v) < .1 || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
     glide = requestAnimationFrame(function go(t) {
@@ -338,9 +354,10 @@
   var tops = [stage, pn.querySelector('.rn-top')].filter(Boolean);   /* ما فوق القائمة: المشغّل، وسطر التصنيفات أو القارئ والبحث */
   tops.forEach(function (el) { el.addEventListener('touchstart', function (e) {
     if (!D) return;
-    finger = true; grab(); hold(e, true);
-    if (box.scrollTop > 1 || scrollY > 1) e.stopPropagation();   /* داخل تطبيق وقار: ليس سحبًا للتحديث */
-  }, { passive: true }); el.addEventListener('touchmove', pull, { passive: false }); });
+    finger = true; grab(); hold(e, true); direct = el === stage; if (drag) drag.lid = direct;
+    ours = box.scrollTop > 1 || scrollY > 1 || y < D;
+    if (ours) e.stopPropagation();   /* داخل تطبيق وقار: ليس سحبًا للتحديث */
+  }, { passive: true }); el.addEventListener('touchmove', function (e) { if (ours) e.stopPropagation(); pull(e); }, { passive: false }); });   /* والحركة أيضًا: التطبيق يتذكر موضع لمسة سابقة */
   box.addEventListener('touchstart', function (e) { hold(e, false); }, { passive: true });
   ['touchend', 'touchcancel'].forEach(function (x) {
     tops.forEach(function (el) { el.addEventListener(x, function (e) { if (e.touches.length) return; finger = false; release(e); rest(); }, { passive: true }); });
