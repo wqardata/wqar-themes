@@ -57,8 +57,14 @@ function rwh_ft_js() {
 		window.addEventListener('blur', function () { if (!p.hidden) set(false); });
 	}
 	if (fab) {
-		var up = 0, go = function () { var y = Math.max(0, Math.round(innerHeight - (parseFloat(getComputedStyle(fab).bottom) || 0) + 12 - f.getBoundingClientRect().top)); if (y !== up) { up = y; fab.style.transform = y ? 'translateY(-' + y + 'px)' : ''; } }, due = 0;
-		addEventListener('scroll', function () { if (!due) due = requestAnimationFrame(function () { due = 0; go(); }); }, { passive: true }); addEventListener('resize', go); addEventListener('load', go); go();
+		/* ترتفع مرة واحدة بنعومة حين يظهر الفوتر، وتنزل حين يغيب كله. لا تُربط بكل حركة تمرير: كانت تتأخر عن الشاشة فتهتز عنده */
+		var up = false, lift = function () {
+			var d = document.documentElement, y = up ? Math.max(0, Math.round(d.scrollHeight - scrollY - f.getBoundingClientRect().top + 12 - (parseFloat(getComputedStyle(fab).bottom) || 0))) : 0;
+			fab.style.transform = y ? 'translateY(-' + y + 'px)' : '';
+		};
+		if (!matchMedia('(prefers-reduced-motion:reduce)').matches) fab.style.transition = 'transform .3s cubic-bezier(.2,.7,.2,1)';
+		if (window.IntersectionObserver) new IntersectionObserver(function (l) { var e = l[l.length - 1], on = up ? e.isIntersecting : e.intersectionRatio >= .25; if (on !== up) { up = on; lift(); } }, { threshold: [0, .25, .5] }).observe(f);
+		addEventListener('resize', function () { if (up) lift(); });
 	}
 })();</script>
 <?php }
