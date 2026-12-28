@@ -218,7 +218,9 @@
   .rn-bk,.rn-gl,.rn-top,.rn-bd,.rn-m .ep-scroll{will-change:transform}
   .rn-mini{position:relative;z-index:3}   /* إطار القائمة ينزل من تحته */
   .rn-m .ep-scroll{overflow-anchor:none}
-  .rn-sc.rn-slim .rn-pn{border-radius:26px}.rn-sc.rn-slim .rn-gl{border-radius:28px}   /* آخر القائمة ظاهر حين تنزل الصفحة تحتها */
+  .rn-m{margin-bottom:18px;overflow:hidden;overflow:clip}   /* فاصل بين القائمة وما تحتها (الفوتر بلونها نفسه)، واللوح الممدود لا يخرج إليه */
+  .rn-sc .rn-m{border-radius:0 0 26px 26px}   /* آخر القائمة ظاهر حين تنزل الصفحة تحتها */
+  .rn-sc.rn-slim .rn-gl{border-radius:28px}
 }
 /* هاتف قصير وفيه سطر «يُذاع الآن»: يصغر ما فوق القائمة فتبقى ظاهرة */
 @media (max-width:900px) and (max-height:720px) and (orientation:portrait){
