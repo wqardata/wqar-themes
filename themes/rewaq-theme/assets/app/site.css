@@ -3,6 +3,8 @@
 .in-app .site-header,.in-app .site-header *,.in-app .rw-header,.in-app .rw-header *{visibility:hidden!important;transition:none!important}
 .in-app .pwa-bar,.in-app .rw-pwa,.in-app .sada-pwa,.in-app .pwa-link{display:none!important}
 .in-app body{padding-top:var(--e)!important;padding-bottom:var(--app-bottom)!important}
+/* شريط المشغّل يظهر أو يُغلق: الصفحة تنزل وتصعد معه */
+.in-app.wq-slide body,.in-app.wq-slide .wq-hero{transition:padding-top .3s cubic-bezier(.3,.1,.2,1)!important}
 .in-app body.wq-over{padding-top:0!important}.in-app .wq-hero{padding-top:calc(var(--hp) + var(--e))!important}
 .in-app .rw-fab{bottom:calc(24px + var(--app-bottom))}
 .in-app .book__side{top:calc(var(--hdr-h,70px) + var(--e) + 1.25rem)}.in-app .rw-lesson__side,.in-app .rw-cstudy__side,.in-app .rw-cstudy.rw-cs.has-lesson .rw-cs-curr{top:calc(var(--hdr-h,72px) + var(--e) + 16px)}
