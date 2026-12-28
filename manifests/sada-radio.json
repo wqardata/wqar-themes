@@ -1,9 +1,9 @@
 {
  "theme": "sada-radio",
- "version": "4.4",
- "package": "https://github.com/wqardata/wqar-themes/releases/download/sada-radio-v4.4/sada-radio-4.4.zip",
- "sha256": "eef2c8816cbfe113d929473edbaf44d87d1d09ccbfdb8a818b447f5362167eef",
+ "version": "4.5",
+ "package": "https://github.com/wqardata/wqar-themes/releases/download/sada-radio-v4.5/sada-radio-4.5.zip",
+ "sha256": "7967139c599e274ea510399a5048d2d5fee1793f619fbf96b7943168d60c2f84",
  "requires": "5.8",
  "requires_php": "7.4",
- "notes": "تحوّل المشغّل بين الشكلين على الجوال صار سلسًا: يتحرك مع القائمة في اللحظة نفسها"
+ "notes": "اندفاع القائمة طبيعي، والسحب يمينًا وشمالًا بين التبويبات على الجوال"
 }
