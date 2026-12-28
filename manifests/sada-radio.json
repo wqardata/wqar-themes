@@ -1,9 +1,9 @@
 {
  "theme": "sada-radio",
- "version": "4.6",
- "package": "https://github.com/wqardata/wqar-themes/releases/download/sada-radio-v4.6/sada-radio-4.6.zip",
- "sha256": "4b0275dd602fd33cfe40d13f562d8703d5d0d399106bdf80f50d5ef93e92ed16",
+ "version": "4.7",
+ "package": "https://github.com/wqardata/wqar-themes/releases/download/sada-radio-v4.7/sada-radio-4.7.zip",
+ "sha256": "6e9c97a57ce15925687738cebe501a63963406bb498a65b398463d539c98db15",
  "requires": "5.8",
  "requires_php": "7.4",
- "notes": "حواف القائمة على خط واحد، وبلا خط على جانبي الشاشة"
+ "notes": "إزالة مسطرة الأرقام من المصحف الصوتي، وزر نوع المصحف بذهبي الشعار وقائمته بيضاء"
 }
