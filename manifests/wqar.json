@@ -1,9 +1,9 @@
 {
  "theme": "wqar",
- "version": "4.2",
- "package": "https://github.com/wqardata/wqar-themes/releases/download/wqar-v4.2/wqar-4.2.zip",
- "sha256": "cb1a83bf3806cc62d5601f6e1e978b7baec43ac9a7c5ea426397c2fbaec4b377",
+ "version": "4.3",
+ "package": "https://github.com/wqardata/wqar-themes/releases/download/wqar-v4.3/wqar-4.3.zip",
+ "sha256": "dcd313373a9d32dce93668b3f23d4c0afafce6787d989d306aab9b4a663c7dde",
  "requires": "6.0",
  "requires_php": "7.4",
- "notes": "الصوت في تطبيق وقار لا يتوقف عند ضعف الاتصال أو انقطاعه، ويُجهَّز المقطع التالي قبل نهاية الجاري، ولون الإذاعة فيه كحلي كموقعها"
+ "notes": "في تطبيق وقار: الشعار يفتح رئيسية الموقع المفتوح، وتعود صفحاتك كما كانت إن أغلق الهاتف التطبيق في الخلفية"
 }
