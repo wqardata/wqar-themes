@@ -1,9 +1,9 @@
 {
  "theme": "sada-radio",
- "version": "4.2",
- "package": "https://github.com/wqardata/wqar-themes/releases/download/sada-radio-v4.2/sada-radio-4.2.zip",
- "sha256": "b84ea34033660fbc6e2e98bfc1b18bb1b795a7f4caaa148f9d8f8132d475eeab",
+ "version": "4.3",
+ "package": "https://github.com/wqardata/wqar-themes/releases/download/sada-radio-v4.3/sada-radio-4.3.zip",
+ "sha256": "76e67f1aed4655e825ee1eb4dda2f4246d49486daae5fbac853662f4070dee73",
  "requires": "5.8",
  "requires_php": "7.4",
- "notes": "تحوّل أنعم للمشغّل بين الكامل والسطر على الهاتف، وإخفاء قسم «مجموعتنا» داخل تطبيق وقار"
+ "notes": "سحب المشغّل المطوي لأسفل يفتحه في مكانه والقائمة ثابتة، وإصلاح إعادة تحميل غير مقصودة داخل تطبيق وقار"
 }
