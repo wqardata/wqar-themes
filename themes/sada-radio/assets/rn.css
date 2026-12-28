@@ -215,7 +215,8 @@
   .rn-slim .rn-m .dock-seek,.rn-slim .rn-m .ctl.speed,.rn-slim .rn-nap,.rn-slim .rn-m .dock-ctrl .ctl:not(.main),.rn-slim .rn-hello p,.rn-slim .rn-hello .tag,.rn-slim .rn-m .dock-embed{visibility:hidden}
   .rn-pn,.rn-bd{pointer-events:none}
   .rn-top,.rn-m .ep-scroll,.rn-rail,.rn-mini{pointer-events:auto}
-  .rn-bk,.rn-gl,.rn-top{will-change:transform}
+  .rn-bk,.rn-gl,.rn-top,.rn-bd,.rn-m .ep-scroll{will-change:transform}
+  .rn-mini{position:relative;z-index:3}   /* إطار القائمة ينزل من تحته */
   .rn-m .ep-scroll{overflow-anchor:none}
   .rn-sc.rn-slim .rn-pn{border-radius:26px}.rn-sc.rn-slim .rn-gl{border-radius:28px}   /* آخر القائمة ظاهر حين تنزل الصفحة تحتها */
 }
