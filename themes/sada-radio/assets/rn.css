@@ -140,6 +140,7 @@
 .rn-m .ep .play{width:46px;height:46px;color:var(--accent)}
 .rn-m .ep .play::before{inset:2px;background:var(--rn-soft)}
 .rn-m .ep .pr-bg{stroke:none}
+.rn-m .pr-fg{transition:none}   /* تتقدم أربع مرات في الثانية بأقل من نقطة، والتنعيم بينها كان يعيد رسم الشاشة كلها 60 مرة في الثانية */
 .rn-m .ep.is-current .play{color:var(--on-accent)}
 .rn-m .ep.is-current .play::before{background:var(--accent)}
 .rn-m .play[data-n]::after{content:attr(data-n);position:relative;color:var(--accent);font-weight:700;font-size:1rem;line-height:1;font-variant-numeric:tabular-nums}

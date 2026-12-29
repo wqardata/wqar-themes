@@ -247,8 +247,22 @@
     fades.forEach(function (e) { add(e, 'opacity', fade(2.2), 11); });
     if (S) add(S, 'opacity', fade(3.3), 10);
   }
+  /* أثناء تحوّل المشغّل والصوت يعمل تقف الزخارف المتحركة (الموجة، والضوء الدائر حول اللوح، وأعمدة المقطع الجاري) ثم تكمل من مكانها:
+     كانت تزاحم التحوّل على معالج الهاتف فيتقطع */
+  var busy = false, quiet = 0, lastV = -1;
+  function freeze(on) {
+    busy = on;
+    each(pn.querySelectorAll('.rn-gl i,.is-current .eq b'), function (e) { e.style.animationPlayState = on ? 'paused' : ''; });
+  }
+  function moving() {
+    if (v === lastV) return;
+    lastV = v;
+    if (!busy) freeze(true);
+    clearTimeout(quiet); quiet = setTimeout(function () { freeze(false); }, 160);
+  }
   function draw() {
     var p = D ? 1 - v / D : 0;
+    moving();
     F = Math.max(0, 1 - p * 2.2);
     tracks.forEach(function (t) { t.e.style[t.k] = p || t.e === bd || t.e === box ? t.f(v) : t.k === 'opacity' ? '' : t.f(v); });
     if (root.isConnected && B.classList.contains('rn-slim') !== !F) B.classList.toggle('rn-slim', !F);
@@ -285,7 +299,7 @@
     s0 = s;
     if (d < -1 && hand && !anim && scrollY > 1) home();
     if (d) { var tm = performance.now(), gp = tm - paceAt; pace = gp > 120 ? 0 : .6 * d / Math.max(8, gp) + .4 * pace; paceAt = tm; }   /* سرعة القائمة الآن */
-    if (acts.length) { v = y = box.sadaLid = where(); F = D ? Math.max(0, 1 - (1 - y / D) * 2.2) : 1; if (d) way = d;
+    if (acts.length) { v = y = box.sadaLid = where(); F = D ? Math.max(0, 1 - (1 - y / D) * 2.2) : 1; moving(); if (d) way = d;
       if (d && !finger && !tried && y > 0 && y < D && Math.abs(pace) * 300 < (way > 0 ? y : D - y)) settle();   /* اندفاعه يوشك أن يقف في المنتصف: يكمل قبل أن يقف */
       return; }
     if (!D) return;
@@ -514,7 +528,7 @@
   function frame(ms) {
     if (!root.isConnected) { run = false; return; }   /* الصفحة الأخرى هي المعروضة: لا رسم حتى تعود */
     requestAnimationFrame(frame);
-    if (document.hidden || ms - last < 30 || !F) return;
+    if (document.hidden || ms - last < 30 || !F || busy) return;
     if (F < 1 && F !== seenF) { seenF = F; return; }   /* المشغّل يتحرك الآن: لا رسم يزاحم حركته */
     var dt = Math.min(.12, (ms - last) / 1000), on = B.classList.contains('rn-on'), r = mic.getBoundingClientRect(), cb = cv.parentNode.getBoundingClientRect();
     last = ms;
