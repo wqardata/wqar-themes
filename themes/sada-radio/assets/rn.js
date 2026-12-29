@@ -57,11 +57,12 @@
     function band(a, b) { var s = 0, w = ctx.sampleRate / an.fftSize, i = Math.max(1, Math.round(a / w)), e = Math.round(b / w), n = e - i; for (; i < e; i++) s += F[i]; return s / n / 255; }
     return function (dt) {
       if (!dead && !audio.paused && audio.readyState > 2 && (!track || from !== audio.currentSrc || track.readyState === 'ended')) plug();   /* مقطع جديد له مسار جديد */
-      if (dead || !track || from !== audio.currentSrc || !ctx || ctx.state !== 'running' || zero > 4) return null;
+      if (dead || !track || from !== audio.currentSrc || !ctx || ctx.state !== 'running') return null;
       an.getByteTimeDomainData(T);
       for (var i = 0, s = 0; i < T.length; i++) { var x = (T[i] - 128) / 128; s += x * x; }
       s = Math.sqrt(s / T.length);
-      zero = s > 0 ? 0 : zero + dt;   /* صفر تام ثواني متصلة: المتصفح يحجب القراءة لا صمت في المقطع */
+      zero = s > 0 ? 0 : zero + dt;   /* صفر تام ثواني متصلة: المتصفح يحجب القراءة أو صمت طويل، فتُرسم الموجة ويستمر الفحص لتعود إلى الصوت حين يعود */
+      if (zero > 4) return null;
       peak = Math.max(s, peak - peak * dt * .06, .05);   /* مقطع مسجّل خافتًا تظهر حركته كغيره */
       an.getByteFrequencyData(F);
       return [Math.min(1, Math.pow(s / peak, .8)), band(80, 400), band(400, 1600), band(1600, 5000)];
