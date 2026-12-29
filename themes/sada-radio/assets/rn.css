@@ -95,7 +95,7 @@
 .rn-top .cat{flex:1 0 auto;min-height:44px;padding:0 16px;border:0;border-radius:22px;font-size:1.02rem;font-weight:700}
 .rn-top .cat[aria-pressed=true]{background:#fff;color:#0c131b}
 .rn-tools{display:flex;align-items:center;gap:4px;margin-top:8px}
-.rn-q{flex:1;min-width:0;display:flex;align-items:center;gap:9px;padding:0 21px;border-radius:23px;color:var(--muted);cursor:text}   /* المكبّر في محور أزرار التشغيل */
+.rn-q{flex:1;min-width:0;display:flex;align-items:center;gap:9px;padding:0 21px;border-radius:10px;color:var(--muted);cursor:text}   /* المكبّر في محور أزرار التشغيل */
 .rn-q{transition:background-color .2s,box-shadow .2s,color .2s}
 .rn-q:focus-within{background:var(--rn-dim);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 60%,transparent)}   /* داخل الخانة، فلا يلامس ما فوقها */
 .rn-q:focus-within .ic{color:var(--accent)}
