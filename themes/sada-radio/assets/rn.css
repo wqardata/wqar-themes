@@ -94,11 +94,13 @@
 .rn-top .cat-bar{gap:4px;padding:4px;border-radius:26px;background:var(--rn-dim)}
 .rn-top .cat{flex:1 0 auto;min-height:44px;padding:0 16px;border:0;border-radius:22px;font-size:1.02rem;font-weight:700}
 .rn-top .cat[aria-pressed=true]{background:#fff;color:#0c131b}
-.rn-tools{display:flex;align-items:center;gap:4px;margin-top:6px}
+.rn-tools{display:flex;align-items:center;gap:4px;margin-top:8px}
 .rn-q{flex:1;min-width:0;display:flex;align-items:center;gap:9px;padding:0 21px;border-radius:23px;color:var(--muted);cursor:text}   /* المكبّر في محور أزرار التشغيل */
-.rn-q:focus-within{box-shadow:0 0 0 2px var(--accent)}
+.rn-q{transition:background-color .2s,box-shadow .2s,color .2s}
+.rn-q:focus-within{background:var(--rn-dim);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 60%,transparent)}   /* داخل الخانة، فلا يلامس ما فوقها */
+.rn-q:focus-within .ic{color:var(--accent)}
 .rn-q .ic{flex:none;width:20px;height:20px}
-.rn-q input{flex:1;min-width:0;height:46px;border:0;padding:0;outline:0;background:none;color:var(--text);font:inherit;font-size:16px;-webkit-appearance:none;appearance:none}
+.rn-q input{flex:1;min-width:0;height:44px;border:0;padding:0;outline:0;background:none;color:var(--text);font:inherit;font-size:16px;-webkit-appearance:none;appearance:none}
 .rn-q input::placeholder{color:var(--muted);opacity:1}
 .rn-q input::-webkit-search-cancel-button{filter:invert(1) grayscale(1)}
 .rn-tools .shuffle{flex:none;color:var(--muted)}
@@ -203,8 +205,7 @@
   .rn-m .dock-ctrl,.rn-m .ctl.speed,.rn-nap{margin-top:-6px}
   .rn-pn{--rn-in:14px;flex:1;width:100%;max-width:640px;margin-inline:auto;border-radius:26px 26px 0 0}
   .rn-gl{inset:-2px 0 0;border-radius:28px 28px 0 0;-webkit-mask-image:linear-gradient(#000 4px,transparent 24px);mask-image:linear-gradient(#000 4px,transparent 24px)}   /* الخط أعلى اللوح وحده: لا خط على جانبي الشاشة */
-  .rn-top{padding:12px var(--rn-in) 4px;touch-action:pan-x}
-  .rn-tools{margin-top:2px}
+  .rn-top{padding:12px var(--rn-in) 8px;touch-action:pan-x}
   .rn-m .ep-scroll{padding:8px var(--rn-in) 20px}
   /* المشغّل ينكمش مع الإصبع إلى سطر واحد (assets/rn.js) الذي يحرّك أجزاءه واحدًا واحدًا: متغيّر على اللوح كله يعيد حساب القائمة كلها مع كل حركة فتتقطع.
      اللوح ممدود فوق المشغّل، فلا يلتقط اللمس إلا ما يظهر منه */
@@ -243,7 +244,7 @@
   .rn-hello h1{font-size:calc(1.9rem * var(--h1s))}
   .rn-hello{margin-top:4px}
   .rn-start{margin-top:6px;min-height:46px}
-  .rn-top{padding:8px var(--rn-in) 2px}
+  .rn-top{padding:8px var(--rn-in) 6px}
   .rn-top .cat{min-height:40px}
   .rn-top .mushaf-dd-btn{min-height:44px}
 }
