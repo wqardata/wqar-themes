@@ -45,7 +45,7 @@
 	function reveal(p) { if (p !== shown) return; clearTimeout(wait.t); hold = null; document.body.classList.remove('busy'); $('load').hidden = true; layer(); head(); }
 	/* الصفحة المخفية توقف فحوصها المتكررة حتى تظهر */
 	function away(q) { var h = q !== shown && q !== hold; if (q.ready && q.away !== h) { q.away = h; send(q, { wq: 'away', on: h }); } }
-	function layer() { Object.keys(sites).forEach(function (x) { sites[x].stack.forEach(function (q) { if (q.frame) { away(q); q.frame.classList.toggle('off', q !== shown && q !== hold); q.frame.classList.toggle('hold', q === hold); } }); }); }
+	function layer() { Object.keys(sites).forEach(function (x) { sites[x].stack.forEach(function (q) { if (q.frame) { away(q); q.frame.classList.toggle('off', q !== shown && q !== hold); q.frame.classList.toggle('hold', q === hold); } }); }); if (wave) wave(); }
 	function show(k) {
 		var s = sites[k], p;
 		if (!s.stack.length) s.stack.push({ url: s.origin + '/', y: 0 });
@@ -328,9 +328,18 @@
 		$('seek').style.setProperty('--p', p * 100 + '%'); $('line').style.setProperty('--p', p * 100 + '%');
 	}
 	function play() { if (a.error && t) { renew(); return; } a.playbackRate = a.defaultPlaybackRate = rate; var p = a.play(); if (p) p.catch(function () { draw(); }); }
+	/* لا يسمح المتصفح بقياس شدة الصوت إلا لملف طُلب بهذه الصفة ويأذن بها مصدره. درايف يأذن، وغيره يُطلب كالمعتاد كي لا يُرفض تشغيله */
+	function put(u) {
+		if (a.captureStream) {
+			var h = ''; try { h = new URL(u, location.href).hostname; } catch (e) {}
+			if ((t.k || 's') === 's' && (/^blob:/.test(u) || h === location.hostname || h === 'www.googleapis.com' || h === 'drive.usercontent.google.com')) a.crossOrigin = 'anonymous';
+			else a.removeAttribute('crossorigin');
+		}
+		a.src = u;
+	}
 	function track(x) {
 		if (t && t.k === x.k && t.src === x.src) { if (x.list.length > 1) t.list = x.list; if (a.paused) play(); else a.pause(); return; }
-		t = x; t.no = 0; a.src = source(t.src); play(); draw();
+		t = x; t.no = 0; put(source(t.src)); play(); draw();
 		if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: t.title, artist: sites[t.k].name, artwork: [{ src: sites[t.k].art }] });
 		wire();
 	}
@@ -348,7 +357,7 @@
 		if (!t || !a.getAttribute('src')) return;
 		var x = blob ? t.src : (t.alts || [])[t.no = t.no || 0]; if (blob) source(''); else t.no++;
 		t.at = a.currentTime || t.at;
-		if (x) { a.src = x; play(); } else if (a.paused) fail(); else cutoff(t);
+		if (x) { put(x); play(); } else if (a.paused) fail(); else cutoff(t);
 	});
 	function fail() { t.lost = 0; a.pause(); hush(); tip('تعذّر تشغيل هذا الصوت'); sites[t.k].stack.forEach(function (p) { send(p, now({ fail: 1 })); }); }
 	/* ---------- التتابع والشاشة مغلقة ----------
@@ -393,7 +402,7 @@
 	}
 	function hush() { clearTimeout(hush.t); if (gap) gap.pause(); }
 	/* من الرابط الأصلي والموضع نفسه */
-	function renew() { t.at = a.currentTime || t.at; t.no = 0; source(''); a.src = t.src; play(); }
+	function renew() { t.at = a.currentTime || t.at; t.no = 0; source(''); put(t.src); play(); }
 	/* فشلت الروابط كلها: إن كان موقعنا يجيب فالعطل في الملف، وإلا فالاتصال مقطوع فننتظر عودته */
 	function cutoff(x) {
 		x.lost = x.lost || Date.now(); fill();
@@ -403,6 +412,44 @@
 			x.up = up; setTimeout(function () { if (t === x && !a.paused && a.error) renew(); }, up ? 0 : 4000);
 		});
 	}
+	/* ---------- موجة الإذاعة تتبع الصوت ----------
+	   الصوت هنا والموجة في صفحة الإذاعة (assets/rn.js)، فتُقاس شدته هنا وتُرسل إليها: [العامة، المنخفض، الأوسط، الحاد].
+	   تُقرأ من نسخة جانبية فلا يمرّ الصوت المسموع من هنا، ولا يعمل شيء إلا والإذاعة ظاهرة ومقطعها يعمل. والآيفون لا يدعمها فتبقى موجته مرسومة */
+	var wave = (function () {
+		var AC = window.AudioContext || window.webkitAudioContext, ctx = null, an, node, trk, from = '', bad = '', T, F, peak = .05, zero = 0, last = 0, run = false;
+		function need() { return !!(a.captureStream && AC && t && (t.k || 's') === 's' && !a.paused && !document.hidden && shown && shown.ear && shown.frame); }
+		function plug() {
+			var u = a.currentSrc;
+			if (u === bad) return false;
+			try {
+				if (!ctx) { ctx = new AC(); an = ctx.createAnalyser(); an.fftSize = 1024; an.smoothingTimeConstant = .5; T = new Uint8Array(an.fftSize); F = new Uint8Array(an.frequencyBinCount); }
+				if (ctx.state !== 'running') ctx.resume().catch(function () {});
+				if (from === u && trk && trk.readyState !== 'ended') return true;
+				var x = a.captureStream().getAudioTracks().filter(function (y) { return y.readyState === 'live' && y !== trk; }).pop(); /* لكل مقطع مساره */
+				if (!x) return false;
+				if (node) node.disconnect();
+				node = ctx.createMediaStreamSource(new MediaStream([x])); node.connect(an);
+				trk = x; from = u; zero = 0; peak = .05; return true;
+			} catch (e) { bad = u; return false; }
+		}
+		function band(f, g) { var s = 0, w = ctx.sampleRate / an.fftSize, i = Math.max(1, Math.round(f / w)), e = Math.round(g / w), c = e - i; for (; i < e; i++) s += F[i]; return Math.round(s / c / 2.55) / 100; }
+		function frame(ms) {
+			if (!need()) { run = false; if (ctx && ctx.state === 'running') ctx.suspend().catch(function () {}); return; }
+			requestAnimationFrame(frame);
+			if (ms - last < 30) return;
+			var dt = Math.min(.12, (ms - last) / 1000), s = 0, i; last = ms;
+			if (a.readyState < 3 || !plug() || ctx.state !== 'running') return;
+			an.getByteTimeDomainData(T);
+			for (i = 0; i < T.length; i++) s += Math.pow((T[i] - 128) / 128, 2);
+			s = Math.sqrt(s / T.length);
+			zero = s > 0 ? 0 : zero + dt; if (zero > 4) return; /* صمت تام طويل: تُرسم الموجة حتى يعود الصوت */
+			peak = Math.max(s, peak - peak * dt * .06, .05);
+			an.getByteFrequencyData(F);
+			send(shown, { wq: 'level', v: [Math.round(Math.min(1, Math.pow(s / peak, .8)) * 1000) / 1000, band(80, 400), band(400, 1600), band(1600, 5000)] });
+		}
+		return function () { if (!run && need()) { run = true; requestAnimationFrame(frame); } };
+	})();
+	a.addEventListener('playing', wave); document.addEventListener('visibilitychange', wave);
 	a.addEventListener('timeupdate', prepare);
 	a.addEventListener('waiting', function () { if (t) t.wait = Date.now(); if (document.hidden) fill(); });
 	a.addEventListener('playing', function () { hush(); if (t) t.lost = t.up = 0; });
@@ -484,7 +531,7 @@
 	$('full').onclick = function (e) { if (e.target === this || e.target.closest('[data-shut]')) shut(); };
 	$('seek').oninput = function () { drag = true; draw(); };
 	$('seek').onchange = function () { drag = false; if (a.duration) a.currentTime = this.value / 1000 * a.duration; };
-	try { t = JSON.parse(localStorage.getItem('wq:now')); if (t) a.src = t.src; } catch (e) {} /* آخر مذاع يعود متوقفًا على موضعه */
+	try { t = JSON.parse(localStorage.getItem('wq:now')); if (t) put(t.src); } catch (e) {} /* آخر مذاع يعود متوقفًا على موضعه */
 	/* ---------- التحديث بالسحب ---------- */
 	function pull(d, run) {
 		var x = $('pull'), q = Math.max(0, Math.min(90, +d || 0)); clearTimeout(pull.t);
@@ -496,6 +543,7 @@
 		var d = e.data, k, p;
 		Object.keys(sites).forEach(function (x) { sites[x].stack.forEach(function (q) { if (q.frame && q.frame.contentWindow === e.source && sites[x].origin === e.origin) { k = x; p = q; } }); });
 		if (!p || !d) return;
+		if (d.wq === 'ear') { p.ear = true; wave(); }
 		if (d.wq === 'up') { p.up = !!d.up; if (p === shown) head(); }
 		if (d.wq === 'pull' && p === shown) pull(d.d, d.run);
 		if (d.wq === 'hi' && p === shown) pull(0);

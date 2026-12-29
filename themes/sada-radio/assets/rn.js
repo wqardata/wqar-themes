@@ -32,6 +32,13 @@
      وما لا يدعمها (الآيفون وفايرفوكس) تبقى موجته كما كانت: ربطها هناك يمرّر الصوت كله من هنا فيقف عند قفل الشاشة. */
   var AC = window.AudioContext || window.webkitAudioContext, ctx = null;
   function ear(audio) {
+    var W = window.wqApp;
+    if (audio && W && W.shell && document.documentElement.classList.contains('in-app')) {   /* داخل تطبيق وقار: الصوت في التطبيق، فهو يقيسه ويرسل شدته */
+      var got = null, at = 0;
+      addEventListener('message', function (e) { if (e.source === parent && e.origin === W.shell && e.data && e.data.wq === 'level') { got = e.data.v; at = Date.now(); } });
+      parent.postMessage({ wq: 'ear' }, W.shell);
+      return function () { return Date.now() - at < 400 ? got : null; };
+    }
     if (!audio || audio.wq || !AC || !audio.captureStream) return function () { return null; };
     var an = null, node = null, track = null, dead = false, from = '', T, F, peak = .05, zero = 0;
     function plug() {
