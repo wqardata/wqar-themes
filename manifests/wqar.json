@@ -1,9 +1,9 @@
 {
  "theme": "wqar",
- "version": "4.6",
- "package": "https://github.com/wqardata/wqar-themes/releases/download/wqar-v4.6/wqar-4.6.zip",
- "sha256": "d4e66566b17bf98d12e5f46b2cd69d928a9536c571bee534876814df987f5331",
+ "version": "4.7",
+ "package": "https://github.com/wqardata/wqar-themes/releases/download/wqar-v4.7/wqar-4.7.zip",
+ "sha256": "641554f7f6b39875dc81b3fd33edf15f8a1ecc5e32d55787e357b8f71f620416",
  "requires": "6.0",
  "requires_php": "7.4",
- "notes": "فئات المطبوعات بقائمة منسدلة في صفحتها، ووصف كل قسم تحت عنوانه"
+ "notes": "موجة الإذاعة تتبع الصوت داخل التطبيق على أندرويد"
 }
