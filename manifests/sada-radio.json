@@ -1,9 +1,9 @@
 {
  "theme": "sada-radio",
- "version": "4.9",
- "package": "https://github.com/wqardata/wqar-themes/releases/download/sada-radio-v4.9/sada-radio-4.9.zip",
- "sha256": "7dbeb6109cf150d4a4d1659ce28373db4c239d93c381848442a264b03d3c3c77",
+ "version": "5.0",
+ "package": "https://github.com/wqardata/wqar-themes/releases/download/sada-radio-v5.0/sada-radio-5.0.zip",
+ "sha256": "e272ed84bb681c21ff60bef261b1f2ee4c4926b207dce428c7ec2bc438f4a440",
  "requires": "5.8",
  "requires_php": "7.4",
- "notes": "الموجة تتبع الصوت داخل تطبيق وقار وتعود إليه بعد الصمت، وخانة البحث بحواف مستديرة قليلًا"
+ "notes": "تحوّل المشغّل أنعم وأخف على الهاتف أثناء التشغيل"
 }
