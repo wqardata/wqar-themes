@@ -1,9 +1,9 @@
 {
  "theme": "sada-radio",
- "version": "4.8",
- "package": "https://github.com/wqardata/wqar-themes/releases/download/sada-radio-v4.8/sada-radio-4.8.zip",
- "sha256": "0402eb08fff6439ae6b8b8affe6ab97c48291e2b6a8ab2bc598aa9fe61066127",
+ "version": "4.9",
+ "package": "https://github.com/wqardata/wqar-themes/releases/download/sada-radio-v4.9/sada-radio-4.9.zip",
+ "sha256": "7dbeb6109cf150d4a4d1659ce28373db4c239d93c381848442a264b03d3c3c77",
  "requires": "5.8",
  "requires_php": "7.4",
- "notes": "الصعود من آخر القائمة يستجيب من أول سحبة، وفاصل بين القائمة والفوتر"
+ "notes": "الموجة تتبع الصوت داخل تطبيق وقار وتعود إليه بعد الصمت، وخانة البحث بحواف مستديرة قليلًا"
 }
