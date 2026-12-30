@@ -1,9 +1,9 @@
 {
  "theme": "wqar-kids",
- "version": "5.1",
- "package": "https://github.com/wqardata/wqar-themes/releases/download/wqar-kids-v5.1/wqar-kids-5.1.zip",
- "sha256": "e7f3c7242f359a7b2acf2ce505c7360bec72fe25a69399171c74e2075fbeeaa7",
+ "version": "5.2",
+ "package": "https://github.com/wqardata/wqar-themes/releases/download/wqar-kids-v5.2/wqar-kids-5.2.zip",
+ "sha256": "f273a8b45ecc27c68ebbd2e0dd3ac2533d242d917b120642e16332b1795a03e1",
  "requires": "6.0",
  "requires_php": "7.4",
- "notes": "أغلفة الحلقات تبقى إن أعطى Google Drive ردًا خاطئًا"
+ "notes": "معاينة روابط الموقع: كل صفحة باسمها ووصف يناسبها"
 }
