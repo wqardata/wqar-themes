@@ -1,9 +1,9 @@
 {
  "theme": "sada-radio",
- "version": "5.0",
- "package": "https://github.com/wqardata/wqar-themes/releases/download/sada-radio-v5.0/sada-radio-5.0.zip",
- "sha256": "e272ed84bb681c21ff60bef261b1f2ee4c4926b207dce428c7ec2bc438f4a440",
+ "version": "5.1",
+ "package": "https://github.com/wqardata/wqar-themes/releases/download/sada-radio-v5.1/sada-radio-5.1.zip",
+ "sha256": "1726b8db5d03646874855f30118de3ea5f82c0352545998c9f6cae6c8a3eb0fe",
  "requires": "5.8",
  "requires_php": "7.4",
- "notes": "تحوّل المشغّل أنعم وأخف على الهاتف أثناء التشغيل"
+ "notes": "معاينة روابط الموقع: تصنيف المقطع ومدته، ووصف المصحف الصوتي، وخانتان للعنوان والوصف في اللوحة"
 }
