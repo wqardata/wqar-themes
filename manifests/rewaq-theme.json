@@ -1,9 +1,9 @@
 {
  "theme": "rewaq-theme",
- "version": "3.9",
- "package": "https://github.com/wqardata/wqar-themes/releases/download/rewaq-theme-v3.9/rewaq-theme-3.9.zip",
- "sha256": "f0e1fc4616e799f09c58d15006b5f36af57209cb0460556c86cf4df2d0813898",
+ "version": "4.0",
+ "package": "https://github.com/wqardata/wqar-themes/releases/download/rewaq-theme-v4.0/rewaq-theme-4.0.zip",
+ "sha256": "b8437f73cc48100fc2052a0609d8c15f074f300c907e2fa1c1e52e4b508fb262",
  "requires": "6.0",
  "requires_php": "7.4",
- "notes": "الصفحة تتحرك بنعومة مع شريط المشغّل في التطبيق"
+ "notes": "معاينة روابط الموقع: اسم ووصف واضح للرئيسية، ووصف للفيديوهات والأقسام والحقائب والمجموعات، واسم الدرس عند مشاركته"
 }
