@@ -1,9 +1,9 @@
 {
  "theme": "wqar",
- "version": "4.7",
- "package": "https://github.com/wqardata/wqar-themes/releases/download/wqar-v4.7/wqar-4.7.zip",
- "sha256": "641554f7f6b39875dc81b3fd33edf15f8a1ecc5e32d55787e357b8f71f620416",
+ "version": "4.8",
+ "package": "https://github.com/wqardata/wqar-themes/releases/download/wqar-v4.8/wqar-4.8.zip",
+ "sha256": "40b692f0e692eb02877ccc1ff5b218fb9e7dda861f24d26556c3a8111b27b358",
  "requires": "6.0",
  "requires_php": "7.4",
- "notes": "موجة الإذاعة تتبع الصوت داخل التطبيق على أندرويد"
+ "notes": "معاينة روابط الموقع: اسم الموقع ووصف واضح للرئيسية، ووصف لكل قسم، وخانتان لهما في اللوحة"
 }
