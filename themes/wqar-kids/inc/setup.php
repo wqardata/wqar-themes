@@ -217,12 +217,14 @@ add_filter('pre_option_users_can_register', fn() => 0);
 /**
  * معاينة الروابط في واتساب وفيسبوك وتيليجرام وإكس (lib/shareMeta.ts في الموقع القديم):
  * الفيديو: عنوانه ووصفه (أو «المجموعة — العنوان») وصورته. المجموعة: اسمها وغلافها. التصنيف: اسمه.
- * بقية الصفحات: اسم الموقع ووصفه وصورته الافتراضية 1200×630.
+ * صفحات القالب: اسمها وجملة تناسبها. بقية الصفحات: اسم الموقع ووصفه وصورته الافتراضية 1200×630.
  */
 function wk_share_meta(): void {
     if (defined('WPSEO_VERSION') || defined('RANK_MATH_VERSION')) return; // إضافة سيو تتولى ذلك
     $site = get_bloginfo('name');
-    $siteDesc = wk_setting('site', 'description', '') ?: get_bloginfo('description');
+    $siteDesc = trim((string) (wk_setting('site', 'description', '') ?: get_bloginfo('description')));
+    // وصف لا يزيد على اسم الموقع («وقار | شاشة الصغار») لا يخبر أحدًا بشيء: مكانه جملة نافعة إلى أن يُكتب وصف من اللوحة.
+    if ($siteDesc === '' || (mb_strpos($siteDesc, $site) !== false && mb_strlen($siteDesc) <= mb_strlen($site) + 10)) $siteDesc = 'فيديوهات نافعة وأناشيد وأذكار للصغار';
     $clip = function (string $t, int $n): string { $t = trim(preg_replace('/\s+/u', ' ', $t)); return mb_strlen($t) > $n ? rtrim(mb_substr($t, 0, $n - 1)) . '…' : $t; };
     $default = WK_URI . '/assets/images/og-default.png';
     $type = 'website'; $title = $site; $desc = $siteDesc; $image = ''; $url = home_url(add_query_arg([]));
@@ -244,12 +246,29 @@ function wk_share_meta(): void {
         $t = get_queried_object();
         $title = $t->name;
         $cover = wk_term_cover($t);
+        $desc = trim(wp_strip_all_tags((string) $t->description)) ?: 'حلقات «' . $t->name . '» في ' . $site;
         $image = preg_match('#^https://#', $cover) && strpos($cover, '/assets/images/') === false ? $cover : '';
         $url = get_term_link($t);
     } elseif (is_tax('wk_category')) {
         $t = get_queried_object();
         $title = $t->name;
+        $desc = trim(wp_strip_all_tags((string) $t->description)) ?: 'فيديوهات «' . $t->name . '» في ' . $site;
         $url = get_term_link($t);
+    } elseif (is_post_type_archive('wk_video')) {
+        $title = 'الجديد';
+        $desc = 'أحدث الفيديوهات في ' . $site;
+    } elseif (is_page() && !is_front_page()) {
+        // صفحات القالب (الإذاعة والأذكار والمواقيت…) باسمها، ووصفها ما كُتب فيها أو جملة تناسبها.
+        $p = get_queried_object();
+        $auto = [
+            'radio.php' => 'أناشيد للصغار في ' . $site, 'adhkar.php' => 'أذكار الصباح والمساء للصغار', 'prayer.php' => 'مواقيت الصلاة حسب موقعك',
+            'series.php' => 'كل مجموعات الفيديو في ' . $site, 'shorts.php' => 'مقاطع قصيرة للصغار', 'downloads.php' => 'فيديوهات للتنزيل من ' . $site,
+            'history.php' => 'ما شاهدته على هذا الجهاز',
+        ];
+        $title = wp_strip_all_tags(html_entity_decode(get_the_title($p), ENT_QUOTES, 'UTF-8')) ?: $site;
+        $own = post_password_required($p) ? '' : trim(wp_strip_all_tags(str_replace('<', ' <', strip_shortcodes((string) ($p->post_excerpt ?: $p->post_content)))));
+        $desc = $own ?: ($auto[basename((string) get_page_template_slug($p))] ?? $siteDesc);
+        $url = get_permalink($p);
     }
     $desc = $clip($desc ?: $siteDesc, 200);
     $custom = $image !== '';

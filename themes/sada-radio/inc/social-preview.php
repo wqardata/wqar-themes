@@ -59,27 +59,70 @@ function sada_og_image() {
 	return null;
 }
 
+/* نص الوصف: فاصل مكان كل سطر أو فقرة كي لا تلتصق الكلمات، وبلا رموز [مختصرة] متبقية من إضافات قديمة */
+function sada_og_text($t) {
+	$t = preg_replace('#<(?:br|/p|/h[1-6]|/li|/div|/td|/tr|/figcaption|/a)\b[^>]*>#i', ' $0', strip_shortcodes((string) $t));
+	$t = html_entity_decode(wp_strip_all_tags($t), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+	return trim((string) preg_replace('/\s+/u', ' ', (string) preg_replace('/\[\/?[a-z][a-z0-9_-]*(?:\s[^\]]*)?\]/i', ' ', $t)));
+}
+
+/* عنوان الرئيسية ووصفها في تبويب المتصفح ومعاينة الرابط */
+add_action('customize_register', function ($wp) {
+	$wp->add_setting('sada_og_title', ['default' => '', 'sanitize_callback' => 'sanitize_text_field']);
+	$wp->add_control('sada_og_title', ['section' => 'title_tagline', 'type' => 'text', 'priority' => 78, 'label' => 'عنوان الرئيسية في تبويب المتصفح وعند المشاركة', 'description' => 'اتركه فارغًا ليكون اسم الموقع.']);
+	$wp->add_setting('sada_og_desc', ['default' => sada_og_desc_default(), 'sanitize_callback' => 'sanitize_text_field']);
+	$wp->add_control('sada_og_desc', ['section' => 'title_tagline', 'type' => 'text', 'priority' => 79, 'label' => 'وصف الموقع عند المشاركة', 'description' => 'يظهر تحت العنوان في واتساب وتيليجرام ونتائج البحث، ومع كل صفحة لا وصف لها.']);
+});
+function sada_og_desc_default() { return 'صوتيات نقية تبث أنسام الراحة والمتعة والفائدة'; }
+function sada_og_site() { return wp_specialchars_decode((string) get_bloginfo('name'), ENT_QUOTES); }
+function sada_og_home_title() {
+	$t = trim((string) get_theme_mod('sada_og_title', ''));
+	return $t !== '' ? $t : sada_og_site();
+}
+function sada_og_home_desc() {
+	$d = trim((string) get_theme_mod('sada_og_desc', sada_og_desc_default()));
+	return $d !== '' ? $d : sada_og_desc_default();
+}
+add_filter('document_title_parts', function ($p) {
+	if (is_front_page()) { $p['title'] = sada_og_home_title(); unset($p['tagline']); }
+	return $p;
+}, 20);
+
+/* وصف صفحة ليس لها وصف مكتوب: قسم المقطع ومدته، أو سطر المصحف الصوتي من اللوحة */
+function sada_og_auto_desc() {
+	if (sada_is_mushaf_page()) return (string) sada_opt('mushaf_sub');
+	if (is_singular('episode')) {
+		$id  = get_queried_object_id();
+		$t   = get_the_terms($id, 'episode_cat');
+		$dur = trim((string) get_post_meta($id, '_sada_duration', true));
+		return implode(' · ', array_filter([$t && !is_wp_error($t) ? $t[0]->name : '', $dur !== '' ? 'المدة ' . $dur : '', 'استمع إليه في ' . sada_og_site()]));
+	}
+	if (is_category() || is_tag() || is_tax()) return '«' . single_term_title('', false) . '» في ' . sada_og_site();
+	return '';
+}
+
 function sada_og_description() {
 	$d = '';
+	if (is_front_page()) return sada_og_home_desc();
 	if (is_singular()) {
 		$post = get_queried_object();
 		if ($post && !post_password_required($post)) {
-			$d = has_excerpt($post) ? get_the_excerpt($post) : wp_trim_words(wp_strip_all_tags(strip_shortcodes((string) $post->post_content)), 35, '…');
+			$d = sada_og_text(has_excerpt($post) ? get_the_excerpt($post) : $post->post_content);
+			if (!has_excerpt($post)) $d = wp_trim_words($d, 35, '…');
 		}
 	} elseif (is_category() || is_tag() || is_tax()) {
 		$d = term_description();
 	}
 	$d = trim(preg_replace('/\s+/u', ' ', wp_strip_all_tags((string) $d)));
-	if ($d === '') $d = trim((string) get_bloginfo('description'));
-	/* وصف احتياطي إن كان وصف الموقع (الشعار النصي) فارغًا، حتى لا يغيب og:description */
-	return $d !== '' ? $d : (string) apply_filters('sada_og_default_description', 'صوتيات نقية تبث أنسام الراحة والمتعة والفائدة');
+	if ($d === '') $d = trim(sada_og_auto_desc());
+	return $d !== '' ? $d : sada_og_home_desc();
 }
 
 add_action('wp_head', function () {
 	if (!sada_social_preview_enabled() || is_404() || is_search()) return;
 
 	$site  = get_bloginfo('name');
-	$title = is_front_page() ? $site : wp_strip_all_tags(wp_get_document_title());
+	$title = is_front_page() ? sada_og_home_title() : wp_strip_all_tags(wp_get_document_title());
 	if (is_singular() && !is_front_page() && ($t = get_the_title())) $title = wp_strip_all_tags($t);
 	$desc  = sada_og_description();
 	$url   = is_singular() ? get_permalink() : (is_front_page() ? home_url('/') : get_pagenum_link(max(1, (int) get_query_var('paged')), false));
@@ -91,6 +134,7 @@ add_action('wp_head', function () {
 		['property', 'og:site_name',   $site],
 		['property', 'og:locale',      get_locale()],
 		['property', 'og:title',       $title],
+		['name',     'description',    $desc],
 		['property', 'og:description', $desc],
 		['property', 'og:url',         $url],
 		['property', 'fb:app_id',      (string) get_theme_mod('sada_fb_app_id', '')],

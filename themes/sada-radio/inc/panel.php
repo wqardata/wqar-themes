@@ -66,7 +66,7 @@ function sdp_sections() {
 
 		'identity' => array( 'الهوية والمشاركة', 'id', 'edit_theme_options', 'المظهر', array(
 			array( 'cz_section', 'title_tagline', array( 'title' => 'اسم الموقع والشعار والأيقونة' ) ),
-			array( 'cz_section', 'sada_social', array( 'only' => array( 'sada_og_default' ), 'title' => 'صورة المشاركة' ) ),
+			array( 'cz_section', 'sada_social', array( 'only' => array( 'sada_og_title', 'sada_og_desc', 'sada_og_default' ), 'title' => 'عنوان المشاركة ووصفها وصورتها' ) ),
 		) ),
 		'design'   => array( 'الألوان والخطوط', 'art', 'edit_theme_options', 'المظهر', array( array( 'cz_section', 'sada_colors' ), array( 'cz_section', 'sada_sizes' ) ) ),
 		'chrome'   => array( 'الترويسة والتذييل', 'align-full-width', 'edit_theme_options', 'المظهر', array(
@@ -82,7 +82,7 @@ function sdp_sections() {
 		'features' => array( 'أدوات الموقع', 'admin-generic', 'edit_theme_options', 'الإعدادات', array( array( 'cz_section', 'sada_pwa' ) ) ),
 		'keys'     => array( 'التكاملات والمفاتيح', 'admin-network', 'manage_options', 'الإعدادات', array(
 			array( 'google' ),
-			array( 'cz_section', 'sada_social', array( 'skip' => array( 'sada_og_default' ), 'title' => 'فيسبوك (معاينة المشاركة)' ) ),
+			array( 'cz_section', 'sada_social', array( 'skip' => array( 'sada_og_title', 'sada_og_desc', 'sada_og_default' ), 'title' => 'فيسبوك (معاينة المشاركة)' ) ),
 		) ),
 		'wp'       => array( 'إعدادات ووردبريس', 'wordpress', 'manage_options', 'الإعدادات', array() ),
 		'other'    => array( 'إعدادات أخرى', 'admin-settings', 'edit_theme_options', 'الإعدادات', array( array( 'other' ) ) ),

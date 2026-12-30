@@ -132,7 +132,7 @@ add_action('customize_register', function ($wp) {
     if (!$wp->get_section('sada_social')) {
         $wp->add_section('sada_social', ['title' => 'المشاركة على التواصل', 'description' => 'الصورة والمعرّف اللذان يظهران عند مشاركة روابط الموقع في واتساب وتيليجرام وفيسبوك وX.']);
     }
-    foreach (['sada_og_default', 'sada_fb_app_id'] as $cid) {
+    foreach (['sada_og_title', 'sada_og_desc', 'sada_og_default', 'sada_fb_app_id'] as $cid) {
         $ctl = $wp->get_control($cid);
         if ($ctl) $ctl->section = 'sada_social';
     }

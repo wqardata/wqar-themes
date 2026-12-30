@@ -97,28 +97,107 @@ function rw_og_image() {
 	return $icon ? [$icon, 512, 512] : null;
 }
 
+/* نص الوصف: فاصل مكان كل سطر أو فقرة كي لا تلتصق الكلمات، وبلا رموز [مختصرة] متبقية من إضافات قديمة */
+function rw_og_text($t) {
+	$t = preg_replace('#<(?:br|/p|/h[1-6]|/li|/div|/td|/tr|/figcaption|/a)\b[^>]*>#i', ' $0', strip_shortcodes((string) $t));
+	$t = html_entity_decode(wp_strip_all_tags($t), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+	return trim((string) preg_replace('/\s+/u', ' ', (string) preg_replace('/\[\/?[a-z][a-z0-9_-]*(?:\s[^\]]*)?\]/i', ' ', $t)));
+}
+
+/* عنوان الرئيسية ووصفها في تبويب المتصفح ومعاينة الرابط */
+add_action('customize_register', function ($wp) {
+	$wp->add_setting('rw_og_title', ['default' => '', 'sanitize_callback' => 'sanitize_text_field']);
+	$wp->add_control('rw_og_title', ['section' => 'title_tagline', 'type' => 'text', 'priority' => 78, 'label' => 'عنوان الرئيسية في تبويب المتصفح وعند المشاركة', 'description' => 'اتركه فارغًا ليكون عنوان واجهة الرئيسية إن كان قصيرًا، وإلا اسم الموقع.']);
+	$wp->add_setting('rw_og_desc', ['default' => rw_og_desc_default(), 'sanitize_callback' => 'sanitize_text_field']);
+	$wp->add_control('rw_og_desc', ['section' => 'title_tagline', 'type' => 'text', 'priority' => 79, 'label' => 'وصف الموقع عند المشاركة', 'description' => 'يظهر تحت العنوان في واتساب وتيليجرام ونتائج البحث، ومع كل صفحة لا وصف لها.']);
+});
+function rw_og_desc_default() { return 'مساقات ودروس لتيسير العلوم الشرعية'; }
+function rw_og_site() { return wp_specialchars_decode((string) get_bloginfo('name'), ENT_QUOTES); }
+function rw_og_home_title() {
+	$t = trim((string) get_theme_mod('rw_og_title', ''));
+	/* الفارغ: عنوان واجهة الرئيسية من اللوحة إن كان قصيرًا، وإلا اسم الموقع */
+	if ($t === '' && function_exists('rw_home_mod')) {
+		$h = trim((string) rw_home_mod('hero_title', ''));
+		if ($h !== '' && mb_strlen($h) <= 30) $t = $h;
+	}
+	return $t !== '' ? $t : rw_og_site();
+}
+function rw_og_home_desc() {
+	$d = trim((string) get_theme_mod('rw_og_desc', rw_og_desc_default()));
+	return $d !== '' ? $d : rw_og_desc_default();
+}
+add_filter('document_title_parts', function ($p) {
+	if (is_front_page()) { $p['title'] = rw_og_home_title(); unset($p['tagline']); }
+	return $p;
+}, 20);
+
+/* الدرس المفتوح داخل صفحة المساق (?lesson=)، أو null */
+function rw_og_lesson() {
+	$want = isset($_GET['lesson']) ? (int) $_GET['lesson'] : 0; // phpcs:ignore WordPress.Security.NonceVerification
+	if ($want <= 0 || !is_singular('rw_course') || post_password_required()) return null;
+	foreach (rw_course_lessons(get_queried_object_id()) as $l) if ((int) $l->ID === $want) return $l->post_status === 'publish' ? $l : null;
+	return null;
+}
+
+function rw_og_n_courses($n) {
+	return $n === 1 ? 'مساق واحد' : ($n === 2 ? 'مساقان' : $n . ' ' . ($n % 100 >= 3 && $n % 100 <= 10 ? 'مساقات' : 'مساقًا'));
+}
+
+/* وصف صفحة ليس لها وصف مكتوب: من القسم والتصنيف وعدد المساقات */
+function rw_og_auto_desc() {
+	$in = ' في ' . rw_og_home_title();
+	$l  = function_exists('rw_tax_list_page') ? rw_tax_list_page() : '';
+	if ($l !== '') return rw_tax_sections()[$l]['intro'];
+	if (is_singular(['rw_video', 'rw_audio'])) {
+		$t = get_the_terms(get_queried_object_id(), 'rw_video_cat');
+		return (is_singular('rw_audio') ? 'مقطع صوتي' : 'مقطع مرئي') . ($t && !is_wp_error($t) ? ' من «' . $t[0]->name . '»' : '') . $in;
+	}
+	if (is_tax() || is_category() || is_tag()) {
+		$o = get_queried_object();
+		if (!$o || !isset($o->taxonomy)) return '';
+		$name = $o->name;
+		if ($o->parent && ($p = get_term($o->parent, $o->taxonomy)) && !is_wp_error($p)) $name = $p->name . '، ' . $name;
+		if ($o->taxonomy === 'rw_video_cat') return 'مقاطع «' . $name . '»' . $in;
+		if (in_array($o->taxonomy, get_object_taxonomies('rw_course'), true)) {
+			$n = rw_term_course_count($o);
+			return $n > 0 ? rw_og_n_courses($n) . ' ضمن «' . $name . '»' . $in : 'مساقات «' . $name . '»' . $in;
+		}
+		return '«' . $name . '»' . $in;
+	}
+	if (is_post_type_archive('rw_course')) return 'مساقات مختارة تتعلمها ذاتيًا' . $in;
+	if (is_post_type_archive('rw_video')) return 'مقاطع علمية قصيرة' . $in;
+	if (is_post_type_archive('rw_audio')) return 'صوتيات نافعة' . $in;
+	if (is_post_type_archive('rw_book')) return (string) rw_lh('lh_books_sub');
+	return '';
+}
+
 function rw_og_description() {
 	$d = '';
+	if (is_front_page()) return rw_og_home_desc();
 	if (is_singular()) {
 		$post = get_queried_object();
 		if ($post && !post_password_required($post)) {
-			$d = has_excerpt($post) ? get_the_excerpt($post) : wp_trim_words(wp_strip_all_tags(strip_shortcodes((string) $post->post_content)), 35, '…');
+			$d = rw_og_text(has_excerpt($post) ? get_the_excerpt($post) : $post->post_content);
+			if (!has_excerpt($post)) $d = wp_trim_words($d, 35, '…');
 		}
 	} elseif (is_category() || is_tag() || is_tax()) {
 		$d = term_description();
 	}
 	$d = trim(preg_replace('/\s+/u', ' ', wp_strip_all_tags((string) $d)));
-	return $d !== '' ? $d : (string) get_bloginfo('description');
+	if ($d === '') $d = trim(rw_og_auto_desc());
+	return $d !== '' ? $d : rw_og_home_desc();
 }
 
 add_action('wp_head', function () {
 	if (!rw_social_preview_enabled() || is_404() || is_search()) return;
 
 	$site  = get_bloginfo('name');
-	$title = is_front_page() ? $site : wp_strip_all_tags(wp_get_document_title());
-	if (is_singular() && ($t = get_the_title())) $title = wp_strip_all_tags($t);
+	$title = is_front_page() ? rw_og_home_title() : wp_strip_all_tags(wp_get_document_title());
+	if (is_singular() && !is_front_page() && ($t = get_the_title())) $title = wp_strip_all_tags($t);
+	$les   = rw_og_lesson();
+	if ($les) $title = wp_strip_all_tags(get_the_title($les)) . ' – ' . $title;
 	$desc  = rw_og_description();
-	$url   = is_singular() ? get_permalink() : (is_front_page() ? home_url('/') : home_url(add_query_arg(null, null)));
+	$url   = $les ? rw_lesson_url(get_queried_object_id(), $les->ID) : (is_singular() ? get_permalink() : (is_front_page() ? home_url('/') : home_url(add_query_arg(null, null))));
 	$img   = rw_og_image();
 	/* بطاقة كبيرة إلا إذا كانت الصورة المتاحة صغيرة (شعار/أيقونة) فتبقى البطاقة المصغّرة */
 	$large = $img && ($img[1] === 0 || $img[1] >= 600);
@@ -128,6 +207,7 @@ add_action('wp_head', function () {
 		['property', 'og:site_name',   $site],
 		['property', 'og:locale',      get_locale()],
 		['property', 'og:title',       $title],
+		['name',     'description',    $desc],
 		['property', 'og:description', $desc],
 		['property', 'og:url',         $url],
 		['name',     'twitter:card',   $large ? 'summary_large_image' : 'summary'],

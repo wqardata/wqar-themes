@@ -71,7 +71,7 @@ function wqp_sections() {
 		'organize' => array( 'التصنيفات والصفحات', 'category', 'edit_posts', 'المحتوى', array( array( 'links', 'organize' ) ) ),
 
 		'identity' => array( 'الهوية والمشاركة', 'id', 'edit_theme_options', 'المظهر', array(
-			array( 'cz_section', 'title_tagline', array( 'skip' => array( 'wqar_fb_app_id' ), 'title' => 'اسم الموقع والشعار والأيقونة وصورة المشاركة' ) ),
+			array( 'cz_section', 'title_tagline', array( 'skip' => array( 'wqar_fb_app_id' ), 'title' => 'اسم الموقع والشعار والأيقونة وما يظهر عند المشاركة' ) ),
 		) ),
 		'design'   => array( 'الألوان والخطوط', 'art', 'edit_theme_options', 'المظهر', array( array( 'cz_section', 'wqar_colors_main' ) ) ),
 		'chrome'   => array( 'الترويسة والتذييل', 'align-full-width', 'edit_theme_options', 'المظهر', array( array( 'cz_panel', 'wqar_header_panel' ) ) ),

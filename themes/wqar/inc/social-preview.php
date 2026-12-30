@@ -94,26 +94,72 @@ function wqar_og_image() {
 	return $icon ? [$icon, 512, 512] : null;
 }
 
+/* نص الوصف: فاصل مكان كل سطر أو فقرة كي لا تلتصق الكلمات، وبلا رموز [مختصرة] متبقية من إضافات قديمة */
+function wqar_og_text($t) {
+	$t = preg_replace('#<(?:br|/p|/h[1-6]|/li|/div|/td|/tr|/figcaption|/a)\b[^>]*>#i', ' $0', strip_shortcodes((string) $t));
+	$t = html_entity_decode(wp_strip_all_tags($t), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+	return trim((string) preg_replace('/\s+/u', ' ', (string) preg_replace('/\[\/?[a-z][a-z0-9_-]*(?:\s[^\]]*)?\]/i', ' ', $t)));
+}
+
+/* عنوان الرئيسية ووصفها في تبويب المتصفح ومعاينة الرابط */
+add_action('customize_register', function ($wp) {
+	$wp->add_setting('wqar_og_title', ['default' => '', 'sanitize_callback' => 'sanitize_text_field']);
+	$wp->add_control('wqar_og_title', ['section' => 'title_tagline', 'type' => 'text', 'priority' => 78, 'label' => 'عنوان الرئيسية في تبويب المتصفح وعند المشاركة', 'description' => 'اتركه فارغًا ليكون اسم الموقع.']);
+	$wp->add_setting('wqar_og_desc', ['default' => wqar_og_desc_default(), 'sanitize_callback' => 'sanitize_text_field']);
+	$wp->add_control('wqar_og_desc', ['section' => 'title_tagline', 'type' => 'text', 'priority' => 79, 'label' => 'وصف الموقع عند المشاركة', 'description' => 'يظهر تحت العنوان في واتساب وتيليجرام ونتائج البحث، ومع كل صفحة لا وصف لها.']);
+});
+function wqar_og_desc_default() { return 'كتب ومرئيات ومقالات وتطبيقات نافعة للأسرة'; }
+function wqar_og_site() { return wp_specialchars_decode((string) get_bloginfo('name'), ENT_QUOTES); }
+function wqar_og_home_title() {
+	$t = trim((string) get_theme_mod('wqar_og_title', ''));
+	return $t !== '' ? $t : wqar_og_site();
+}
+function wqar_og_home_desc() {
+	$d = trim((string) get_theme_mod('wqar_og_desc', wqar_og_desc_default()));
+	return $d !== '' ? $d : wqar_og_desc_default();
+}
+add_filter('document_title_parts', function ($p) {
+	if (is_front_page()) { $p['title'] = wqar_og_home_title(); unset($p['tagline']); }
+	return $p;
+}, 20);
+
+/* وصف صفحة ليس لها وصف مكتوب: السطر الذي تحت عنوان القسم في الموقع نفسه، أو نوع المحتوى واسم الموقع */
+function wqar_og_auto_desc() {
+	$k = function_exists('wqar_launch_view') ? wqar_launch_view() : '';
+	if ($k !== '') return (string) wqar_nh($k . '_sub');
+	if (wqar_rt_ctx()) {
+		$t = wqar_rtype();
+		return in_array($t, ['print', 'visual', 'article', 'audio'], true) ? (string) wqar_hm('sub_' . $t) : (string) wqar_rt_text('hero_sub');
+	}
+	if (is_singular('wqar_visual')) return 'مقطع مرئي من ' . wqar_og_site();
+	if (is_singular('wqar_audio')) return 'مقطع صوتي من ' . wqar_og_site();
+	if (is_category() || is_tag() || is_tax()) return '«' . single_term_title('', false) . '» في ' . wqar_og_site();
+	return '';
+}
+
 function wqar_og_description() {
 	$d = '';
+	if (is_front_page()) return wqar_og_home_desc();
 	if (is_singular()) {
 		$post = get_queried_object();
 		if ($post && !post_password_required($post)) {
-			$d = has_excerpt($post) ? get_the_excerpt($post) : wp_trim_words(wp_strip_all_tags(strip_shortcodes((string) $post->post_content)), 35, '…');
+			$d = wqar_og_text(has_excerpt($post) ? get_the_excerpt($post) : $post->post_content);
+			if (!has_excerpt($post)) $d = wp_trim_words($d, 35, '…');
 		}
 	} elseif (is_category() || is_tag() || is_tax()) {
 		$d = term_description();
 	}
 	$d = trim(preg_replace('/\s+/u', ' ', wp_strip_all_tags((string) $d)));
-	return $d !== '' ? $d : (string) get_bloginfo('description');
+	if ($d === '') $d = trim(wqar_og_auto_desc());
+	return $d !== '' ? $d : wqar_og_home_desc();
 }
 
 add_action('wp_head', function () {
 	if (!wqar_social_preview_enabled() || is_404() || is_search()) return;
 
 	$site  = get_bloginfo('name');
-	$title = is_front_page() ? $site : wp_strip_all_tags(wp_get_document_title());
-	if (is_singular() && ($t = get_the_title())) $title = wp_strip_all_tags($t);
+	$title = is_front_page() ? wqar_og_home_title() : wp_strip_all_tags(wp_get_document_title());
+	if (is_singular() && !is_front_page() && ($t = get_the_title())) $title = wp_strip_all_tags($t);
 	$desc  = wqar_og_description();
 	$url   = is_singular() ? get_permalink() : (is_front_page() ? home_url('/') : home_url(add_query_arg(null, null)));
 	$img   = wqar_og_image();
@@ -125,6 +171,7 @@ add_action('wp_head', function () {
 		['property', 'og:site_name',   $site],
 		['property', 'og:locale',      get_locale()],
 		['property', 'og:title',       $title],
+		['name',     'description',    $desc],
 		['property', 'og:description', $desc],
 		['property', 'og:url',         $url],
 		['name',     'twitter:card',   $large ? 'summary_large_image' : 'summary'],
